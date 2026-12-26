@@ -1,0 +1,89 @@
+<% content_for :title, "Settings — DigitalSlate" %>
+
+<div class="section-head">
+  <h2>Settings &amp; Reset Password</h2>
+  <%= link_to "← Back to Dashboard", dashboard_path, class: "ds-btn ds-btn-sm" %>
+</div>
+
+<div class="settings-grid">
+  <div class="ds-surface ds-panel-pad">
+    <h3 class="h6 fw-bold mb-3">Profile &amp; Contact Info</h3>
+    <%= form_with model: @user, url: settings_profile_path, method: :patch, local: true do |f| %>
+      <div class="ds-field">
+        <%= f.label :name, "Name" %>
+        <%= f.text_field :name, class: "ds-input", required: true %>
+      </div>
+      <div class="ds-field">
+        <%= f.label :email, "Email" %>
+        <%= f.email_field :email, class: "ds-input", required: true %>
+      </div>
+      <div class="ds-field">
+        <%= f.label :phone, "Mobile" %>
+        <%= f.text_field :phone, class: "ds-input" %>
+      </div>
+      <%= f.submit "Save Changes", class: "ds-btn ds-btn-primary" %>
+    <% end %>
+  </div>
+
+  <div class="ds-surface ds-panel-pad">
+    <h3 class="h6 fw-bold mb-3">Update Password</h3>
+    <%= form_with model: @user, url: settings_password_path, method: :patch, local: true do |f| %>
+      <div class="ds-field">
+        <%= label_tag :current_password, "Current Password" %>
+        <%= password_field_tag :current_password, nil, class: "ds-input", placeholder: "Enter current password", required: true, autocomplete: "current-password" %>
+      </div>
+      <div class="ds-field">
+        <%= f.label :password, "New Password" %>
+        <%= f.password_field :password, class: "ds-input", placeholder: "At least 8 characters", required: true, minlength: 8, autocomplete: "new-password" %>
+      </div>
+      <div class="ds-field">
+        <%= f.label :password_confirmation, "Confirm New Password" %>
+        <%= f.password_field :password_confirmation, class: "ds-input", placeholder: "Re-enter new password", required: true, minlength: 8, autocomplete: "new-password" %>
+      </div>
+      <%= f.submit "Update Password", class: "ds-btn ds-btn-dark" %>
+    <% end %>
+  </div>
+
+  <div class="ds-surface ds-panel-pad">
+    <h3 class="h6 fw-bold mb-3">Billing &amp; Receipts</h3>
+    <% if @payments.any? %>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Plan</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @payments.each do |payment| %>
+              <tr>
+                <td><%= payment.created_at.strftime("%d %b %Y") %></td>
+                <td><%= payment.plan_label %></td>
+                <td><%= payment.formatted_amount %></td>
+                <td>
+                  <% badge_cls = payment.paid? ? "ds-badge-active" : (payment.failed? ? "ds-badge-expired" : "ds-badge-draft") %>
+                  <span class="ds-badge <%= badge_cls %>"><%= payment.status.capitalize %></span>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="ds-hint mb-0">No payments yet. Preview your card free anytime and renew manually for ₹20/mo when ready.</p>
+    <% end %>
+  </div>
+
+  <div class="ds-surface ds-panel-pad d-flex flex-column justify-content-between gap-3">
+    <div>
+      <h3 class="h6 fw-bold mb-1">Security</h3>
+      <p class="ds-hint mb-0">Sign out of your active DigitalSlate session on this device.</p>
+    </div>
+    <div>
+      <%= button_to "Log Out", logout_path, method: :delete, class: "ds-btn ds-btn-danger-outline" %>
+    </div>
+  </div>
+</div>

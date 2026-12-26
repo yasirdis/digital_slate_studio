@@ -1,0 +1,65 @@
+<% content_for :title, "DigitalSlate — Your clean slate for digital tools" %>
+
+<section class="ds-hero-banner">
+  <span class="ds-badge ds-badge-active">Flat pricing starting at ₹10–₹20 • Zero auto-renewals</span>
+  <h1>Your clean slate for simple, honest digital tools.</h1>
+  <p>
+    Built for local shopkeepers, freelancers, students, and families. Build and preview your tool free before paying — no hidden fees, no surprise charges.
+  </p>
+  <div class="d-flex flex-wrap gap-2">
+    <%= link_to "Create Free Visiting Card", signup_path, class: "ds-btn ds-btn-teal" %>
+    <% if @sample_card %>
+      <%= link_to "View Live Sample Card", public_card_path(@sample_card.slug), class: "ds-btn" %>
+    <% else %>
+      <%= link_to "Login", login_path, class: "ds-btn" %>
+    <% end %>
+  </div>
+</section>
+
+<div class="section-head">
+  <h2>Available &amp; Upcoming Tools</h2>
+  <span class="ds-hint">Modular, mobile-first, isolated tools</span>
+</div>
+
+<div class="ds-tool-grid">
+  <div class="ds-tool-card">
+    <div class="d-flex align-items-center justify-content-between">
+      <span class="ds-badge ds-badge-active">Live • #01</span>
+      <strong style="color: var(--ds-teal);">₹20 / mo</strong>
+    </div>
+    <h3 class="h6 fw-bold mb-0 mt-1">Motion-Graphics Digital Visiting Card</h3>
+    <p class="ds-hint mb-2">Call, WhatsApp, Email, Maps, .vcf contact download, QR drawer, custom colors &amp; logo at <code>/c/:slug</code>.</p>
+    <%= link_to "Try Free Live Preview →", signup_path, class: "ds-btn ds-btn-primary ds-btn-sm mt-auto" %>
+  </div>
+
+  <div class="ds-tool-card">
+    <div class="d-flex align-items-center justify-content-between">
+      <span class="ds-badge ds-badge-draft">Coming Soon • #02</span>
+      <strong class="ds-hint">₹20 / mo</strong>
+    </div>
+    <h3 class="h6 fw-bold mb-0 mt-1">QR Menus</h3>
+    <p class="ds-hint mb-0">Fast mobile menus for cafes, bakeries, and restaurants hosted at <code>/m/:slug</code>.</p>
+  </div>
+
+  <div class="ds-tool-card">
+    <div class="d-flex align-items-center justify-content-between">
+      <span class="ds-badge ds-badge-draft">Coming Soon • #03</span>
+      <strong class="ds-hint">₹10–₹20</strong>
+    </div>
+    <h3 class="h6 fw-bold mb-0 mt-1">Event Invites</h3>
+    <p class="ds-hint mb-0">Clean shareable invitations with map directions &amp; RSVP hosted at <code>/e/:slug</code>.</p>
+  </div>
+
+  <div class="ds-tool-card">
+    <div class="d-flex align-items-center justify-content-between">
+      <span class="ds-badge ds-badge-draft">Planned • #04</span>
+      <strong class="ds-hint">₹10–₹20</strong>
+    </div>
+    <h3 class="h6 fw-bold mb-0 mt-1">Resumes &amp; Invoices</h3>
+    <p class="ds-hint mb-0">Clean, printable single-page resumes and simple invoices for students and freelancers.</p>
+  </div>
+</div>
+
+<div class="ds-trust-strip mt-4">
+  Free live preview before paying • Flat ₹20/mo for #01 Digital Visiting Card • Manual renewal only (no auto-debit)
+</div>

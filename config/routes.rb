@@ -1,0 +1,49 @@
+Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  scope module: :consumers do
+    root "pages#home"
+
+    # Authentication
+    get "signup", to: "registrations#new", as: :signup
+    post "signup", to: "registrations#create"
+    get "login", to: "sessions#new", as: :login
+    post "login", to: "sessions#create"
+    delete "logout", to: "sessions#destroy", as: :logout
+
+    # Password reset (expiring random tokens)
+    get "password/reset", to: "password_resets#new", as: :new_password_reset
+    post "password/reset", to: "password_resets#create", as: :password_resets
+    get "password/reset/edit", to: "password_resets#edit", as: :edit_password_reset
+    patch "password/reset", to: "password_resets#update", as: :update_password_reset
+
+    # Authenticated user workspace
+    get "dashboard", to: "dashboard#show", as: :dashboard
+    get "settings", to: "settings#show", as: :settings
+    patch "settings/profile", to: "settings#update_profile", as: :settings_profile
+    patch "settings/password", to: "settings#update_password", as: :settings_password
+
+    # #01 Motion-Graphics Digital Visiting Card Studio
+    resources :visiting_cards, except: %i[index show] do
+      member do
+        get :preview
+        get :vcard
+        delete :remove_logo
+        get :renew
+        post :checkout
+      end
+    end
+
+    # Isolated public tool routes
+    # Visiting Cards: /c/:slug
+    # Future QR Menus: /m/:slug
+    # Future Event Invites: /e/:slug
+    get "c/:slug", to: "public_cards#show", as: :public_card, constraints: { slug: /[a-z0-9-]+/ }
+    get "c/:slug/contact.vcf", to: "public_cards#vcard", as: :public_card_vcard, constraints: { slug: /[a-z0-9-]+/ }
+  end
+
+  # HMAC-verified payment gateway webhook
+  namespace :webhooks do
+    post "payments", to: "payments#create"
+  end
+end

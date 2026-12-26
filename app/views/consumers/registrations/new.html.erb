@@ -1,0 +1,44 @@
+<% content_for :title, "Sign Up — DigitalSlate" %>
+
+<div class="ds-auth-wrap">
+  <div class="ds-surface ds-auth-card">
+    <h1 class="ds-auth-title">Create your free account</h1>
+    <p class="ds-auth-sub">Build and preview your Motion-Graphics Digital Visiting Card before paying.</p>
+
+    <%= form_with model: @user, url: signup_path, method: :post, local: true do |f| %>
+      <div class="ds-field">
+        <%= f.label :name, "Full Name / Shop Name" %>
+        <%= f.text_field :name, class: "ds-input", placeholder: "e.g., Al-Noor Bakery", required: true, autocomplete: "name" %>
+      </div>
+
+      <div class="ds-field">
+        <%= f.label :email, "Email Address" %>
+        <%= f.email_field :email, class: "ds-input", placeholder: "you@example.com", required: true, autocomplete: "email" %>
+      </div>
+
+      <div class="ds-field">
+        <%= f.label :phone, "Mobile Number (optional)" %>
+        <%= f.text_field :phone, class: "ds-input", placeholder: "+91 98765 43210", autocomplete: "tel" %>
+      </div>
+
+      <div class="ds-field">
+        <%= f.label :password, "Password" %>
+        <%= f.password_field :password, class: "ds-input", placeholder: "At least 8 characters", required: true, minlength: 8, autocomplete: "new-password" %>
+      </div>
+
+      <div class="ds-field">
+        <%= f.label :password_confirmation, "Confirm Password" %>
+        <%= f.password_field :password_confirmation, class: "ds-input", placeholder: "Re-enter password", required: true, minlength: 8, autocomplete: "new-password" %>
+      </div>
+
+      <%= f.submit "Create Free Account", class: "ds-btn ds-btn-primary ds-btn-block" %>
+    <% end %>
+
+    <div class="ds-trust-strip">Free live preview before paying • Zero hidden auto-renewals</div>
+
+    <div class="ds-auth-footer">
+      Already have an account?
+      <%= link_to "Login", login_path, class: "fw-semibold text-decoration-none", style: "color: var(--ds-cobalt);" %>
+    </div>
+  </div>
+</div>

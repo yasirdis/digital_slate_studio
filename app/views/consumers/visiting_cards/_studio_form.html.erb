@@ -1,0 +1,166 @@
+<div class="editor-topbar">
+  <div class="editor-topbar-left">
+    <%= link_to "← Back to Dashboard", dashboard_path, class: "ds-btn ds-btn-sm" %>
+    <% if card.persisted? %>
+      <%= link_to "₹20/mo • Preview Only", preview_visiting_card_path(card), class: "ds-price-pill", title: "Open Preview-Only View" %>
+    <% else %>
+      <span class="ds-price-pill">₹20/mo • Free Live Preview</span>
+    <% end %>
+  </div>
+  <% if card.persisted? %>
+    <%= link_to "Renew / Pay (₹20)", renew_visiting_card_path(card), class: "ds-btn ds-btn-teal ds-btn-sm" %>
+  <% end %>
+</div>
+
+<div class="studio-grid" id="editor-studio-grid" data-preview-container>
+  <!-- Left Locked 4-Tab Panel -->
+  <div class="ds-surface">
+    <%= form_with model: card, local: true, multipart: true, id: "card-studio-form" do |f| %>
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-details">1. Details</button>
+        <button type="button" class="tab-btn" data-tab="tab-branding">2. Branding</button>
+        <button type="button" class="tab-btn" data-tab="tab-features">3. Features</button>
+        <button type="button" class="tab-btn" data-tab="tab-spec">4. Spec</button>
+      </div>
+
+      <!-- Tab 1: Details -->
+      <div class="tab-content active" id="tab-details">
+        <h2>Business / Shop Details</h2>
+        <div class="ds-field-grid">
+          <div class="ds-field">
+            <%= f.label :business_name, "Business Name" %>
+            <%= f.text_field :business_name, class: "ds-input", required: true, placeholder: "e.g., Al-Noor Bakery" %>
+          </div>
+          <div class="ds-field">
+            <%= f.label :tagline, "Tagline / Category" %>
+            <%= f.text_field :tagline, class: "ds-input", placeholder: "Fresh Breads, Cakes & Savories" %>
+          </div>
+          <div class="ds-field">
+            <%= f.label :phone, "Phone Number" %>
+            <%= f.text_field :phone, class: "ds-input", placeholder: "+91 98765 43210" %>
+          </div>
+          <div class="ds-field">
+            <%= f.label :whatsapp, "WhatsApp Number" %>
+            <%= f.text_field :whatsapp, class: "ds-input", placeholder: "919876543210" %>
+          </div>
+          <div class="ds-field ds-field-full">
+            <%= f.label :email, "Email Address" %>
+            <%= f.email_field :email, class: "ds-input", placeholder: "hello@example.com" %>
+          </div>
+          <div class="ds-field ds-field-full">
+            <%= f.label :address, "Address" %>
+            <%= f.text_field :address, class: "ds-input", placeholder: "Main Market Road, New Delhi" %>
+          </div>
+          <div class="ds-field ds-field-full">
+            <%= f.label :maps_url, "Google Maps URL (http:// or https://)" %>
+            <%= f.url_field :maps_url, class: "ds-input", placeholder: "https://maps.google.com/?q=New+Delhi" %>
+          </div>
+          <div class="ds-field ds-field-full">
+            <%= f.label :slug, "Card URL Slug (/c/your-slug)" %>
+            <%= f.text_field :slug, class: "ds-input", placeholder: "auto-generated from business name" %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Branding -->
+      <div class="tab-content" id="tab-branding">
+        <h2>Shop Logo &amp; Image</h2>
+        <div class="upload-row" id="logo-controls">
+          <%= f.label :logo, "Upload Shop Logo / Image", class: "ds-btn" %>
+          <%= f.file_field :logo, accept: "image/png,image/jpeg,image/webp", class: "hidden" %>
+          <span class="ds-hint">PNG/JPG/WebP • Max 2 MB • Falls back to initials</span>
+        </div>
+
+        <h2>Theme Presets</h2>
+        <%= f.hidden_field :theme_preset %>
+        <div class="preset-row">
+          <% VisitingCard::THEME_PRESETS.each do |preset_key, preset| %>
+            <button type="button"
+                    class="ds-btn theme-btn <%= 'active' if card.theme_preset == preset_key %>"
+                    data-preset="<%= preset_key %>"
+                    data-primary="<%= preset[:primary] %>"
+                    data-accent="<%= preset[:accent] %>">
+              <%= preset[:label] %>
+            </button>
+          <% end %>
+        </div>
+
+        <h2>Custom Brand Colors</h2>
+        <div class="color-row" id="color-controls">
+          <label class="color-picker">
+            Primary
+            <%= f.color_field :primary_color, value: card.safe_primary_color %>
+          </label>
+          <label class="color-picker">
+            Accent
+            <%= f.color_field :accent_color, value: card.safe_accent_color %>
+          </label>
+          <button type="button" class="ds-btn" id="reset-colors">Reset Colors</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: Features -->
+      <div class="tab-content" id="tab-features">
+        <h2>Feature Toggles (₹20/mo Scope)</h2>
+        <div class="toggle-grid">
+          <% VisitingCard::FEATURE_LABELS.each do |key, label| %>
+            <label class="toggle-item">
+              <%= hidden_field_tag "visiting_card[feature_flags][#{key}]", "0", id: nil %>
+              <%= check_box_tag "visiting_card[feature_flags][#{key}]", "1", card.feature_enabled?(key),
+                                id: "flag_#{key}",
+                                data: { feature_label: label } %>
+              <span><%= label %></span>
+            </label>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Tab 4: Spec -->
+      <div class="tab-content" id="tab-spec">
+        <h2>Selected Spec Summary</h2>
+        <textarea class="spec-box" id="spec-output" readonly><%= card.spec_summary %></textarea>
+        <button type="button" class="ds-btn ds-btn-primary" data-copy-spec>Copy Selected Spec</button>
+      </div>
+
+      <!-- Save Footer -->
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 px-4 py-3 border-top" style="background: var(--ds-bg);">
+        <span class="ds-hint">Changes are saved securely to your DigitalSlate account.</span>
+        <%= f.submit(card.persisted? ? "Save Card Changes" : "Create Card & Preview", class: "ds-btn ds-btn-primary") %>
+      </div>
+    <% end %>
+
+    <% if card.persisted? && card.logo.attached? %>
+      <div class="px-4 py-2 border-top d-flex align-items-center justify-content-between" style="background: var(--ds-surface);">
+        <span class="ds-hint">Current logo attached (<%= number_to_human_size(card.logo.byte_size) %>)</span>
+        <%= button_to "Remove Logo", remove_logo_visiting_card_path(card), method: :delete, class: "ds-btn ds-btn-danger-outline ds-btn-sm" %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Right Live Card Preview -->
+  <div class="preview-column">
+    <div class="preview-toggle-bar" role="group" aria-label="Editor preview layout toggle">
+      <button type="button" class="preview-toggle-btn active" data-mode="mobile" data-target="editor-studio-grid">
+        Mobile View
+      </button>
+      <button type="button" class="preview-toggle-btn" data-mode="desktop" data-target="editor-studio-grid">
+        Desktop View
+      </button>
+    </div>
+
+    <%= render "consumers/visiting_cards/card_preview",
+               card: card,
+               prefix: "ed",
+               vcf_url: (card.persisted? ? vcard_visiting_card_path(card) : nil),
+               card_url: (card.slug.present? ? public_card_url(card.slug) : "#{request.base_url}/c/your-slug") %>
+
+    <div class="preview-actions">
+      <% if card.persisted? %>
+        <%= link_to "Download .vcf", vcard_visiting_card_path(card), class: "ds-btn" %>
+      <% else %>
+        <span class="ds-btn opacity-50">Save for .vcf</span>
+      <% end %>
+      <button type="button" class="ds-btn ds-btn-primary" data-copy-spec>Copy Selected Spec</button>
+    </div>
+  </div>
+</div>

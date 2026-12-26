@@ -1,0 +1,70 @@
+<% content_for :title, "Dashboard — DigitalSlate" %>
+
+<div class="welcome-banner">
+  <div>
+    <h1>Welcome, <%= current_user.name %></h1>
+    <p>Manage your DigitalSlate tools. Flat ₹20/mo pricing with zero surprise auto-renewals.</p>
+  </div>
+  <%= link_to "+ Create New Card", new_visiting_card_path, class: "ds-btn ds-btn-teal" %>
+</div>
+
+<div class="section-head">
+  <h2><%= @visiting_cards.any? ? "Your Visiting Cards" : "Get Started" %></h2>
+</div>
+
+<% if @visiting_cards.any? %>
+  <% @visiting_cards.each do |card| %>
+    <div class="active-card-panel">
+      <div class="card-info">
+        <div class="dash-avatar">
+          <% if card.feature_enabled?("logo") && card.logo.attached? %>
+            <%= image_tag card.logo, alt: card.business_name %>
+          <% else %>
+            <%= card.initials %>
+          <% end %>
+        </div>
+        <div>
+          <div class="card-title-row">
+            <span><%= card.business_name %> • Motion Digital Visiting Card (#01)</span>
+            <% if card.live? %>
+              <%= link_to "Active (₹20/mo)", preview_visiting_card_path(card), class: "ds-badge ds-badge-active" %>
+            <% elsif card.expired? %>
+              <span class="ds-badge ds-badge-expired">Expired</span>
+            <% else %>
+              <%= link_to "Draft • Free Preview", preview_visiting_card_path(card), class: "ds-badge ds-badge-draft" %>
+            <% end %>
+          </div>
+          <% if card.live? %>
+            <%= link_to public_card_url(card.slug), public_card_path(card.slug), class: "slug-link" %>
+          <% else %>
+            <div class="slug-link">/c/<%= card.slug %></div>
+          <% end %>
+          <% if card.expires_at.present? %>
+            <div class="ds-hint mt-1">Valid until <%= card.expires_at.strftime("%d %b %Y") %> (<%= card.days_remaining %> days left)</div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <%= link_to "Open Card Editor", edit_visiting_card_path(card), class: "ds-btn ds-btn-primary ds-btn-sm" %>
+        <%= link_to "Preview Card (₹20/mo)", preview_visiting_card_path(card), class: "ds-btn ds-btn-sm" %>
+        <%= link_to "Renew / Pay (₹20)", renew_visiting_card_path(card), class: "ds-btn ds-btn-teal ds-btn-sm" %>
+      </div>
+    </div>
+  <% end %>
+
+  <%= link_to preview_visiting_card_path(@primary_card), class: "pricing-strip" do %>
+    <span><strong>#01 Visiting Card — ₹20/mo</strong> • Transparent pricing</span>
+    <span class="ds-badge ds-badge-active">View Live Preview →</span>
+  <% end %>
+<% else %>
+  <div class="ds-surface ds-panel-pad text-center">
+    <h3 class="h5 fw-bold mb-2">No visiting card yet</h3>
+    <p class="ds-hint mb-3">Create your first #01 Motion-Graphics Digital Visiting Card and preview it free before paying.</p>
+    <%= link_to "Create Your Card Now", new_visiting_card_path, class: "ds-btn ds-btn-primary" %>
+  </div>
+<% end %>
+
+<div class="d-flex gap-2 flex-wrap mt-3">
+  <%= link_to "Account Settings & Reset Password", settings_path, class: "ds-btn" %>
+</div>

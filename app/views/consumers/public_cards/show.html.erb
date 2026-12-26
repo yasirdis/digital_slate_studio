@@ -1,0 +1,12 @@
+<% content_for :title, "#{@visiting_card.business_name} — Digital Visiting Card" %>
+<% content_for :hide_header, true %>
+<% content_for :hide_footer, true %>
+<% content_for :main_class, "ds-main-public" %>
+
+<div class="preview-column">
+  <%= render "consumers/visiting_cards/card_preview",
+             card: @visiting_card,
+             prefix: "pub",
+             vcf_url: public_card_vcard_path(@visiting_card.slug),
+             card_url: public_card_url(@visiting_card.slug) %>
+</div>

@@ -1,0 +1,33 @@
+<header class="ds-header">
+  <div class="ds-header-inner">
+    <%= link_to(logged_in? ? dashboard_path : root_path, class: "brand-lockup", aria: { label: "DigitalSlate Home" }) do %>
+      <%= render "shared/logo" %>
+    <% end %>
+
+    <nav class="ds-quick-nav" aria-label="Primary navigation">
+      <% if logged_in? %>
+        <%= link_to "Dashboard", dashboard_path, class: "ds-nav-pill #{'active' if controller_name == 'dashboard'}" %>
+        <% if (nav_card = current_user.visiting_cards.not_archived.order(updated_at: :desc).first) %>
+          <%= link_to "Card Editor", edit_visiting_card_path(nav_card), class: "ds-nav-pill #{'active' if controller_name == 'visiting_cards' && %w[edit update new create].include?(action_name)}" %>
+          <%= link_to "Preview (₹20/mo)", preview_visiting_card_path(nav_card), class: "ds-nav-pill #{'active' if controller_name == 'visiting_cards' && action_name == 'preview'}" %>
+          <%= link_to "Renew / Pay", renew_visiting_card_path(nav_card), class: "ds-nav-pill #{'active' if controller_name == 'visiting_cards' && %w[renew checkout].include?(action_name)}" %>
+        <% else %>
+          <%= link_to "New Card", new_visiting_card_path, class: "ds-nav-pill #{'active' if controller_name == 'visiting_cards'}" %>
+        <% end %>
+        <%= link_to "Settings", settings_path, class: "ds-nav-pill #{'active' if controller_name == 'settings'}" %>
+      <% else %>
+        <%= link_to "Home", root_path, class: "ds-nav-pill #{'active' if controller_name == 'pages'}" %>
+        <%= link_to "Login", login_path, class: "ds-nav-pill #{'active' if controller_name == 'sessions'}" %>
+        <%= link_to "Sign Up", signup_path, class: "ds-nav-pill #{'active' if controller_name == 'registrations'}" %>
+      <% end %>
+    </nav>
+
+    <div class="d-flex align-items-center gap-2">
+      <% if logged_in? %>
+        <%= button_to "Log Out", logout_path, method: :delete, class: "ds-btn ds-btn-sm" %>
+      <% else %>
+        <%= link_to "Start Free Preview", signup_path, class: "ds-btn ds-btn-primary ds-btn-sm" %>
+      <% end %>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,63 @@
+<% content_for :title, "Renew / Pay — DigitalSlate" %>
+
+<div class="checkout-wrap">
+  <div class="section-head">
+    <h2>Renew / Pay — Transparent Checkout</h2>
+    <%= link_to "← Back to Dashboard", dashboard_path, class: "ds-btn ds-btn-sm" %>
+  </div>
+
+  <div class="ds-surface ds-panel-pad">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <div>
+        <div class="ds-hint">Selected Tool</div>
+        <div class="fw-bold" style="font-size:18px;">#01 Motion-Graphics Digital Visiting Card</div>
+        <div class="ds-hint"><%= @visiting_card.business_name %> • <code>/c/<%= @visiting_card.slug %></code></div>
+      </div>
+      <span class="ds-badge ds-badge-active">Free live preview verified</span>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 rounded-3 border mb-3" style="background: var(--ds-bg); border-color: var(--ds-border);">
+      <span class="fw-bold">Flat Price</span>
+      <span class="fw-bold" style="font-size:18px; color: var(--ds-cobalt);">₹<%= @amount_paise / 100 %> / month (manual — no auto-renewals)</span>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <p class="ds-hint mb-0">Inspect your card anytime before paying.</p>
+      <%= link_to "View Live Preview →", preview_visiting_card_path(@visiting_card), class: "fw-semibold text-decoration-none", style: "color: var(--ds-cobalt); font-size: 13px;" %>
+    </div>
+
+    <%= form_with url: checkout_visiting_card_path(@visiting_card), method: :post, local: true do %>
+      <h3 class="h6 fw-bold mb-2">Choose Payment Method</h3>
+
+      <label class="radio-card selected">
+        <%= radio_button_tag :payment_method, "upi", true %>
+        <div>
+          <div class="fw-bold" style="font-size:14px;">UPI (GPay / PhonePe / Paytm)</div>
+          <div class="ds-hint">Fast one-time manual payment • Zero auto-debit</div>
+        </div>
+      </label>
+
+      <label class="radio-card">
+        <%= radio_button_tag :payment_method, "card_netbanking", false %>
+        <div>
+          <div class="fw-bold" style="font-size:14px;">Card / Netbanking</div>
+          <div class="ds-hint">Debit card, credit card, or netbanking</div>
+        </div>
+      </label>
+
+      <div class="honest-box">
+        <strong>Transparent Billing Guarantee:</strong> You pay exactly <strong>₹<%= @amount_paise / 100 %></strong> for 30 days. The amount is computed server-side, and activation completes only after HMAC-verified payment confirmation. Zero forced auto-renewals or hidden fees.
+      </div>
+
+      <%= submit_tag "Create ₹#{@amount_paise / 100} Checkout Order", class: "ds-btn ds-btn-teal ds-btn-block" %>
+    <% end %>
+
+    <% if @pending_payment.present? %>
+      <div class="alert alert-info border-0 rounded-3 mt-3 mb-0 small">
+        <strong>Pending Order:</strong> <code><%= @pending_payment.gateway_order_id %></code> —
+        <strong><%= @pending_payment.formatted_amount %></strong> (<%= @pending_payment.payment_method.humanize %>).
+        Status: <strong><%= @pending_payment.status.capitalize %></strong>. Waiting for verified gateway webhook confirmation.
+      </div>
+    <% end %>
+  </div>
+</div>

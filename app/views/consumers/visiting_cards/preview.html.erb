@@ -1,0 +1,25 @@
+<% content_for :title, "Preview #{@visiting_card.business_name} — DigitalSlate" %>
+
+<%# Standalone Preview-Only View — intentionally contains NO "Open Editor" button %>
+<div class="editor-topbar">
+  <%= link_to "← Back to Dashboard", dashboard_path, class: "ds-btn ds-btn-sm" %>
+  <span class="ds-badge ds-badge-active">Preview-Only Mode • #01 Visiting Card (₹20/mo)</span>
+  <%= link_to "Pay ₹20 / month", renew_visiting_card_path(@visiting_card), class: "ds-btn ds-btn-teal ds-btn-sm" %>
+</div>
+
+<div class="preview-column" id="po-wrapper" data-preview-container>
+  <div class="preview-toggle-bar" role="group" aria-label="Standalone preview layout toggle">
+    <button type="button" class="preview-toggle-btn active" data-mode="mobile" data-target="po-wrapper">
+      Mobile View
+    </button>
+    <button type="button" class="preview-toggle-btn" data-mode="desktop" data-target="po-wrapper">
+      Desktop View
+    </button>
+  </div>
+
+  <%= render "consumers/visiting_cards/card_preview",
+             card: @visiting_card,
+             prefix: "po",
+             vcf_url: vcard_visiting_card_path(@visiting_card),
+             card_url: public_card_url(@visiting_card.slug) %>
+</div>

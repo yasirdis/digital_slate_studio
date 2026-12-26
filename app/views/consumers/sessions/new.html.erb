@@ -1,0 +1,30 @@
+<% content_for :title, "Login — DigitalSlate" %>
+
+<div class="ds-auth-wrap">
+  <div class="ds-surface ds-auth-card">
+    <h1 class="ds-auth-title">Welcome back</h1>
+    <p class="ds-auth-sub">Login to edit your digital visiting card, check billing, or renew your plan.</p>
+
+    <%= form_with url: login_path, method: :post, local: true do |f| %>
+      <div class="ds-field">
+        <%= f.label :identifier, "Email or Mobile Number" %>
+        <%= f.text_field :identifier, class: "ds-input", placeholder: "Email or 10-digit mobile", required: true, autocomplete: "username" %>
+      </div>
+
+      <div class="ds-field">
+        <label for="password">
+          <span>Password</span>
+          <%= link_to "Forgot Password?", new_password_reset_path, class: "text-decoration-none", style: "color: var(--ds-cobalt); font-size: 12px;" %>
+        </label>
+        <%= f.password_field :password, class: "ds-input", placeholder: "Enter your password", required: true, autocomplete: "current-password" %>
+      </div>
+
+      <%= f.submit "Login to Dashboard", class: "ds-btn ds-btn-primary ds-btn-block" %>
+    <% end %>
+
+    <div class="ds-auth-footer">
+      New to DigitalSlate?
+      <%= link_to "Sign Up", signup_path, class: "fw-semibold text-decoration-none", style: "color: var(--ds-cobalt);" %>
+    </div>
+  </div>
+</div>

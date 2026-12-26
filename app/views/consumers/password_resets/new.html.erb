@@ -1,0 +1,22 @@
+<% content_for :title, "Reset Password — DigitalSlate" %>
+
+<div class="ds-auth-wrap">
+  <div class="ds-surface ds-auth-card">
+    <h1 class="ds-auth-title">Reset your password</h1>
+    <p class="ds-auth-sub">Enter your email address and we'll send a secure link valid for 2 hours.</p>
+
+    <%= form_with url: password_resets_path, method: :post, local: true do |f| %>
+      <div class="ds-field">
+        <%= f.label :email, "Email Address" %>
+        <%= f.email_field :email, class: "ds-input", placeholder: "you@example.com", required: true, autocomplete: "email" %>
+      </div>
+
+      <%= f.submit "Send Reset Link", class: "ds-btn ds-btn-primary ds-btn-block" %>
+    <% end %>
+
+    <div class="ds-auth-footer">
+      Remembered your password?
+      <%= link_to "Back to Login", login_path, class: "fw-semibold text-decoration-none", style: "color: var(--ds-cobalt);" %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+# PostgreSQL configuration (no hardcoded secrets; use environment variables).
+# Runtime app connections must use the least-privilege `digitalslate_app` role
+# (SELECT, INSERT, UPDATE, DELETE only — see db/setup_roles.sql).
+# For schema migrations, pass a migration/owner role via DIGITAL_SLATE_DB_USERNAME
+# or DATABASE_URL at command time.
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV.fetch("DIGITAL_SLATE_DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DIGITAL_SLATE_DB_PORT", 5432) %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("DIGITAL_SLATE_DB_NAME", "digital_slate_studio_development") %>
+  username: <%= ENV.fetch("DIGITAL_SLATE_DB_USERNAME", "digitalslate_app") %>
+  password: <%= ENV["DIGITAL_SLATE_DB_PASSWORD"] %>
+
+test:
+  <<: *default
+  database: <%= ENV.fetch("DIGITAL_SLATE_TEST_DB_NAME", "digital_slate_studio_test") %>
+  username: <%= ENV.fetch("DIGITAL_SLATE_TEST_DB_USERNAME") { ENV.fetch("DIGITAL_SLATE_DB_USERNAME", "digitalslate_app") } %>
+  password: <%= ENV["DIGITAL_SLATE_TEST_DB_PASSWORD"] || ENV["DIGITAL_SLATE_DB_PASSWORD"] %>
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: <%= ENV.fetch("DIGITAL_SLATE_DB_NAME", "digital_slate_studio_production") %>
+    username: <%= ENV.fetch("DIGITAL_SLATE_DB_USERNAME", "digitalslate_app") %>
+    password: <%= ENV["DIGITAL_SLATE_STUDIO_DATABASE_PASSWORD"] || ENV["DIGITAL_SLATE_DB_PASSWORD"] %>
+  cache:
+    <<: *primary_production
+    database: <%= ENV.fetch("DIGITAL_SLATE_CACHE_DB_NAME", "digital_slate_studio_production_cache") %>
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    database: <%= ENV.fetch("DIGITAL_SLATE_QUEUE_DB_NAME", "digital_slate_studio_production_queue") %>
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    database: <%= ENV.fetch("DIGITAL_SLATE_CABLE_DB_NAME", "digital_slate_studio_production_cable") %>
+    migrations_paths: db/cable_migrate
