@@ -9,6 +9,8 @@
 <% logo_shape = card.respond_to?(:safe_logo_shape) ? card.safe_logo_shape : VisitingCard::DEFAULT_LOGO_SHAPE %>
 <% is_flip = (theme_cfg[:layout] == "flip_3d") %>
 <% display_title = card.respond_to?(:display_name) ? card.display_name.presence : card.business_name.presence %>
+<% show_prof_info = card.feature_enabled?("professional_information") && (card.designation.present? || card.professional_title.present?) %>
+<% prof_line = [card.designation, card.professional_title].compact_blank.join(" • ") %>
 <% show_rep_line = card.respond_to?(:business_card?) && card.business_card? && card.full_name.present? && !card.full_name.casecmp?(card.business_name.to_s) %>
 <% is_tilt = %w[tilt_3d holo_foil aurora_drift parallax_layers neon_pulse cube_float floating_orbs].include?(theme_cfg[:effect]) %>
 <% has_phone = card.phone.present? %>
@@ -111,6 +113,8 @@
       </div>
 
       <div class="address-box <%= 'hidden' if card.address.blank? %>" id="<%= prefix %>-address"><%= card.address %></div>
+
+      <%= render "consumers/visiting_cards/card_details_sections", card: card, prefix: prefix %>
     </div>
   <% end %>
 
@@ -138,6 +142,7 @@
           <%= render "consumers/visiting_cards/identity_media", card: card, prefix: prefix %>
           <h3 class="shop-name" id="<%= prefix %>-name"><%= display_title || "Business Name" %></h3>
           <p class="shop-rep-name <%= 'hidden' unless show_rep_line %>" id="<%= prefix %>-rep-name"><%= card.full_name %></p>
+          <p class="shop-prof-line <%= 'hidden' unless show_prof_info %>" id="<%= prefix %>-prof-line"><%= prof_line %></p>
           <p class="shop-tagline <%= 'hidden' if !is_editor && card.tagline.blank? %>" id="<%= prefix %>-tagline"><%= card.tagline %></p>
           <button type="button" class="vc-flip-hint" data-vc-flip-trigger="<%= prefix %>-preview-card">
             ↻ Tap to view contacts &amp; QR
@@ -168,6 +173,7 @@
             <% end %>
             <h3 class="shop-name" id="<%= prefix %>-name"><%= display_title || "Business Name" %></h3>
             <p class="shop-rep-name <%= 'hidden' unless show_rep_line %>" id="<%= prefix %>-rep-name"><%= card.full_name %></p>
+            <p class="shop-prof-line <%= 'hidden' unless show_prof_info %>" id="<%= prefix %>-prof-line"><%= prof_line %></p>
             <p class="shop-tagline <%= 'hidden' if !is_editor && card.tagline.blank? %>" id="<%= prefix %>-tagline"><%= card.tagline %></p>
           </div>
         </div>

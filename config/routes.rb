@@ -36,6 +36,7 @@ Rails.application.routes.draw do
         get :vcard
         delete :remove_logo
         delete :remove_profile_picture
+        delete "social_links/:link_id/icon", action: :remove_social_link_icon, as: :remove_social_link_icon
         get :renew
         post :checkout
       end

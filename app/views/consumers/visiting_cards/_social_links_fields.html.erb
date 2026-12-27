@@ -1,0 +1,123 @@
+<%# Modular Social Media & Custom Links Manager inside Tab 1 (Details) %>
+<div class="ds-section-block" id="social-links-manager" data-social-manager>
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+    <h2 class="mb-0">Social Media &amp; Custom Links</h2>
+    <span class="ds-hint">Popular icons + unlimited custom links</span>
+  </div>
+
+  <!-- Popular Quick-Add Brand Buttons -->
+  <div class="social-quick-label">Quick Add Popular Platforms</div>
+  <div class="social-quick-grid">
+    <% SocialPlatforms.popular.each do |key, info| %>
+      <button type="button"
+              class="social-quick-btn"
+              data-quick-platform="<%= key %>"
+              data-platform-label="<%= info[:label] %>"
+              data-platform-placeholder="<%= info[:placeholder] %>"
+              data-platform-color="<%= info[:color] %>"
+              style="--brand-color: <%= info[:color] %>;">
+        <%= social_platform_icon(platform: key, size: 15) %>
+        <span><%= info[:label] %></span>
+      </button>
+    <% end %>
+  </div>
+
+  <!-- Searchable Selector + Action Buttons -->
+  <div class="social-add-bar">
+    <select id="social-platform-picker" class="ds-input" aria-label="Select social platform">
+      <option value="">Choose any platform (14 available)…</option>
+      <% SocialPlatforms.all.each do |key, info| %>
+        <option value="<%= key %>"
+                data-label="<%= info[:label] %>"
+                data-placeholder="<%= info[:placeholder] %>"
+                data-color="<%= info[:color] %>">
+          <%= info[:label] %>
+        </option>
+      <% end %>
+    </select>
+    <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="add-predefined-social-btn">+ Add Platform</button>
+    <button type="button" class="ds-btn ds-btn-sm" id="add-custom-social-btn">+ Add Custom Link</button>
+  </div>
+
+  <div class="social-dup-warning hidden" id="social-dup-warning" role="alert"></div>
+
+  <!-- Active Links List (editable, reorderable, removable) -->
+  <div class="social-list" id="social-links-list">
+    <% card.social_links.each_with_index do |link, idx| %>
+      <% next if link.marked_for_destruction? %>
+      <% is_custom = link.custom? %>
+      <% spec = link.icon_spec %>
+      <div class="social-row" data-social-row data-platform="<%= link.platform %>" data-kind="<%= link.link_kind %>">
+        <%= hidden_field_tag "visiting_card[social_links_attributes][#{idx}][id]", link.id if link.persisted? %>
+        <%= hidden_field_tag "visiting_card[social_links_attributes][#{idx}][link_kind]", link.link_kind %>
+        <%= hidden_field_tag "visiting_card[social_links_attributes][#{idx}][position]", link.position || idx, class: "social-position-input" %>
+        <%= hidden_field_tag "visiting_card[social_links_attributes][#{idx}][_destroy]", "0", class: "social-destroy-input" %>
+
+        <div class="social-row-icon" style="color: <%= spec[:color] %>;">
+          <% if link.custom_icon.attached? %>
+            <%= image_tag link.custom_icon, alt: link.display_label, class: "social-custom-icon-thumb" %>
+          <% else %>
+            <%= social_platform_icon(platform: link.platform, icon_key: link.icon_key, size: 18) %>
+          <% end %>
+        </div>
+
+        <div class="social-row-fields">
+          <div class="social-row-top">
+            <% if is_custom %>
+              <%= hidden_field_tag "visiting_card[social_links_attributes][#{idx}][platform]", "custom" %>
+              <%= text_field_tag "visiting_card[social_links_attributes][#{idx}][label]", link.label, class: "ds-input ds-input-sm social-label-input", placeholder: "Custom link name (e.g., Menu, Portfolio)", required: true %>
+            <% else %>
+              <%= hidden_field_tag "visiting_card[social_links_attributes][#{idx}][platform]", link.platform %>
+              <span class="social-platform-pill" style="background: <%= spec[:color] %>;"><%= SocialPlatforms.find(link.platform)&.dig(:label) || link.platform.humanize %></span>
+              <%= text_field_tag "visiting_card[social_links_attributes][#{idx}][label]", link.label, class: "ds-input ds-input-sm social-label-input", placeholder: "Optional label" %>
+            <% end %>
+          </div>
+
+          <%= url_field_tag "visiting_card[social_links_attributes][#{idx}][url]", link.url, class: "ds-input ds-input-sm social-url-input", placeholder: (SocialPlatforms.find(link.platform)&.dig(:placeholder) || "https://example.com"), required: true %>
+
+          <% if is_custom %>
+            <div class="social-custom-icon-controls">
+              <%= select_tag "visiting_card[social_links_attributes][#{idx}][icon_key]",
+                             options_for_select(SocialPlatforms.custom_icons.map { |k, v| [v[:label], k] }, link.icon_key || "link"),
+                             class: "ds-input ds-input-sm social-icon-select",
+                             aria: { label: "Choose icon" } %>
+              <label class="ds-btn ds-btn-sm mb-0">
+                Upload Icon
+                <%= file_field_tag "visiting_card[social_links_attributes][#{idx}][custom_icon]", accept: "image/png,image/jpeg,image/webp", class: "hidden social-icon-file" %>
+              </label>
+              <span class="ds-hint">PNG/JPG/WebP ≤2 MB</span>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="social-row-actions">
+          <button type="button" class="social-act-btn" data-social-move="up" title="Move up" aria-label="Move up">↑</button>
+          <button type="button" class="social-act-btn" data-social-move="down" title="Move down" aria-label="Move down">↓</button>
+          <button type="button" class="social-act-btn danger" data-social-remove title="Delete link" aria-label="Delete link">×</button>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Live Social Icon Bar Preview inside Editor -->
+  <div class="social-mini-preview-box">
+    <div class="social-mini-preview-label">Card Icon Strip Preview</div>
+    <div class="ds-social-row" id="editor-social-strip-preview">
+      <% card.active_social_links.each do |link| %>
+        <span class="ds-social-pill" style="--social-color: <%= link.brand_color %>;" title="<%= link.display_label %>">
+          <% if link.custom_icon.attached? %>
+            <%= image_tag link.custom_icon, alt: link.display_label %>
+          <% else %>
+            <%= social_platform_icon(platform: link.platform, icon_key: link.icon_key, size: 15) %>
+          <% end %>
+        </span>
+      <% end %>
+      <% if card.active_social_links.empty? %>
+        <span class="ds-hint">Add social profiles or custom links above to preview icons here.</span>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Safe ERB-escaped platform metadata for JS template builder (zero raw/html_safe, zero user input) %>
+  <div id="social-platforms-data" class="hidden" data-platforms="<%= SocialPlatforms.js_payload.to_json %>"></div>
+</div>

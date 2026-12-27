@@ -1,7 +1,7 @@
 module Consumers
   class VisitingCardsController < BaseController
     before_action :require_authentication!, except: %i[themes]
-    before_action :set_visiting_card, only: %i[edit update destroy preview vcard remove_logo remove_profile_picture renew checkout]
+    before_action :set_visiting_card, only: %i[edit update destroy preview vcard remove_logo remove_profile_picture remove_social_link_icon renew checkout]
 
     def themes
       if params[:card_id].present?
@@ -89,6 +89,12 @@ module Consumers
       redirect_to edit_visiting_card_path(@visiting_card), notice: "Profile picture removed — showing fallback."
     end
 
+    def remove_social_link_icon
+      link = @visiting_card.social_links.find(params[:link_id])
+      link.custom_icon.purge_later if link.custom_icon.attached?
+      redirect_to edit_visiting_card_path(@visiting_card), notice: "Custom link icon removed."
+    end
+
     def renew
       @amount_paise = Payment.server_amount_paise_for(@visiting_card)
       @pending_payment = @visiting_card.payments.pending.recent_first.first
@@ -137,9 +143,23 @@ module Consumers
         :card_type,
         :tagline,
         :slug,
+        :designation,
+        :professional_title,
+        :bio,
+        :about_me,
+        :languages,
+        :business_description,
+        :business_category,
+        :business_website,
+        :established_year,
+        :business_hours,
+        :registration_number,
+        :gst_number,
         :phone,
+        :secondary_phone,
         :whatsapp,
         :email,
+        :secondary_email,
         :address,
         :maps_url,
         :primary_color,
@@ -150,7 +170,10 @@ module Consumers
         :profile_picture,
         :profile_mode,
         :selected_avatar_id,
-        feature_flags: VisitingCard::DEFAULT_FEATURE_FLAGS.keys
+        services: [],
+        products: [],
+        feature_flags: VisitingCard::DEFAULT_FEATURE_FLAGS.keys,
+        social_links_attributes: %i[id link_kind platform label url icon_key position is_active custom_icon _destroy]
       )
     end
   end

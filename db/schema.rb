@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -67,6 +67,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000003) do
     t.index ["user_id"], name: "index_payments_on_user_id"
   end
 
+  create_table "social_links", force: :cascade do |t|
+    t.bigint "visiting_card_id", null: false
+    t.integer "link_kind", default: 0, null: false
+    t.string "platform", default: "website", null: false
+    t.string "label"
+    t.string "url", null: false
+    t.string "icon_key"
+    t.integer "position", default: 0, null: false
+    t.boolean "is_active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["visiting_card_id", "is_active"], name: "index_social_links_on_visiting_card_id_and_is_active"
+    t.index ["visiting_card_id", "platform"], name: "index_social_links_on_visiting_card_id_and_platform"
+    t.index ["visiting_card_id", "position"], name: "index_social_links_on_visiting_card_id_and_position"
+    t.index ["visiting_card_id"], name: "index_social_links_on_visiting_card_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", null: false
@@ -103,9 +120,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000003) do
     t.datetime "archived_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "designation"
+    t.string "professional_title"
+    t.text "bio"
+    t.text "about_me"
+    t.string "languages"
+    t.text "business_description"
+    t.string "business_category"
+    t.string "business_website"
+    t.integer "established_year"
+    t.string "business_hours"
+    t.jsonb "services", default: [], null: false
+    t.jsonb "products", default: [], null: false
+    t.string "registration_number"
+    t.string "gst_number"
+    t.string "secondary_phone"
+    t.string "secondary_email"
     t.index ["archived_at"], name: "index_visiting_cards_on_archived_at"
+    t.index ["business_category"], name: "index_visiting_cards_on_business_category"
+    t.index ["established_year"], name: "index_visiting_cards_on_established_year"
     t.index ["expires_at"], name: "index_visiting_cards_on_expires_at"
     t.index ["feature_flags"], name: "index_visiting_cards_on_feature_flags", using: :gin
+    t.index ["products"], name: "index_visiting_cards_on_products", using: :gin
+    t.index ["services"], name: "index_visiting_cards_on_services", using: :gin
     t.index ["slug"], name: "index_visiting_cards_on_slug", unique: true
     t.index ["status"], name: "index_visiting_cards_on_status"
     t.index ["user_id"], name: "index_visiting_cards_on_user_id"
@@ -114,5 +151,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000003) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "payments", "users"
+  add_foreign_key "social_links", "visiting_cards"
   add_foreign_key "visiting_cards", "users"
 end

@@ -1,0 +1,390 @@
+/* ==========================================================================
+   DigitalSlate Extended Attributes & Social Media Manager
+   Theme-adaptive via --vc-* custom properties across all 105 themes.
+   ========================================================================== */
+
+.ds-section-block {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ds-border);
+}
+
+.ds-input-sm {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+/* Repeatable Tags (Services / Products) */
+.ds-repeater-add {
+  display: flex;
+  gap: 8px;
+}
+
+.ds-repeater-add .ds-input {
+  flex: 1;
+}
+
+.ds-repeater-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ds-repeater-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #EFF6FF;
+  color: var(--ds-navy);
+  border: 1px solid #BFDBFE;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ds-repeater-remove {
+  border: none;
+  background: transparent;
+  color: #DC2626;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+/* Social Media Manager (Editor) */
+.social-quick-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ds-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.social-quick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.social-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--ds-border);
+  background: #FFFFFF;
+  color: var(--brand-color, var(--ds-navy));
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.social-quick-btn:hover {
+  border-color: var(--brand-color, var(--ds-cobalt));
+  background: #F8FAFC;
+  transform: translateY(-1px);
+}
+
+.social-add-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.social-add-bar select {
+  flex: 1;
+  min-width: 180px;
+}
+
+.social-dup-warning {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #FEF3C7;
+  border: 1px solid #FDE68A;
+  color: #92400E;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.social-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.social-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-bg);
+}
+
+.social-row-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--ds-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.social-custom-icon-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
+}
+
+.social-row-fields {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.social-row-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.social-platform-pill {
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.social-custom-icon-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.social-icon-select {
+  width: auto;
+  min-width: 120px;
+}
+
+.social-row-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.social-act-btn {
+  width: 26px;
+  height: 24px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: var(--ds-navy);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.social-act-btn:hover {
+  background: #F1F5F9;
+}
+
+.social-act-btn.danger {
+  color: #DC2626;
+  border-color: #FECACA;
+  background: #FEF2F2;
+}
+
+.social-mini-preview-box {
+  padding: 10px 12px;
+  border: 1px dashed #CBD5E1;
+  border-radius: 10px;
+  background: #FFFFFF;
+}
+
+.social-mini-preview-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ds-muted);
+  margin-bottom: 6px;
+}
+
+/* ==========================================================================
+   Card Preview Extended Sections (Works Across ALL 105 Themes)
+   ========================================================================== */
+.shop-prof-line {
+  margin: 3px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.92;
+  letter-spacing: 0.02em;
+  position: relative;
+  z-index: 1;
+}
+
+.ds-card-social-section {
+  padding: 4px 0;
+}
+
+.ds-social-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ds-social-pill {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--social-color, var(--card-accent));
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ds-social-pill:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.24);
+  color: #FFFFFF;
+}
+
+.ds-social-pill img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #FFFFFF;
+  padding: 4px;
+  display: block;
+}
+
+.ds-social-svg {
+  display: block;
+}
+
+.ds-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ds-meta-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--vc-surface-alt);
+  border: 1px solid var(--vc-border);
+  color: var(--vc-text);
+}
+
+.ds-info-card {
+  background: var(--vc-surface-alt);
+  border: 1px solid var(--vc-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.ds-info-card-title {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--card-accent);
+  margin-bottom: 5px;
+}
+
+.ds-info-card-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--vc-text);
+  white-space: pre-line;
+}
+
+.ds-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ds-tag-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--vc-btn-bg);
+  border: 1px solid var(--vc-border);
+  color: var(--vc-text);
+}
+
+.ds-tag-chip.accent {
+  border-color: color-mix(in srgb, var(--card-accent) 45%, transparent);
+  color: var(--vc-text);
+}
+
+.ds-reg-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--vc-muted);
+  padding: 6px 8px;
+  border-top: 1px dashed var(--vc-border);
+}
+
+/* Full-width spans inside Bento & Desktop 2-column card body */
+.vc-layout-bento .card-body-inner .ds-card-social-section,
+.vc-layout-bento .card-body-inner .ds-meta-chips,
+.vc-layout-bento .card-body-inner .ds-info-card,
+.vc-layout-bento .card-body-inner .ds-reg-strip,
+.desktop-mode .card-body-inner .ds-card-social-section,
+.desktop-mode .card-body-inner .ds-meta-chips,
+.desktop-mode .card-body-inner .ds-info-card,
+.desktop-mode .card-body-inner .ds-reg-strip {
+  grid-column: 1 / -1;
+}
+
+.vc-layout-flip_3d .vc-flip-back {
+  overflow-y: auto;
+}

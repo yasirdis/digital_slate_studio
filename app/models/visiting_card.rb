@@ -33,6 +33,21 @@ class VisitingCard < ApplicationRecord
   DEFAULT_FEATURE_FLAGS = {
     "logo" => true,
     "profile_picture" => false,
+    "professional_information" => true,
+    "bio" => true,
+    "about_me" => true,
+    "languages" => true,
+    "business_description" => true,
+    "business_category" => true,
+    "business_website" => true,
+    "established_year" => true,
+    "business_hours" => true,
+    "services" => true,
+    "products" => true,
+    "registration_details" => true,
+    "secondary_phone" => true,
+    "secondary_email" => true,
+    "social_links" => true,
     "colors" => true,
     "call" => true,
     "email" => true,
@@ -45,6 +60,21 @@ class VisitingCard < ApplicationRecord
   FEATURE_LABELS = {
     "logo" => "Business Logo / Mark",
     "profile_picture" => "Profile Picture / Avatar",
+    "professional_information" => "Designation & Title",
+    "bio" => "Short Bio",
+    "about_me" => "About Me",
+    "languages" => "Languages",
+    "business_description" => "Business Description",
+    "business_category" => "Business Category",
+    "business_website" => "Business Website",
+    "established_year" => "Established Year",
+    "business_hours" => "Business Hours",
+    "services" => "Services List",
+    "products" => "Products List",
+    "registration_details" => "Registration & GST Details",
+    "secondary_phone" => "Secondary Phone",
+    "secondary_email" => "Secondary Email",
+    "social_links" => "Social Media & Custom Links",
     "colors" => "Custom Brand Colors",
     "call" => "Call & WhatsApp",
     "email" => "Email Button",
@@ -54,10 +84,16 @@ class VisitingCard < ApplicationRecord
     "footer" => "Viral Footer Badge"
   }.freeze
 
+  MAX_LIST_ITEMS = 30
+  MAX_LIST_ITEM_LENGTH = 80
+
   belongs_to :user
   has_many :payments, as: :payable, dependent: :restrict_with_exception
+  has_many :social_links, -> { order(:position, :id) }, dependent: :destroy, inverse_of: :visiting_card
   has_one_attached :logo
   has_one_attached :profile_picture
+
+  accepts_nested_attributes_for :social_links, allow_destroy: true, reject_if: :blank_social_link?
 
   enum :status, { draft: 0, active: 1, expired: 2, archived: 3 }, default: :draft
 
@@ -65,6 +101,7 @@ class VisitingCard < ApplicationRecord
   scope :publicly_visible, -> { not_archived.where(status: :active).where("expires_at IS NULL OR expires_at > ?", Time.current) }
 
   before_validation :sync_individual_business_name
+  before_validation :sanitize_repeatable_lists
   before_validation :assign_default_feature_flags
   before_validation :generate_unique_slug, if: -> { slug.blank? && business_name.present? }
 
@@ -72,9 +109,22 @@ class VisitingCard < ApplicationRecord
   normalizes :tagline, with: ->(v) { v.to_s.strip.presence }
   normalizes :slug, with: ->(v) { v.to_s.strip.downcase }
   normalizes :phone, with: ->(v) { v.to_s.strip.presence }
+  normalizes :secondary_phone, with: ->(v) { v.to_s.strip.presence }
   normalizes :whatsapp, with: ->(v) { v.to_s.gsub(/\D/, "").presence }
   normalizes :email, with: ->(v) { v.to_s.strip.downcase.presence }
+  normalizes :secondary_email, with: ->(v) { v.to_s.strip.downcase.presence }
   normalizes :maps_url, with: ->(v) { v.to_s.strip.presence }
+  normalizes :business_website, with: ->(v) { v.to_s.strip.presence }
+  normalizes :designation, with: ->(v) { v.to_s.strip.presence }
+  normalizes :professional_title, with: ->(v) { v.to_s.strip.presence }
+  normalizes :bio, with: ->(v) { v.to_s.strip.presence }
+  normalizes :about_me, with: ->(v) { v.to_s.strip.presence }
+  normalizes :languages, with: ->(v) { v.to_s.strip.presence }
+  normalizes :business_description, with: ->(v) { v.to_s.strip.presence }
+  normalizes :business_category, with: ->(v) { v.to_s.strip.presence }
+  normalizes :business_hours, with: ->(v) { v.to_s.strip.presence }
+  normalizes :registration_number, with: ->(v) { v.to_s.strip.presence }
+  normalizes :gst_number, with: ->(v) { v.to_s.strip.upcase.presence }
   normalizes :primary_color, with: ->(v) { v.to_s.strip.upcase }
   normalizes :accent_color, with: ->(v) { v.to_s.strip.upcase }
 
@@ -85,13 +135,27 @@ class VisitingCard < ApplicationRecord
                    format: { with: SLUG_REGEX, message: "may only contain lowercase letters, numbers, and hyphens" },
                    length: { maximum: 80 }
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
+  validates :secondary_email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
   validates :phone, length: { maximum: 24 }, allow_blank: true
+  validates :secondary_phone, length: { maximum: 24 }, allow_blank: true
   validates :whatsapp, format: { with: /\A\d{8,15}\z/, message: "must contain 8 to 15 digits" }, allow_blank: true
   validates :address, length: { maximum: 300 }, allow_blank: true
+  validates :designation, length: { maximum: 100 }, allow_blank: true
+  validates :professional_title, length: { maximum: 120 }, allow_blank: true
+  validates :bio, length: { maximum: 500 }, allow_blank: true
+  validates :about_me, length: { maximum: 2000 }, allow_blank: true
+  validates :languages, length: { maximum: 200 }, allow_blank: true
+  validates :business_description, length: { maximum: 1500 }, allow_blank: true
+  validates :business_category, length: { maximum: 100 }, allow_blank: true
+  validates :business_hours, length: { maximum: 200 }, allow_blank: true
+  validates :registration_number, length: { maximum: 80 }, allow_blank: true
+  validates :gst_number, length: { maximum: 30 }, allow_blank: true
+  validates :established_year, numericality: { only_integer: true, greater_than_or_equal_to: 1800, less_than_or_equal_to: ->(_) { Time.current.year + 1 } }, allow_nil: true
   validates :primary_color, format: { with: HEX_COLOR_REGEX, message: "must be a valid 6-digit hex color" }
   validates :accent_color, format: { with: HEX_COLOR_REGEX, message: "must be a valid 6-digit hex color" }
   validates :theme_preset, inclusion: { in: THEME_PRESETS.keys }
   validate :validate_maps_url_scheme
+  validate :validate_business_website_scheme
   validate :validate_logo_attachment
   validate :validate_profile_picture_attachment
 
@@ -224,14 +288,27 @@ class VisitingCard < ApplicationRecord
   end
 
   def safe_maps_url
-    return nil if maps_url.blank?
+    safe_http_url(maps_url)
+  end
 
-    uri = URI.parse(maps_url)
-    return maps_url if uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)
+  def safe_business_website
+    safe_http_url(business_website)
+  end
 
-    nil
-  rescue URI::InvalidURIError
-    nil
+  def services_list
+    Array(services).map { |v| v.to_s.strip }.reject(&:blank?)
+  end
+
+  def products_list
+    Array(products).map { |v| v.to_s.strip }.reject(&:blank?)
+  end
+
+  def languages_list
+    languages.to_s.split(/[,;|]+/).map(&:strip).reject(&:blank?)
+  end
+
+  def active_social_links
+    social_links.select { |l| l.is_active && !l.marked_for_destruction? && l.safe_url.present? }
   end
 
   def price_paise
@@ -273,15 +350,21 @@ class VisitingCard < ApplicationRecord
 
   def to_vcard
     escape = ->(val) { val.to_s.gsub(/\r?\n/, " ").gsub(/([,;\\])/, '\\\\\1') }
+    title_val = [designation, professional_title, tagline].find(&:present?)
     lines = [
       "BEGIN:VCARD",
       "VERSION:3.0",
-      "FN:#{escape.call(business_name)}",
+      "FN:#{escape.call(display_name)}",
       "ORG:#{escape.call(business_name)}",
-      "TITLE:#{escape.call(tagline)}",
+      ("TITLE:#{escape.call(title_val)}" if title_val.present?),
+      ("ROLE:#{escape.call(designation)}" if designation.present?),
       ("TEL;TYPE=CELL:#{escape.call(phone)}" if phone.present?),
+      ("TEL;TYPE=WORK:#{escape.call(secondary_phone)}" if secondary_phone.present?),
       ("EMAIL:#{escape.call(email)}" if email.present?),
+      ("EMAIL;TYPE=WORK:#{escape.call(secondary_email)}" if secondary_email.present?),
+      ("URL:#{escape.call(safe_business_website)}" if safe_business_website.present?),
       ("ADR:;;#{escape.call(address)}" if address.present?),
+      ("NOTE:#{escape.call(bio)}" if bio.present?),
       "END:VCARD"
     ].compact
     lines.join("\r\n") + "\r\n"
@@ -337,6 +420,34 @@ class VisitingCard < ApplicationRecord
     self.slug = candidate
   end
 
+  def safe_http_url(raw_url)
+    return nil if raw_url.blank?
+
+    uri = URI.parse(raw_url)
+    return raw_url if (uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)) && uri.host.present?
+
+    nil
+  rescue URI::InvalidURIError
+    nil
+  end
+
+  def blank_social_link?(attrs)
+    attrs["id"].blank? && attrs["url"].to_s.strip.blank? && attrs["label"].to_s.strip.blank?
+  end
+
+  def sanitize_repeatable_lists
+    self.services = normalize_string_array(services)
+    self.products = normalize_string_array(products)
+  end
+
+  def normalize_string_array(val)
+    raw_items = val.is_a?(String) ? val.split(/\r?\n|,/) : Array(val)
+    raw_items.map { |item| item.to_s.strip.first(MAX_LIST_ITEM_LENGTH) }
+             .reject(&:blank?)
+             .uniq { |s| s.downcase }
+             .first(MAX_LIST_ITEMS)
+  end
+
   def validate_maps_url_scheme
     return if maps_url.blank?
 
@@ -346,6 +457,17 @@ class VisitingCard < ApplicationRecord
     end
   rescue URI::InvalidURIError
     errors.add(:maps_url, "is not a valid URL")
+  end
+
+  def validate_business_website_scheme
+    return if business_website.blank?
+
+    uri = URI.parse(business_website)
+    unless (uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)) && uri.host.present?
+      errors.add(:business_website, "must start with http:// or https://")
+    end
+  rescue URI::InvalidURIError
+    errors.add(:business_website, "is not a valid URL")
   end
 
   def validate_logo_attachment

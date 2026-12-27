@@ -1,0 +1,147 @@
+<%# Reusable Extended Card Sections — integrates seamlessly with ALL 105 themes.
+    Displays only enabled AND non-blank fields; hides gracefully when disabled or empty. %>
+<% prefix = local_assigns.fetch(:prefix, "po") %>
+<% is_editor = (prefix == "ed") %>
+<% show_sec_phone = card.feature_enabled?("secondary_phone") && card.secondary_phone.present? %>
+<% show_sec_email = card.feature_enabled?("secondary_email") && card.secondary_email.present? %>
+<% safe_web = card.safe_business_website %>
+<% show_web = card.feature_enabled?("business_website") && safe_web.present? %>
+<% active_links = card.active_social_links %>
+<% show_socials = card.feature_enabled?("social_links") && active_links.any? %>
+<% show_biz_cat = card.feature_enabled?("business_category") && card.business_category.present? %>
+<% show_est_year = card.feature_enabled?("established_year") && card.established_year.present? %>
+<% show_hours = card.feature_enabled?("business_hours") && card.business_hours.present? %>
+<% show_meta_chips = show_biz_cat || show_est_year || show_hours %>
+<% show_bio = card.feature_enabled?("bio") && card.bio.present? %>
+<% show_about = card.feature_enabled?("about_me") && card.about_me.present? %>
+<% show_biz_desc = card.feature_enabled?("business_description") && card.business_description.present? %>
+<% services = card.services_list %>
+<% show_services = card.feature_enabled?("services") && services.any? %>
+<% products = card.products_list %>
+<% show_products = card.feature_enabled?("products") && products.any? %>
+<% langs = card.languages_list %>
+<% show_langs = card.feature_enabled?("languages") && langs.any? %>
+<% show_reg = card.feature_enabled?("registration_details") && (card.registration_number.present? || card.gst_number.present?) %>
+
+<% if is_editor || show_sec_phone %>
+  <a class="card-btn <%= 'hidden' unless show_sec_phone %>"
+     id="<%= prefix %>-block-secondary-phone"
+     href="<%= card.secondary_phone.present? ? "tel:#{card.secondary_phone.to_s.gsub(/\s+/, '')}" : '#' %>">
+    Alt Phone: <%= card.secondary_phone %>
+  </a>
+<% end %>
+
+<% if is_editor || show_sec_email %>
+  <a class="card-btn <%= 'hidden' unless show_sec_email %>"
+     id="<%= prefix %>-block-secondary-email"
+     href="<%= card.secondary_email.present? ? "mailto:#{card.secondary_email}" : '#' %>">
+    Alt Email: <%= card.secondary_email %>
+  </a>
+<% end %>
+
+<% if is_editor || show_web %>
+  <a class="card-btn <%= 'hidden' unless show_web %>"
+     id="<%= prefix %>-block-website"
+     href="<%= safe_web || '#' %>"
+     target="_blank"
+     rel="noopener noreferrer">
+    Visit Website
+  </a>
+<% end %>
+
+<% if is_editor || show_socials %>
+  <div class="ds-card-social-section <%= 'hidden' unless show_socials %>" id="<%= prefix %>-block-social-links">
+    <div class="ds-social-row" id="<%= prefix %>-social-row">
+      <% active_links.each do |link| %>
+        <a class="ds-social-pill"
+           href="<%= link.safe_url %>"
+           target="_blank"
+           rel="noopener noreferrer"
+           style="--social-color: <%= link.brand_color %>;"
+           title="<%= link.display_label %>"
+           aria-label="<%= link.display_label %>">
+          <% if link.custom_icon.attached? %>
+            <%= image_tag link.custom_icon, alt: link.display_label %>
+          <% else %>
+            <%= social_platform_icon(platform: link.platform, icon_key: link.icon_key, size: 17) %>
+          <% end %>
+        </a>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if is_editor || show_meta_chips %>
+  <div class="ds-meta-chips <%= 'hidden' unless show_meta_chips %>" id="<%= prefix %>-block-meta-chips">
+    <% if show_biz_cat || is_editor %>
+      <span class="ds-meta-chip <%= 'hidden' unless show_biz_cat %>" id="<%= prefix %>-chip-category"><%= card.business_category %></span>
+    <% end %>
+    <% if show_est_year || is_editor %>
+      <span class="ds-meta-chip <%= 'hidden' unless show_est_year %>" id="<%= prefix %>-chip-year">Est. <%= card.established_year %></span>
+    <% end %>
+    <% if show_hours || is_editor %>
+      <span class="ds-meta-chip <%= 'hidden' unless show_hours %>" id="<%= prefix %>-chip-hours"><%= card.business_hours %></span>
+    <% end %>
+  </div>
+<% end %>
+
+<% if is_editor || show_bio %>
+  <div class="ds-info-card <%= 'hidden' unless show_bio %>" id="<%= prefix %>-block-bio">
+    <div class="ds-info-card-title">Bio</div>
+    <p class="ds-info-card-text" id="<%= prefix %>-text-bio"><%= card.bio %></p>
+  </div>
+<% end %>
+
+<% if is_editor || show_about %>
+  <div class="ds-info-card <%= 'hidden' unless show_about %>" id="<%= prefix %>-block-about-me">
+    <div class="ds-info-card-title">About Me</div>
+    <p class="ds-info-card-text" id="<%= prefix %>-text-about-me"><%= card.about_me %></p>
+  </div>
+<% end %>
+
+<% if is_editor || show_biz_desc %>
+  <div class="ds-info-card <%= 'hidden' unless show_biz_desc %>" id="<%= prefix %>-block-biz-desc">
+    <div class="ds-info-card-title">About the Business</div>
+    <p class="ds-info-card-text" id="<%= prefix %>-text-biz-desc"><%= card.business_description %></p>
+  </div>
+<% end %>
+
+<% if is_editor || show_services %>
+  <div class="ds-info-card <%= 'hidden' unless show_services %>" id="<%= prefix %>-block-services">
+    <div class="ds-info-card-title">Services</div>
+    <div class="ds-tag-list" id="<%= prefix %>-list-services">
+      <% services.each do |item| %>
+        <span class="ds-tag-chip"><%= item %></span>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if is_editor || show_products %>
+  <div class="ds-info-card <%= 'hidden' unless show_products %>" id="<%= prefix %>-block-products">
+    <div class="ds-info-card-title">Products</div>
+    <div class="ds-tag-list" id="<%= prefix %>-list-products">
+      <% products.each do |item| %>
+        <span class="ds-tag-chip accent"><%= item %></span>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if is_editor || show_langs %>
+  <div class="ds-info-card <%= 'hidden' unless show_langs %>" id="<%= prefix %>-block-languages">
+    <div class="ds-info-card-title">Languages</div>
+    <div class="ds-tag-list" id="<%= prefix %>-list-languages">
+      <% langs.each do |lang| %>
+        <span class="ds-tag-chip"><%= lang %></span>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if is_editor || show_reg %>
+  <div class="ds-reg-strip <%= 'hidden' unless show_reg %>" id="<%= prefix %>-block-registration">
+    <span class="<%= 'hidden' if card.registration_number.blank? %>" id="<%= prefix %>-text-reg">Reg: <%= card.registration_number %></span>
+    <span class="<%= 'hidden' if card.gst_number.blank? %>" id="<%= prefix %>-text-gst">GST: <%= card.gst_number %></span>
+  </div>
+<% end %>

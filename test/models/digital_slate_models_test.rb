@@ -159,4 +159,52 @@ class DigitalSlateModelsTest < ActiveSupport::TestCase
       assert File.exist?(Rails.root.join("public", avatar[:url].sub(%r{\A/}, ""))), "Missing #{avatar[:url]}"
     end
   end
+
+  test "social platforms registry and custom link validations" do
+    %w[linkedin facebook instagram x youtube tiktok whatsapp telegram pinterest github behance dribbble threads website].each do |platform|
+      assert SocialPlatforms.valid_platform?(platform), "Expected #{platform} in SocialPlatforms"
+    end
+
+    user = User.create!(name: "Social User", email: "social@example.com", password: "StrongPassword!1", password_confirmation: "StrongPassword!1")
+    card = user.visiting_cards.create!(
+      business_name: "Nova Labs",
+      designation: "Founder",
+      professional_title: "Product Architect",
+      bio: "Building simple tools.",
+      about_me: "10+ years crafting software.",
+      languages: "English, Hindi",
+      business_category: "Software Studio",
+      business_website: "https://novalabs.example",
+      established_year: 2020,
+      business_hours: "Mon-Fri 10am-6pm",
+      services: ["Web Apps", "Mobile UI", "Web Apps"],
+      products: ["Slate Card", "QR Menu"],
+      registration_number: "REG-12345",
+      gst_number: "27aabcu9603r1zm",
+      secondary_phone: "+91 98765 99999",
+      secondary_email: "support@novalabs.example"
+    )
+
+    assert_equal ["Web Apps", "Mobile UI"], card.services_list
+    assert_equal ["Slate Card", "QR Menu"], card.products_list
+    assert_equal "27AABCU9603R1ZM", card.gst_number
+    assert_includes card.to_vcard, "URL:https://novalabs.example"
+    assert_includes card.to_vcard, "ROLE:Founder"
+
+    bad_link = card.social_links.build(link_kind: :predefined, platform: "linkedin", url: "javascript:alert(1)")
+    assert_not bad_link.valid?
+    assert bad_link.errors[:url].any?
+
+    good = card.social_links.create!(link_kind: :predefined, platform: "linkedin", url: "https://linkedin.com/in/nova")
+    assert_equal "LinkedIn", good.display_label
+
+    custom = card.social_links.create!(link_kind: :custom, label: "Order Menu", url: "https://menu.novalabs.example", icon_key: "bag")
+    assert_equal "custom", custom.platform
+    assert_equal "Order Menu", custom.display_label
+
+    svg_link = card.social_links.build(link_kind: :custom, label: "Bad Icon", url: "https://bad.novalabs.example")
+    svg_link.custom_icon.attach(io: StringIO.new("<svg></svg>"), filename: "bad.svg", content_type: "image/svg+xml")
+    assert_not svg_link.valid?
+    assert svg_link.errors[:custom_icon].any?
+  end
 end

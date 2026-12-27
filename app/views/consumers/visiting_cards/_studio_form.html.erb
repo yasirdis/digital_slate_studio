@@ -47,20 +47,28 @@
             <%= f.text_field :full_name, class: "ds-input", placeholder: "e.g., Mohammad Yasir Kotay" %>
           </div>
           <div class="ds-field ds-field-full">
-            <%= f.label :tagline, "Designation / Tagline" %>
+            <%= f.label :tagline, "Tagline / Category" %>
             <%= f.text_field :tagline, class: "ds-input", placeholder: "e.g., Creative Director • Fresh Breads & Cakes" %>
           </div>
           <div class="ds-field">
-            <%= f.label :phone, "Phone Number" %>
+            <%= f.label :phone, "Primary Phone" %>
             <%= f.text_field :phone, class: "ds-input", placeholder: "+91 98765 43210" %>
+          </div>
+          <div class="ds-field">
+            <%= f.label :secondary_phone, "Secondary Phone (Optional)" %>
+            <%= f.text_field :secondary_phone, class: "ds-input", placeholder: "+91 98765 00000" %>
           </div>
           <div class="ds-field">
             <%= f.label :whatsapp, "WhatsApp Number" %>
             <%= f.text_field :whatsapp, class: "ds-input", placeholder: "919876543210" %>
           </div>
-          <div class="ds-field ds-field-full">
-            <%= f.label :email, "Email Address" %>
+          <div class="ds-field">
+            <%= f.label :email, "Primary Email" %>
             <%= f.email_field :email, class: "ds-input", placeholder: "hello@example.com" %>
+          </div>
+          <div class="ds-field ds-field-full">
+            <%= f.label :secondary_email, "Secondary Email (Optional)" %>
+            <%= f.email_field :secondary_email, class: "ds-input", placeholder: "support@example.com" %>
           </div>
           <div class="ds-field ds-field-full">
             <%= f.label :address, "Address" %>
@@ -75,6 +83,104 @@
             <%= f.text_field :slug, class: "ds-input", placeholder: "auto-generated from business name" %>
           </div>
         </div>
+
+        <div class="ds-section-block">
+          <h2>Personal Information (Optional)</h2>
+          <div class="ds-field-grid">
+            <div class="ds-field">
+              <%= f.label :designation, "Designation" %>
+              <%= f.text_field :designation, class: "ds-input", placeholder: "e.g., Founder & CEO" %>
+            </div>
+            <div class="ds-field">
+              <%= f.label :professional_title, "Professional Title" %>
+              <%= f.text_field :professional_title, class: "ds-input", placeholder: "e.g., Senior Full-Stack Engineer" %>
+            </div>
+            <div class="ds-field ds-field-full">
+              <%= f.label :languages, "Languages (comma-separated)" %>
+              <%= f.text_field :languages, class: "ds-input", placeholder: "e.g., English, Hindi, Urdu" %>
+            </div>
+            <div class="ds-field ds-field-full">
+              <%= f.label :bio, "Short Bio" %>
+              <%= f.text_area :bio, rows: 2, class: "ds-input", placeholder: "Concise 1–2 line summary about you..." %>
+            </div>
+            <div class="ds-field ds-field-full">
+              <%= f.label :about_me, "About Me" %>
+              <%= f.text_area :about_me, rows: 3, class: "ds-input", placeholder: "Share your background, mission, or expertise..." %>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-section-block">
+          <h2>Business Information (Optional)</h2>
+          <div class="ds-field-grid">
+            <div class="ds-field">
+              <%= f.label :business_category, "Business Category" %>
+              <%= f.text_field :business_category, class: "ds-input", placeholder: "e.g., Digital Marketing Agency" %>
+            </div>
+            <div class="ds-field">
+              <%= f.label :established_year, "Established Year" %>
+              <%= f.number_field :established_year, class: "ds-input", min: 1800, max: Time.current.year + 1, placeholder: "e.g., 2018" %>
+            </div>
+            <div class="ds-field ds-field-full">
+              <%= f.label :business_website, "Business Website (http:// or https://)" %>
+              <%= f.url_field :business_website, class: "ds-input", placeholder: "https://yourbusiness.com" %>
+            </div>
+            <div class="ds-field ds-field-full">
+              <%= f.label :business_hours, "Business Hours" %>
+              <%= f.text_field :business_hours, class: "ds-input", placeholder: "e.g., Mon–Sat: 9:30 AM – 7:00 PM" %>
+            </div>
+            <div class="ds-field ds-field-full">
+              <%= f.label :business_description, "Business Description" %>
+              <%= f.text_area :business_description, rows: 3, class: "ds-input", placeholder: "Describe what your business offers..." %>
+            </div>
+            <div class="ds-field">
+              <%= f.label :registration_number, "Registration Number" %>
+              <%= f.text_field :registration_number, class: "ds-input", placeholder: "e.g., UDYAM-XX-00-0000000" %>
+            </div>
+            <div class="ds-field">
+              <%= f.label :gst_number, "GST Number" %>
+              <%= f.text_field :gst_number, class: "ds-input", placeholder: "e.g., 27AABCU9603R1ZM" %>
+            </div>
+
+            <!-- Repeatable Services -->
+            <div class="ds-field ds-field-full">
+              <label for="service-item-input">Services (multiple entries)</label>
+              <div class="ds-repeater-add">
+                <input type="text" id="service-item-input" class="ds-input" placeholder="e.g., Web Design (press Add or Enter)">
+                <button type="button" class="ds-btn ds-btn-sm" data-repeater-add="services">+ Add</button>
+              </div>
+              <div class="ds-repeater-tags" id="services-tags-list" data-repeater-list="services">
+                <% card.services_list.each do |srv| %>
+                  <span class="ds-repeater-tag">
+                    <input type="hidden" name="visiting_card[services][]" value="<%= srv %>">
+                    <span><%= srv %></span>
+                    <button type="button" class="ds-repeater-remove" data-repeater-remove aria-label="Remove <%= srv %>">×</button>
+                  </span>
+                <% end %>
+              </div>
+            </div>
+
+            <!-- Repeatable Products -->
+            <div class="ds-field ds-field-full">
+              <label for="product-item-input">Products (multiple entries)</label>
+              <div class="ds-repeater-add">
+                <input type="text" id="product-item-input" class="ds-input" placeholder="e.g., Custom Cakes (press Add or Enter)">
+                <button type="button" class="ds-btn ds-btn-sm" data-repeater-add="products">+ Add</button>
+              </div>
+              <div class="ds-repeater-tags" id="products-tags-list" data-repeater-list="products">
+                <% card.products_list.each do |prod| %>
+                  <span class="ds-repeater-tag">
+                    <input type="hidden" name="visiting_card[products][]" value="<%= prod %>">
+                    <span><%= prod %></span>
+                    <button type="button" class="ds-repeater-remove" data-repeater-remove aria-label="Remove <%= prod %>">×</button>
+                  </span>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <%= render "consumers/visiting_cards/social_links_fields", card: card %>
       </div>
 
       <!-- Tab 2: Branding -->
