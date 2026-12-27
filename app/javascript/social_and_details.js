@@ -333,14 +333,26 @@ function initSocialAndDetails() {
 
   function syncSocialPreview() {
     const rows = activeRows();
-    renderStripInto(document.getElementById("editor-social-strip-preview"), rows, false);
-    renderStripInto(document.getElementById("ed-social-row"), rows, true);
-    const block = document.getElementById("ed-block-social-links");
-    const hasValid = rows.some(function (r) {
+    const validRows = rows.filter(function (r) {
       const u = r.querySelector(".social-url-input");
       return u && safeHttpUrl(u.value.trim());
     });
-    if (block) block.classList.toggle("hidden", !flagChecked("social_links") || !hasValid);
+    const socialsOn = flagChecked("social_links");
+    const fixedOn = flagChecked("fixed_bottom_social_bar");
+
+    renderStripInto(document.getElementById("editor-social-strip-preview"), rows, false);
+    renderStripInto(document.getElementById("ed-social-row"), rows, true);
+    renderStripInto(document.getElementById("ed-fixed-social-row"), validRows.slice(0, 4), true);
+
+    const inlineBlock = document.getElementById("ed-block-social-links");
+    if (inlineBlock) {
+      inlineBlock.classList.toggle("hidden", !socialsOn || fixedOn || validRows.length === 0);
+    }
+
+    const fixedBar = document.getElementById("ed-fixed-social-bar");
+    if (fixedBar) {
+      fixedBar.classList.toggle("hidden", !socialsOn || !fixedOn || validRows.length === 0);
+    }
   }
 
   function buildSocialRow(kind, platform) {

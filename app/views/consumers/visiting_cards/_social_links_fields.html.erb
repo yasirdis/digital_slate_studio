@@ -102,20 +102,13 @@
   <!-- Live Social Icon Bar Preview inside Editor -->
   <div class="social-mini-preview-box">
     <div class="social-mini-preview-label">Card Icon Strip Preview</div>
-    <div class="ds-social-row" id="editor-social-strip-preview">
-      <% card.active_social_links.each do |link| %>
-        <span class="ds-social-pill" style="--social-color: <%= link.brand_color %>;" title="<%= link.display_label %>">
-          <% if link.custom_icon.attached? %>
-            <%= image_tag link.custom_icon, alt: link.display_label %>
-          <% else %>
-            <%= social_platform_icon(platform: link.platform, icon_key: link.icon_key, size: 15) %>
-          <% end %>
-        </span>
-      <% end %>
-      <% if card.active_social_links.empty? %>
+    <% if card.active_social_links.any? %>
+      <%= render "consumers/visiting_cards/social_icons", links: card.active_social_links, row_id: "editor-social-strip-preview", icon_size: 15, as_links: false %>
+    <% else %>
+      <div class="ds-social-row" id="editor-social-strip-preview">
         <span class="ds-hint">Add social profiles or custom links above to preview icons here.</span>
-      <% end %>
-    </div>
+      </div>
+    <% end %>
   </div>
 
   <%# Safe ERB-escaped platform metadata for JS template builder (zero raw/html_safe, zero user input) %>

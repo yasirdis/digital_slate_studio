@@ -48,6 +48,7 @@ class VisitingCard < ApplicationRecord
     "secondary_phone" => true,
     "secondary_email" => true,
     "social_links" => true,
+    "fixed_bottom_social_bar" => false,
     "colors" => true,
     "call" => true,
     "email" => true,
@@ -75,6 +76,7 @@ class VisitingCard < ApplicationRecord
     "secondary_phone" => "Secondary Phone",
     "secondary_email" => "Secondary Email",
     "social_links" => "Social Media & Custom Links",
+    "fixed_bottom_social_bar" => "Fixed Bottom Social Bar (Max 4)",
     "colors" => "Custom Brand Colors",
     "call" => "Call & WhatsApp",
     "email" => "Email Button",
@@ -86,6 +88,7 @@ class VisitingCard < ApplicationRecord
 
   MAX_LIST_ITEMS = 30
   MAX_LIST_ITEM_LENGTH = 80
+  MAX_FIXED_SOCIAL_LINKS = 4
 
   belongs_to :user
   has_many :payments, as: :payable, dependent: :restrict_with_exception
@@ -309,6 +312,14 @@ class VisitingCard < ApplicationRecord
 
   def active_social_links
     social_links.select { |l| l.is_active && !l.marked_for_destruction? && l.safe_url.present? }
+  end
+
+  def fixed_bottom_social_bar_enabled?
+    feature_enabled?("social_links") && feature_enabled?("fixed_bottom_social_bar")
+  end
+
+  def fixed_bottom_social_links
+    active_social_links.first(MAX_FIXED_SOCIAL_LINKS)
   end
 
   def price_paise

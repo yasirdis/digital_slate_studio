@@ -7,7 +7,8 @@
 <% safe_web = card.safe_business_website %>
 <% show_web = card.feature_enabled?("business_website") && safe_web.present? %>
 <% active_links = card.active_social_links %>
-<% show_socials = card.feature_enabled?("social_links") && active_links.any? %>
+<% use_fixed_bar = card.feature_enabled?("fixed_bottom_social_bar") %>
+<% show_socials = card.feature_enabled?("social_links") && !use_fixed_bar && active_links.any? %>
 <% show_biz_cat = card.feature_enabled?("business_category") && card.business_category.present? %>
 <% show_est_year = card.feature_enabled?("established_year") && card.established_year.present? %>
 <% show_hours = card.feature_enabled?("business_hours") && card.business_hours.present? %>
@@ -51,23 +52,7 @@
 
 <% if is_editor || show_socials %>
   <div class="ds-card-social-section <%= 'hidden' unless show_socials %>" id="<%= prefix %>-block-social-links">
-    <div class="ds-social-row" id="<%= prefix %>-social-row">
-      <% active_links.each do |link| %>
-        <a class="ds-social-pill"
-           href="<%= link.safe_url %>"
-           target="_blank"
-           rel="noopener noreferrer"
-           style="--social-color: <%= link.brand_color %>;"
-           title="<%= link.display_label %>"
-           aria-label="<%= link.display_label %>">
-          <% if link.custom_icon.attached? %>
-            <%= image_tag link.custom_icon, alt: link.display_label %>
-          <% else %>
-            <%= social_platform_icon(platform: link.platform, icon_key: link.icon_key, size: 17) %>
-          <% end %>
-        </a>
-      <% end %>
-    </div>
+    <%= render "consumers/visiting_cards/social_icons", links: active_links, row_id: "#{prefix}-social-row", icon_size: 17 %>
   </div>
 <% end %>
 

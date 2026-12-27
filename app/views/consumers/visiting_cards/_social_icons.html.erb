@@ -1,0 +1,35 @@
+<%# Shared Social Icons Strip — reused for inline section AND fixed bottom bar (no duplicate logic). %>
+<% links = local_assigns.fetch(:links, []) %>
+<% limit = local_assigns[:limit] %>
+<% displayed = limit ? links.first(limit) : links %>
+<% icon_size = local_assigns.fetch(:icon_size, 17) %>
+<% row_id = local_assigns[:row_id] %>
+<% as_links = local_assigns.fetch(:as_links, true) %>
+
+<div class="ds-social-row" <%= tag.attributes(id: row_id) if row_id.present? %>>
+  <% displayed.each do |link| %>
+    <% if as_links %>
+      <a class="ds-social-pill"
+         href="<%= link.safe_url %>"
+         target="_blank"
+         rel="noopener noreferrer"
+         style="--social-color: <%= link.brand_color %>;"
+         title="<%= link.display_label %>"
+         aria-label="<%= link.display_label %>">
+        <% if link.custom_icon.attached? %>
+          <%= image_tag link.custom_icon, alt: link.display_label %>
+        <% else %>
+          <%= social_platform_icon(platform: link.platform, icon_key: link.icon_key, size: icon_size) %>
+        <% end %>
+      </a>
+    <% else %>
+      <span class="ds-social-pill" style="--social-color: <%= link.brand_color %>;" title="<%= link.display_label %>">
+        <% if link.custom_icon.attached? %>
+          <%= image_tag link.custom_icon, alt: link.display_label %>
+        <% else %>
+          <%= social_platform_icon(platform: link.platform, icon_key: link.icon_key, size: icon_size) %>
+        <% end %>
+      </span>
+    <% end %>
+  <% end %>
+</div>

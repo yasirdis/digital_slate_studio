@@ -118,6 +118,20 @@
     </div>
   <% end %>
 
+  <% fixed_social_links = card.active_social_links.first(VisitingCard::MAX_FIXED_SOCIAL_LINKS) %>
+  <% show_fixed_bar = card.feature_enabled?("social_links") && card.feature_enabled?("fixed_bottom_social_bar") && fixed_social_links.any? %>
+  <% fixed_bar_markup = capture do %>
+    <% if is_editor || show_fixed_bar %>
+      <nav class="ds-fixed-social-bar <%= 'hidden' unless show_fixed_bar %>" id="<%= prefix %>-fixed-social-bar" aria-label="Social media links">
+        <%= render "consumers/visiting_cards/social_icons",
+                   links: fixed_social_links,
+                   limit: VisitingCard::MAX_FIXED_SOCIAL_LINKS,
+                   row_id: "#{prefix}-fixed-social-row",
+                   icon_size: 18 %>
+      </nav>
+    <% end %>
+  <% end %>
+
   <% footer_markup = capture do %>
     <div class="viral-footer <%= 'hidden' unless card.feature_enabled?('footer') %>" id="<%= prefix %>-block-footer">
       <%= render "shared/logo", variant: :icon, size: 16 %>
@@ -157,7 +171,10 @@
             </div>
             <%= card_body_markup %>
           </div>
-          <%= footer_markup %>
+          <div>
+            <%= fixed_bar_markup %>
+            <%= footer_markup %>
+          </div>
         </div>
       </div>
     <% else %>
@@ -181,7 +198,10 @@
         <%= card_body_markup %>
       </div>
 
-      <%= footer_markup %>
+      <div class="ds-card-bottom-dock">
+        <%= fixed_bar_markup %>
+        <%= footer_markup %>
+      </div>
     <% end %>
   </div>
 </div>
