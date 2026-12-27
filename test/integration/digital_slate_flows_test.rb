@@ -73,6 +73,11 @@ class DigitalSlateFlowsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "4. Spec"
     assert_not_includes response.body, "onclick="
 
+    get new_visiting_card_path
+    assert_response :success
+    assert_includes response.body, "1. Details"
+    assert_includes response.body, "/c/your-slug"
+
     get preview_visiting_card_path(@card)
     assert_response :success
     assert_includes response.body, "Mobile View"

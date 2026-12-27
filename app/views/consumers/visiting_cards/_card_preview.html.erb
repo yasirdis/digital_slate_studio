@@ -1,7 +1,7 @@
 <%# Shared reusable Visiting Card Preview inside phone/desktop frame %>
 <% prefix = local_assigns.fetch(:prefix, "po") %>
 <% vcf_url = local_assigns[:vcf_url] %>
-<% show_url = local_assigns.fetch(:card_url, public_card_url(card.slug)) %>
+<% show_url = local_assigns.fetch(:card_url) { card.slug.present? ? public_card_url(card.slug) : "#{request.base_url}/c/your-slug" } %>
 <% qr_drawer_id = "#{prefix}-qr-drawer" %>
 
 <div class="preview-frame" id="<%= prefix %>-preview-card" style="--card-primary: <%= card.safe_primary_color %>; --card-accent: <%= card.safe_accent_color %>;">
