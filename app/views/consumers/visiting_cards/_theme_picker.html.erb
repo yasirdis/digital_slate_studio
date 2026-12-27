@@ -1,0 +1,318 @@
+<%# Reusable 105-Theme Selection Library Gallery %>
+<% selected_id = local_assigns.fetch(:selected_theme_id, "slate") %>
+<% mode = local_assigns.fetch(:mode, :flow) # :flow (inside /visiting_cards/new) | :standalone (/themes) | :edit (switching existing card) %>
+<% edit_card = local_assigns[:card] %>
+<% sample_name = local_assigns.fetch(:sample_name) { edit_card&.business_name.presence || "Aarav Studio" } %>
+<% sample_role = local_assigns.fetch(:sample_role) { edit_card&.tagline.presence || "Design & Digital Craft" } %>
+<% sample_initials = sample_name.to_s.strip.split(/\s+/).first(2).map { |w| w[0] }.join.upcase.presence || "AS" %>
+<% themes = VisitingCardThemes.all %>
+<% counts = VisitingCardThemes.category_counts %>
+<% selected_theme = VisitingCardThemes.find(selected_id) %>
+
+<div class="tg-wrap"
+     id="theme-library-root"
+     data-selected-theme="<%= selected_theme[:id] %>"
+     data-mode="<%= mode %>"
+     data-sample-name="<%= sample_name %>"
+     data-sample-role="<%= sample_role %>"
+     data-sample-initials="<%= sample_initials %>">
+
+  <div class="tg-hero">
+    <div>
+      <% if mode == :flow %>
+        <div class="tg-stepper">
+          <span>Step 1 of 2: Choose Theme</span>
+          <span class="tg-stepper-sep">→</span>
+          <span class="tg-stepper-dim">Step 2: Enter Card Details</span>
+        </div>
+      <% else %>
+        <span class="ds-badge ds-badge-active"><%= themes.size %> Handcrafted Designs • ₹20/mo</span>
+      <% end %>
+      <h1>Choose Your Visiting Card Theme</h1>
+      <p>
+        Explore <%= themes.size %> distinct designs — from interactive 3D flip cards and holographic glass to clean executive and traditional layouts. Pick any theme first, then customize everything.
+      </p>
+    </div>
+    <% if mode == :edit && edit_card&.persisted? %>
+      <%= link_to "← Back to Editor", edit_visiting_card_path(edit_card), class: "ds-btn" %>
+    <% elsif mode == :flow %>
+      <%= link_to "← Back to Dashboard", dashboard_path, class: "ds-btn" %>
+    <% else %>
+      <%= link_to "Create Your Card →", (logged_in? ? new_visiting_card_path : signup_path), class: "ds-btn ds-btn-teal" %>
+    <% end %>
+  </div>
+
+  <!-- Sticky Search & Category Filter Controls (profession selection is optional via browsing/search) -->
+  <div class="tg-controls">
+    <div class="tg-search-row">
+      <div class="tg-search-box">
+        <span class="tg-search-icon" aria-hidden="true">⌕</span>
+        <input type="search"
+               id="tg-search-input"
+               class="tg-search-input"
+               placeholder="Search by theme name, style, or profession (e.g., 3D flip, neon, doctor, cafe, minimal)..."
+               aria-label="Search themes">
+        <button type="button" id="tg-search-clear" class="tg-search-clear" aria-label="Clear search">×</button>
+      </div>
+      <div class="tg-count-pill" id="tg-result-count">
+        Showing <%= themes.size %> of <%= themes.size %> themes
+      </div>
+    </div>
+
+    <div class="tg-cat-bar" role="tablist" aria-label="Theme categories">
+      <% VisitingCardThemes::CATEGORIES.each do |cat_key, cat| %>
+        <button type="button"
+                class="tg-cat-pill <%= 'active' if cat_key == 'all' %>"
+                data-category-filter="<%= cat_key %>"
+                role="tab"
+                aria-selected="<%= cat_key == 'all' ? 'true' : 'false' %>">
+          <span><%= cat[:short] %></span>
+          <span class="tg-cat-count"><%= counts[cat_key] %></span>
+        </button>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Responsive Theme Cards Grid -->
+  <div class="tg-grid" id="tg-grid">
+    <% themes.each do |theme| %>
+      <% is_selected = (theme[:id] == selected_theme[:id]) %>
+      <% search_blob = [theme[:name], theme[:description], theme[:keywords], VisitingCardThemes.category_label(theme[:category]), theme[:layout], theme[:effect], theme[:badge]].compact.join(" ").downcase %>
+      <% is_tilt = %w[tilt_3d holo_foil aurora_drift parallax_layers neon_pulse cube_float floating_orbs].include?(theme[:effect]) %>
+      <article class="tg-card <%= 'selected' if is_selected %>"
+               data-theme-card="<%= theme[:id] %>"
+               data-category="<%= theme[:category] %>"
+               data-search="<%= search_blob %>"
+               data-theme-lazy>
+        <div class="tg-stage" data-preview-theme="<%= theme[:id] %>" title="Click to preview <%= theme[:name] %>">
+          <span class="tg-selected-ribbon">✓ Selected</span>
+          <% if theme[:badge].present? %>
+            <span class="tg-badge-corner"><%= theme[:badge] %></span>
+          <% end %>
+
+          <div class="tg-mini-shell <%= VisitingCardThemes.css_classes(theme) %>"
+               <%= "data-vc-tilt" if is_tilt %>
+               style="--card-primary: <%= theme[:primary] %>; --card-accent: <%= theme[:accent] %>; --card-secondary: <%= theme[:secondary] %>;">
+            <div class="card-screen">
+              <span class="vc-fx-orb vc-fx-orb-1" aria-hidden="true"></span>
+              <span class="vc-fx-orb vc-fx-orb-2" aria-hidden="true"></span>
+              <span class="vc-fx-cube vc-fx-cube-1" aria-hidden="true"></span>
+              <span class="vc-fx-cube vc-fx-cube-2" aria-hidden="true"></span>
+              <span class="vc-glare-layer" aria-hidden="true"></span>
+
+              <div class="card-hero">
+                <div class="ds-avatar"><%= sample_initials %></div>
+                <div class="vc-hero-copy">
+                  <div class="tg-mini-name"><%= sample_name %></div>
+                  <div class="tg-mini-role"><%= sample_role %></div>
+                  <% if theme[:layout] == "flip_3d" %>
+                    <div class="tg-mini-flip-tag">↻ 3D Flip Card</div>
+                  <% end %>
+                </div>
+              </div>
+
+              <% unless theme[:layout] == "flip_3d" %>
+                <div class="tg-mini-actions">
+                  <span class="tg-mini-btn">Call</span>
+                  <span class="tg-mini-btn accent">WhatsApp</span>
+                  <span class="tg-mini-btn full">Save Contact • QR</span>
+                </div>
+              <% end %>
+
+              <div class="tg-mini-foot">DigitalSlate • ₹20/mo</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tg-meta">
+          <div class="tg-meta-top">
+            <div>
+              <div class="tg-cat-label"><%= VisitingCardThemes.category_label(theme[:category]) %></div>
+              <h3 class="tg-name"><%= theme[:name] %></h3>
+            </div>
+            <div class="tg-swatch-pair" aria-hidden="true">
+              <span class="tg-swatch" style="background: <%= theme[:primary] %>;"></span>
+              <span class="tg-swatch" style="background: <%= theme[:accent] %>;"></span>
+            </div>
+          </div>
+          <p class="tg-desc"><%= theme[:description] %></p>
+          <div class="tg-actions">
+            <button type="button" class="ds-btn ds-btn-sm" data-preview-theme="<%= theme[:id] %>">Preview</button>
+            <button type="button"
+                    class="ds-btn ds-btn-sm <%= is_selected ? 'ds-btn-primary' : '' %>"
+                    data-select-theme="<%= theme[:id] %>">
+              <%= is_selected ? "✓ Selected" : "Select" %>
+            </button>
+          </div>
+        </div>
+      </article>
+    <% end %>
+  </div>
+
+  <!-- Empty Search State -->
+  <div class="tg-empty hidden" id="tg-empty-state">
+    <h3 class="h5 fw-bold mb-2">No themes matched your search</h3>
+    <p class="ds-hint mb-3">Try searching for keywords like <em>3d</em>, <em>glass</em>, <em>neon</em>, <em>minimal</em>, <em>doctor</em>, or <em>cafe</em>.</p>
+    <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="tg-reset-filters">Show All <%= themes.size %> Themes</button>
+  </div>
+
+  <!-- Sticky Bottom Action Bar -->
+  <div class="tg-sticky-bar">
+    <div class="tg-sticky-inner">
+      <div class="tg-sticky-selected">
+        <div class="tg-sticky-swatch" id="tg-sticky-swatch" style="background: linear-gradient(135deg, <%= selected_theme[:primary] %>, <%= selected_theme[:accent] %>);"></div>
+        <div>
+          <div class="tg-sticky-label">Selected Theme</div>
+          <div class="tg-sticky-name" id="tg-sticky-name"><%= selected_theme[:name] %></div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button type="button" class="ds-btn ds-btn-sm" id="tg-sticky-preview-btn">Preview Selected</button>
+        <% if mode == :flow %>
+          <button type="button" class="ds-btn ds-btn-teal" id="tg-continue-btn">Continue to Card Details →</button>
+        <% elsif mode == :edit && edit_card&.persisted? %>
+          <a href="<%= edit_visiting_card_path(edit_card, theme: selected_theme[:id]) %>"
+             class="ds-btn ds-btn-teal"
+             id="tg-apply-edit-link"
+             data-base-url="<%= edit_visiting_card_path(edit_card) %>">
+            Apply Theme in Editor →
+          </a>
+        <% else %>
+          <a href="<%= logged_in? ? new_visiting_card_path(theme: selected_theme[:id]) : signup_path %>"
+             class="ds-btn ds-btn-teal"
+             id="tg-use-theme-link"
+             data-base-url="<%= logged_in? ? new_visiting_card_path : signup_path %>"
+             data-logged-in="<%= logged_in? ? 'true' : 'false' %>">
+            Use This Theme →
+          </a>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Interactive Theme Preview Modal -->
+  <div class="tg-modal" id="tg-preview-modal" role="dialog" aria-modal="true" aria-labelledby="tg-modal-title">
+    <div class="tg-modal-dialog">
+      <div class="tg-modal-stage">
+        <div class="preview-frame vc-theme" id="tg-modal-frame" data-vc-tilt>
+          <div class="card-screen" id="tg-modal-screen">
+            <span class="vc-fx-orb vc-fx-orb-1" aria-hidden="true"></span>
+            <span class="vc-fx-orb vc-fx-orb-2" aria-hidden="true"></span>
+            <span class="vc-fx-cube vc-fx-cube-1" aria-hidden="true"></span>
+            <span class="vc-fx-cube vc-fx-cube-2" aria-hidden="true"></span>
+            <span class="vc-glare-layer" aria-hidden="true"></span>
+
+            <!-- Standard Layout View -->
+            <div id="tg-modal-standard-view" class="d-flex flex-column justify-content-between h-100" style="min-height: 440px;">
+              <div>
+                <div class="card-hero">
+                  <div class="ds-avatar"><%= sample_initials %></div>
+                  <div class="vc-hero-copy">
+                    <div class="vc-theme-chip" id="tg-modal-chip">
+                      <span class="vc-theme-chip-dot"></span>
+                      <span id="tg-modal-chip-text">THEME</span>
+                    </div>
+                    <h3 class="shop-name"><%= sample_name %></h3>
+                    <p class="shop-tagline"><%= sample_role %></p>
+                  </div>
+                </div>
+                <div class="card-body-inner">
+                  <div class="vc-ticket-barcode hidden" id="tg-modal-barcode" aria-hidden="true"></div>
+                  <div class="action-row">
+                    <span class="card-btn dark">Call</span>
+                    <span class="card-btn accent">WhatsApp</span>
+                  </div>
+                  <span class="card-btn">Email Us</span>
+                  <span class="card-btn">Google Maps Directions</span>
+                  <span class="card-btn">Save Contact (.vcf)</span>
+                  <div class="address-box">Main Market Road, City Center</div>
+                </div>
+              </div>
+              <div class="viral-footer">
+                <%= render "shared/logo", variant: :icon, size: 15 %>
+                <span>Made with <strong>DigitalSlate</strong> — ₹20/mo</span>
+              </div>
+            </div>
+
+            <!-- Interactive 3D Flip View -->
+            <div id="tg-modal-flip-view" class="vc-flip-stage hidden">
+              <div class="vc-flip-face vc-flip-front" data-vc-flip-trigger="tg-modal-frame">
+                <div class="vc-theme-chip" id="tg-modal-flip-chip">
+                  <span class="vc-theme-chip-dot"></span>
+                  <span id="tg-modal-flip-chip-text">3D FLIP</span>
+                </div>
+                <div class="ds-avatar"><%= sample_initials %></div>
+                <h3 class="shop-name"><%= sample_name %></h3>
+                <p class="shop-tagline"><%= sample_role %></p>
+                <button type="button" class="vc-flip-hint" data-vc-flip-trigger="tg-modal-frame">↻ Tap to flip &amp; view contacts</button>
+              </div>
+              <div class="vc-flip-face vc-flip-back">
+                <div>
+                  <div class="vc-flip-back-bar">
+                    <span class="vc-flip-title"><%= sample_name %></span>
+                    <button type="button" class="vc-flip-toggle-btn" data-vc-flip-trigger="tg-modal-frame">↻ Flip Back</button>
+                  </div>
+                  <div class="card-body-inner">
+                    <div class="action-row">
+                      <span class="card-btn dark">Call</span>
+                      <span class="card-btn accent">WhatsApp</span>
+                    </div>
+                    <span class="card-btn">Email Us</span>
+                    <span class="card-btn">Google Maps Directions</span>
+                    <span class="card-btn">Save Contact (.vcf)</span>
+                  </div>
+                </div>
+                <div class="viral-footer">
+                  <%= render "shared/logo", variant: :icon, size: 15 %>
+                  <span>Made with <strong>DigitalSlate</strong> — ₹20/mo</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ds-hint text-light opacity-75 text-center" style="font-size:11px;">
+          Move pointer over the card for live 3D tilt • Tap flip cards to spin front/back
+        </div>
+      </div>
+
+      <div class="tg-modal-info">
+        <div>
+          <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+            <div>
+              <div class="tg-cat-label" id="tg-modal-cat">Category</div>
+              <h2 class="h4 fw-bold mb-0 mt-1" id="tg-modal-title">Theme Name</h2>
+            </div>
+            <button type="button" class="tg-modal-close" id="tg-modal-close" aria-label="Close preview">×</button>
+          </div>
+
+          <p class="ds-hint" id="tg-modal-desc" style="font-size:13px;line-height:1.5;">Theme description</p>
+
+          <div class="tg-modal-specs">
+            <div class="tg-spec-chip"><div class="tg-spec-k">Layout</div><div class="tg-spec-v" id="tg-spec-layout">—</div></div>
+            <div class="tg-spec-chip"><div class="tg-spec-k">Motion Effect</div><div class="tg-spec-v" id="tg-spec-effect">—</div></div>
+            <div class="tg-spec-chip"><div class="tg-spec-k">Surface</div><div class="tg-spec-v" id="tg-spec-surface">—</div></div>
+            <div class="tg-spec-chip"><div class="tg-spec-k">Typography</div><div class="tg-spec-v" id="tg-spec-font">—</div></div>
+          </div>
+
+          <div class="ds-trust-strip mt-3">
+            Your own name, logo, colors, phone, email, maps &amp; QR populate dynamically into this theme.
+          </div>
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+          <button type="button" class="ds-btn ds-btn-teal ds-btn-block" id="tg-modal-select-btn">
+            ✓ Select This Theme
+          </button>
+          <div class="tg-modal-nav">
+            <button type="button" class="ds-btn ds-btn-sm flex-fill" id="tg-modal-prev">← Previous</button>
+            <button type="button" class="ds-btn ds-btn-sm flex-fill" id="tg-modal-next">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# Safe ERB-escaped theme registry metadata (contains zero user input, no raw/html_safe) %>
+  <div id="tg-theme-catalog-data" class="hidden" data-catalog="<%= VisitingCardThemes.picker_payload.to_json %>"></div>
+</div>

@@ -80,4 +80,44 @@ class DigitalSlateModelsTest < ActiveSupport::TestCase
     assert_not card.valid?
     assert card.errors[:logo].any?
   end
+
+  test "theme library exposes 100+ unique themes preserving legacy presets" do
+    assert_operator VisitingCardThemes.count, :>=, 100
+    assert_equal VisitingCardThemes.count, VisitingCardThemes::IDS.uniq.size
+
+    %w[slate emerald minimal].each do |legacy_id|
+      assert VisitingCardThemes.valid?(legacy_id), "Expected legacy theme #{legacy_id} to exist"
+    end
+
+    %w[3d_interactive modern_professional creative_artistic industry_profession simple_traditional].each do |cat|
+      assert_operator VisitingCardThemes.by_category(cat).size, :>=, 15, "Category #{cat} has too few themes"
+    end
+
+    user = User.create!(name: "Theme User", email: "theme@example.com", password: "StrongPassword!1", password_confirmation: "StrongPassword!1")
+    card = user.visiting_cards.build(business_name: "Holo Shop", theme_preset: "holo-prism")
+    assert card.valid?
+    assert_equal "Holo Prism 3D", card.theme_config[:name]
+    assert_includes card.spec_summary, "Holo Prism 3D"
+
+    card.theme_preset = "nonexistent-theme"
+    assert_not card.valid?
+    assert card.errors[:theme_preset].any?
+  end
+
+  test "visiting card logo_shape defaults to circle, persists valid values, and sanitizes invalid values" do
+    user = User.create!(name: "Shape User", email: "shape@example.com", password: "StrongPassword!1", password_confirmation: "StrongPassword!1")
+    card = user.visiting_cards.create!(business_name: "Shape Studio")
+    assert_equal "circle", card.logo_shape
+    assert_equal "circle", card.safe_logo_shape
+    assert_includes card.spec_summary, "Logo Shape: Circle"
+
+    # Assigning logo_shape before feature_flags must not get overwritten
+    card.assign_attributes(logo_shape: "rectangle", feature_flags: { "logo" => "1", "qr" => "1" })
+    card.save!
+    assert_equal "rectangle", card.reload.logo_shape
+    assert_equal "rectangle", card.feature_flags["logo_shape"]
+
+    card.update!(logo_shape: "triangle")
+    assert_equal "circle", card.reload.logo_shape
+  end
 end

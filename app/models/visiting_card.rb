@@ -3,14 +3,21 @@ class VisitingCard < ApplicationRecord
   SLUG_REGEX = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
   ALLOWED_LOGO_TYPES = %w[image/png image/jpeg image/webp].freeze
   MAX_LOGO_SIZE = 2.megabytes
+  LOGO_SHAPES = {
+    "circle" => "Circle",
+    "square" => "Square",
+    "rectangle" => "Rectangle"
+  }.freeze
+  DEFAULT_LOGO_SHAPE = "circle"
   MONTHLY_PRICE_PAISE = 2000
   MONTHLY_PRICE_DISPLAY = "₹20/mo"
 
-  THEME_PRESETS = {
-    "slate" => { label: "Slate", primary: "#0F172A", accent: "#2563EB" },
-    "emerald" => { label: "Emerald", primary: "#064E3B", accent: "#0D9488" },
-    "minimal" => { label: "Minimal", primary: "#1E293B", accent: "#475569" }
-  }.freeze
+  THEME_PRESETS = VisitingCardThemes::BY_ID.transform_values do |theme|
+    { label: theme[:name], primary: theme[:primary], accent: theme[:accent], secondary: theme[:secondary], category: theme[:category] }
+  end.freeze
+
+  # Original 3 quick presets kept for backward compatibility in tests/UI references.
+  LEGACY_THEME_PRESETS = %w[slate emerald minimal].freeze
 
   DEFAULT_FEATURE_FLAGS = {
     "logo" => true,
@@ -83,6 +90,23 @@ class VisitingCard < ApplicationRecord
     ActiveModel::Type::Boolean.new.cast(flags[key.to_s])
   end
 
+  def logo_shape
+    candidate = @pending_logo_shape.presence || (feature_flags.is_a?(Hash) ? feature_flags["logo_shape"] : nil)
+    val = candidate.to_s.strip.downcase
+    LOGO_SHAPES.key?(val) ? val : DEFAULT_LOGO_SHAPE
+  end
+
+  def logo_shape=(value)
+    @pending_logo_shape = value.to_s.strip.downcase
+    flags = feature_flags.is_a?(Hash) ? feature_flags.dup : {}
+    flags["logo_shape"] = @pending_logo_shape
+    self.feature_flags = flags
+  end
+
+  def safe_logo_shape
+    LOGO_SHAPES.key?(logo_shape) ? logo_shape : DEFAULT_LOGO_SHAPE
+  end
+
   def safe_primary_color
     HEX_COLOR_REGEX.match?(primary_color.to_s) ? primary_color : "#0F172A"
   end
@@ -125,9 +149,18 @@ class VisitingCard < ApplicationRecord
     update!(status: :archived, archived_at: Time.current)
   end
 
+  def theme_config
+    VisitingCardThemes.find(theme_preset)
+  end
+
+  def safe_secondary_color
+    cfg = theme_config
+    HEX_COLOR_REGEX.match?(cfg[:secondary].to_s) ? cfg[:secondary] : "#0D9488"
+  end
+
   def spec_summary
     enabled = FEATURE_LABELS.select { |key, _| feature_enabled?(key) }.values
-    "DigitalSlate #01 Visiting Card Spec (#{MONTHLY_PRICE_DISPLAY})\nFeatures: #{enabled.join(', ')}\nColors: Primary #{safe_primary_color}, Accent #{safe_accent_color}"
+    "DigitalSlate #01 Visiting Card Spec (#{MONTHLY_PRICE_DISPLAY})\nTheme: #{theme_config[:name]} (#{theme_config[:id]})\nLogo Shape: #{LOGO_SHAPES[safe_logo_shape]}\nFeatures: #{enabled.join(', ')}\nColors: Primary #{safe_primary_color}, Accent #{safe_accent_color}"
   end
 
   def to_vcard
@@ -154,6 +187,8 @@ class VisitingCard < ApplicationRecord
     DEFAULT_FEATURE_FLAGS.each do |key, default_val|
       sanitized[key] = raw.key?(key) ? ActiveModel::Type::Boolean.new.cast(raw[key]) : default_val
     end
+    candidate_shape = @pending_logo_shape.presence || raw["logo_shape"].to_s.strip.downcase
+    sanitized["logo_shape"] = LOGO_SHAPES.key?(candidate_shape) ? candidate_shape : DEFAULT_LOGO_SHAPE
     self.feature_flags = sanitized
   end
 

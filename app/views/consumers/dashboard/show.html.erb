@@ -5,7 +5,10 @@
     <h1>Welcome, <%= current_user.name %></h1>
     <p>Manage your DigitalSlate tools. Flat ₹20/mo pricing with zero surprise auto-renewals.</p>
   </div>
-  <%= link_to "+ Create New Card", new_visiting_card_path, class: "ds-btn ds-btn-teal" %>
+  <div class="d-flex gap-2 flex-wrap">
+    <%= link_to "Browse #{VisitingCardThemes.count} Themes", themes_path, class: "ds-btn" %>
+    <%= link_to "+ Create New Card", new_visiting_card_path, class: "ds-btn ds-btn-teal" %>
+  </div>
 </div>
 
 <div class="section-head">
@@ -39,6 +42,7 @@
           <% else %>
             <div class="slug-link">/c/<%= card.slug %></div>
           <% end %>
+          <div class="ds-hint mt-1">Theme: <strong><%= card.theme_config[:name] %></strong></div>
           <% if card.expires_at.present? %>
             <div class="ds-hint mt-1">Valid until <%= card.expires_at.strftime("%d %b %Y") %> (<%= card.days_remaining %> days left)</div>
           <% end %>

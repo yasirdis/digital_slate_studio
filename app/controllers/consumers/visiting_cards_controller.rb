@@ -1,16 +1,31 @@
 module Consumers
   class VisitingCardsController < BaseController
-    before_action :require_authentication!
+    before_action :require_authentication!, except: %i[themes]
     before_action :set_visiting_card, only: %i[edit update destroy preview vcard remove_logo renew checkout]
 
+    def themes
+      if params[:card_id].present?
+        require_authentication!
+        return if performed?
+
+        @edit_card = current_user.visiting_cards.not_archived.find(params[:card_id])
+      end
+
+      @selected_theme_id = valid_theme_param || @edit_card&.theme_preset || "slate"
+    end
+
     def new
+      selected_id = valid_theme_param || "slate"
+      theme = VisitingCardThemes.find(selected_id)
+      @start_on_form = (params[:step] == "form" || params[:theme].present?)
+
       @visiting_card = current_user.visiting_cards.build(
         business_name: current_user.name,
         email: current_user.email,
         phone: current_user.phone,
-        primary_color: "#0F172A",
-        accent_color: "#2563EB",
-        theme_preset: "slate",
+        primary_color: theme[:primary],
+        accent_color: theme[:accent],
+        theme_preset: theme[:id],
         feature_flags: VisitingCard::DEFAULT_FEATURE_FLAGS.dup
       )
     end
@@ -22,12 +37,20 @@ module Consumers
       if @visiting_card.save
         redirect_to edit_visiting_card_path(@visiting_card), notice: "Card saved! Preview it free or renew for ₹20/mo to go live."
       else
+        @start_on_form = true
         flash.now[:alert] = @visiting_card.errors.full_messages.to_sentence
         render :new, status: :unprocessable_entity
       end
     end
 
     def edit
+      if (new_theme_id = valid_theme_param)
+        theme = VisitingCardThemes.find(new_theme_id)
+        @visiting_card.theme_preset = theme[:id]
+        @visiting_card.primary_color = theme[:primary]
+        @visiting_card.accent_color = theme[:accent]
+        flash.now[:notice] = "Theme '#{theme[:name]}' applied in preview — click Save Card Changes to keep it."
+      end
     end
 
     def update
@@ -97,6 +120,11 @@ module Consumers
       @visiting_card = current_user.visiting_cards.not_archived.find(params[:id])
     end
 
+    def valid_theme_param
+      candidate = params[:theme].to_s
+      VisitingCardThemes.valid?(candidate) ? candidate : nil
+    end
+
     def visiting_card_params
       params.require(:visiting_card).permit(
         :business_name,
@@ -111,6 +139,7 @@ module Consumers
         :accent_color,
         :theme_preset,
         :logo,
+        :logo_shape,
         feature_flags: VisitingCard::DEFAULT_FEATURE_FLAGS.keys
       )
     end

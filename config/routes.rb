@@ -23,8 +23,14 @@ Rails.application.routes.draw do
     patch "settings/profile", to: "settings#update_profile", as: :settings_profile
     patch "settings/password", to: "settings#update_password", as: :settings_password
 
+    # Public browsable theme gallery (105+ visiting card themes)
+    get "themes", to: "visiting_cards#themes", as: :themes
+
     # #01 Motion-Graphics Digital Visiting Card Studio
     resources :visiting_cards, except: %i[index show] do
+      collection do
+        get :themes
+      end
       member do
         get :preview
         get :vcard

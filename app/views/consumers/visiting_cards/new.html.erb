@@ -1,2 +1,15 @@
-<% content_for :title, "New Visiting Card — DigitalSlate Studio" %>
-<%= render "consumers/visiting_cards/studio_form", card: @visiting_card %>
+<% content_for :title, "New Visiting Card — Choose Theme & Customize — DigitalSlate" %>
+<% start_on_form = !!@start_on_form %>
+
+<%# Step 1: Theme Selection Library (visible by default when creating a new card) %>
+<div id="creation-step-themes" class="<%= 'hidden' if start_on_form %>">
+  <%= render "consumers/visiting_cards/theme_picker",
+             selected_theme_id: @visiting_card.theme_preset,
+             mode: :flow,
+             card: @visiting_card %>
+</div>
+
+<%# Step 2: Existing 4-Tab Card Studio Form (opens when user clicks Continue or via ?theme=...&step=form) %>
+<div id="creation-step-form" class="<%= 'hidden' unless start_on_form %>">
+  <%= render "consumers/visiting_cards/studio_form", card: @visiting_card %>
+</div>

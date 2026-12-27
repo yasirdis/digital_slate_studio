@@ -1,0 +1,1301 @@
+/* ==========================================================================
+   DigitalSlate Visiting Card Theme Engine (105+ Unique Themes)
+   Pure CSS — 16 Layouts • 16 Effects • 8 Fonts • 8 Surfaces • 10 Patterns
+   Respects prefers-reduced-motion & pauses off-screen gallery animations.
+   ========================================================================== */
+
+.vc-theme {
+  --card-primary: #0F172A;
+  --card-accent: #2563EB;
+  --card-secondary: #0D9488;
+  --vc-bg: #FFFFFF;
+  --vc-surface-alt: #F8FAFC;
+  --vc-text: #0F172A;
+  --vc-muted: #64748B;
+  --vc-border: rgba(15, 23, 42, 0.1);
+  --vc-btn-bg: #F8FAFC;
+  --vc-btn-text: #0F172A;
+  --vc-btn-border: #E2E8F0;
+  --vc-tilt-x: 0deg;
+  --vc-tilt-y: 0deg;
+  --vc-glare-x: 50%;
+  --vc-glare-y: 50%;
+  --vc-font-head: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --vc-font-body: 'Inter', system-ui, sans-serif;
+  font-family: var(--vc-font-body);
+  position: relative;
+}
+
+/* --------------------------------------------------------------------------
+   1. Font Pairings (8)
+   -------------------------------------------------------------------------- */
+.vc-font-jakarta { --vc-font-head: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; --vc-font-body: 'Inter', system-ui, sans-serif; }
+.vc-font-serif_lux { --vc-font-head: 'Playfair Display', Georgia, serif; --vc-font-body: 'Inter', system-ui, sans-serif; }
+.vc-font-grotesk { --vc-font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif; --vc-font-body: 'Inter', system-ui, sans-serif; }
+.vc-font-mono { --vc-font-head: 'JetBrains Mono', ui-monospace, monospace; --vc-font-body: 'JetBrains Mono', ui-monospace, monospace; }
+.vc-font-display { --vc-font-head: 'Syne', 'Plus Jakarta Sans', sans-serif; --vc-font-body: 'Inter', system-ui, sans-serif; }
+.vc-font-editorial { --vc-font-head: 'Cormorant Garamond', Georgia, serif; --vc-font-body: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+.vc-font-rounded { --vc-font-head: 'Outfit', 'Inter', system-ui, sans-serif; --vc-font-body: 'Inter', system-ui, sans-serif; }
+.vc-font-classic { --vc-font-head: 'Merriweather', Georgia, serif; --vc-font-body: 'Inter', system-ui, sans-serif; }
+
+.vc-theme .shop-name,
+.vc-theme .vc-mini-name,
+.vc-theme .vc-flip-title {
+  font-family: var(--vc-font-head);
+}
+
+/* --------------------------------------------------------------------------
+   2. Surface Palettes (8)
+   -------------------------------------------------------------------------- */
+.vc-surface-light {
+  --vc-bg: #FFFFFF;
+  --vc-surface-alt: #F8FAFC;
+  --vc-text: #0F172A;
+  --vc-muted: #64748B;
+  --vc-border: #E2E8F0;
+  --vc-btn-bg: #F8FAFC;
+  --vc-btn-text: #0F172A;
+  --vc-btn-border: #E2E8F0;
+}
+
+.vc-surface-paper {
+  --vc-bg: #F4F5F7;
+  --vc-surface-alt: #ECEEF2;
+  --vc-text: #18181B;
+  --vc-muted: #52525B;
+  --vc-border: #D4D4D8;
+  --vc-btn-bg: #F4F5F7;
+  --vc-btn-text: #18181B;
+  --vc-btn-border: #D4D4D8;
+}
+
+.vc-surface-cream {
+  --vc-bg: #FAF6F0;
+  --vc-surface-alt: #F2ECE1;
+  --vc-text: #1C1917;
+  --vc-muted: #78716C;
+  --vc-border: rgba(120, 113, 108, 0.25);
+  --vc-btn-bg: #FFFDF9;
+  --vc-btn-text: #1C1917;
+  --vc-btn-border: rgba(120, 113, 108, 0.3);
+}
+
+.vc-surface-dark {
+  --vc-bg: #0D1117;
+  --vc-surface-alt: #161B26;
+  --vc-text: #F8FAFC;
+  --vc-muted: #94A3B8;
+  --vc-border: rgba(255, 255, 255, 0.12);
+  --vc-btn-bg: rgba(255, 255, 255, 0.06);
+  --vc-btn-text: #F1F5F9;
+  --vc-btn-border: rgba(255, 255, 255, 0.14);
+}
+
+.vc-surface-glass_dark {
+  --vc-bg: color-mix(in srgb, var(--card-primary) 82%, #000 18%);
+  --vc-surface-alt: rgba(255, 255, 255, 0.07);
+  --vc-text: #F8FAFC;
+  --vc-muted: #CBD5E1;
+  --vc-border: rgba(255, 255, 255, 0.18);
+  --vc-btn-bg: rgba(255, 255, 255, 0.1);
+  --vc-btn-text: #FFFFFF;
+  --vc-btn-border: rgba(255, 255, 255, 0.2);
+}
+
+.vc-surface-glass_light {
+  --vc-bg: linear-gradient(155deg, #FFFFFF 0%, #EEF2FF 55%, #F0FDFA 100%);
+  --vc-surface-alt: rgba(255, 255, 255, 0.65);
+  --vc-text: #0F172A;
+  --vc-muted: #475569;
+  --vc-border: rgba(15, 23, 42, 0.1);
+  --vc-btn-bg: rgba(255, 255, 255, 0.72);
+  --vc-btn-text: #0F172A;
+  --vc-btn-border: rgba(255, 255, 255, 0.9);
+}
+
+.vc-surface-metal {
+  --vc-bg: linear-gradient(145deg, #E2E8F0 0%, #F8FAFC 45%, #CBD5E1 100%);
+  --vc-surface-alt: rgba(255, 255, 255, 0.55);
+  --vc-text: #0F172A;
+  --vc-muted: #475569;
+  --vc-border: rgba(15, 23, 42, 0.16);
+  --vc-btn-bg: rgba(255, 255, 255, 0.68);
+  --vc-btn-text: #0F172A;
+  --vc-btn-border: rgba(15, 23, 42, 0.18);
+}
+
+.vc-surface-gradient {
+  --vc-bg: linear-gradient(160deg, var(--card-primary) 0%, var(--card-accent) 100%);
+  --vc-surface-alt: rgba(255, 255, 255, 0.12);
+  --vc-text: #FFFFFF;
+  --vc-muted: rgba(255, 255, 255, 0.84);
+  --vc-border: rgba(255, 255, 255, 0.22);
+  --vc-btn-bg: rgba(255, 255, 255, 0.16);
+  --vc-btn-text: #FFFFFF;
+  --vc-btn-border: rgba(255, 255, 255, 0.28);
+}
+
+.vc-theme .card-screen {
+  background: var(--vc-bg);
+  color: var(--vc-text);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vc-theme .card-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.vc-theme .card-screen > :not(.vc-fx-orb):not(.vc-fx-cube):not(.vc-glare-layer) {
+  position: relative;
+  z-index: 2;
+}
+
+.vc-theme .card-btn {
+  background: var(--vc-btn-bg);
+  color: var(--vc-btn-text);
+  border: 1px solid var(--vc-btn-border);
+  transition: transform 0.16s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.vc-theme .card-btn:hover {
+  transform: translateY(-1px);
+  color: var(--vc-btn-text);
+  border-color: var(--card-accent);
+  background: color-mix(in srgb, var(--vc-btn-bg) 88%, var(--card-accent) 12%);
+}
+
+.vc-theme .card-btn.dark {
+  background: var(--card-primary);
+  color: #FFFFFF;
+  border-color: var(--card-primary);
+}
+
+.vc-theme .card-btn.accent {
+  background: var(--card-accent);
+  color: #FFFFFF;
+  border-color: var(--card-accent);
+}
+
+.vc-surface-dark .card-btn.dark,
+.vc-surface-glass_dark .card-btn.dark {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+}
+
+.vc-theme .address-box {
+  background: var(--vc-surface-alt);
+  border-color: var(--vc-border);
+  color: var(--vc-muted);
+}
+
+.vc-theme .qr-drawer {
+  background: var(--vc-surface-alt);
+  border-color: var(--vc-border);
+  color: var(--vc-text);
+}
+
+.vc-theme .viral-footer {
+  background: var(--vc-surface-alt);
+  border-top: 1px solid var(--vc-border);
+  color: var(--vc-muted);
+}
+
+.vc-theme .viral-footer strong {
+  color: var(--vc-text);
+}
+
+/* --------------------------------------------------------------------------
+   3. Background Patterns (10)
+   -------------------------------------------------------------------------- */
+.vc-pattern-dots .card-screen::before {
+  background-image: radial-gradient(color-mix(in srgb, var(--card-accent) 26%, transparent) 1.2px, transparent 1.2px);
+  background-size: 16px 16px;
+  opacity: 0.45;
+}
+
+.vc-pattern-grid .card-screen::before {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--card-accent) 15%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--card-accent) 15%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.55;
+}
+
+.vc-pattern-blueprint .card-screen::before {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.22) 1px, transparent 1px),
+    linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+}
+
+.vc-pattern-diagonal .card-screen::before {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--card-accent) 10%, transparent) 0,
+    color-mix(in srgb, var(--card-accent) 10%, transparent) 2px,
+    transparent 2px,
+    transparent 12px
+  );
+  opacity: 0.65;
+}
+
+.vc-pattern-stripes .card-screen::before {
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--card-accent) 8%, transparent) 0,
+    color-mix(in srgb, var(--card-accent) 8%, transparent) 4px,
+    transparent 4px,
+    transparent 18px
+  );
+}
+
+.vc-pattern-hex_mesh .card-screen::before {
+  background-image:
+    radial-gradient(circle at 12px 12px, color-mix(in srgb, var(--card-accent) 20%, transparent) 2px, transparent 3px),
+    radial-gradient(circle at 28px 28px, color-mix(in srgb, var(--card-secondary) 20%, transparent) 2px, transparent 3px);
+  background-size: 32px 32px;
+}
+
+.vc-pattern-circuit .card-screen::before {
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--card-accent) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--card-secondary) 16%, transparent) 1px, transparent 1px),
+    radial-gradient(circle at 0 0, color-mix(in srgb, var(--card-accent) 30%, transparent) 2.5px, transparent 3px);
+  background-size: 30px 30px;
+}
+
+.vc-pattern-waves .card-screen::before {
+  background-image: repeating-radial-gradient(
+    circle at 0 100%,
+    transparent 0,
+    transparent 18px,
+    color-mix(in srgb, var(--card-accent) 12%, transparent) 19px,
+    transparent 21px
+  );
+}
+
+.vc-pattern-noise .card-screen::before {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 0);
+  background-size: 5px 5px;
+  opacity: 0.45;
+}
+
+/* --------------------------------------------------------------------------
+   4. Avatar Shapes (7)
+   -------------------------------------------------------------------------- */
+.vc-avatar-rounded .ds-avatar { border-radius: 20px; }
+.vc-avatar-circle .ds-avatar { border-radius: 50%; }
+.vc-avatar-squircle .ds-avatar { border-radius: 28%; }
+.vc-avatar-sharp .ds-avatar { border-radius: 6px; }
+.vc-avatar-arch .ds-avatar { border-radius: 999px 999px 14px 14px; }
+.vc-avatar-hex .ds-avatar {
+  border-radius: 0;
+  border: none;
+  clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+.vc-avatar-diamond .ds-avatar {
+  border-radius: 12px;
+  transform: rotate(45deg) scale(0.84);
+}
+.vc-avatar-diamond .ds-avatar > * {
+  transform: rotate(-45deg);
+}
+
+/* --------------------------------------------------------------------------
+   5. Button Styles (8)
+   -------------------------------------------------------------------------- */
+.vc-btn-pill .card-btn { border-radius: 999px; }
+.vc-btn-rounded .card-btn { border-radius: 12px; }
+.vc-btn-sharp .card-btn { border-radius: 2px; letter-spacing: 0.03em; text-transform: uppercase; font-size: 11px; }
+.vc-btn-outline .card-btn {
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--vc-text) 28%, transparent);
+  border-radius: 8px;
+}
+.vc-btn-glass .card-btn {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 14px;
+}
+.vc-surface-glass_light.vc-btn-glass .card-btn {
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+.vc-btn-shadow_brutal .card-btn {
+  border: 2px solid #0F172A;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 #0F172A;
+  font-weight: 800;
+}
+.vc-btn-shadow_brutal .card-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #0F172A;
+}
+.vc-btn-soft_neumo .card-btn {
+  border: none;
+  border-radius: 14px;
+  box-shadow: 4px 4px 10px rgba(15, 23, 42, 0.08), -4px -4px 10px rgba(255, 255, 255, 0.85);
+}
+.vc-btn-glow .card-btn.accent,
+.vc-btn-glow .card-btn:hover {
+  box-shadow: 0 0 18px color-mix(in srgb, var(--card-accent) 55%, transparent);
+}
+
+/* Theme decorative pill badge inside card hero */
+.vc-theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+  margin-bottom: 6px;
+}
+
+.vc-theme-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--card-secondary);
+  box-shadow: 0 0 8px var(--card-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   6. Structural Layouts (16 distinct silhouettes!)
+   -------------------------------------------------------------------------- */
+
+/* (1) Classic — exact DigitalSlate heritage */
+.vc-layout-classic .card-hero {
+  background: linear-gradient(135deg, var(--card-primary), var(--card-accent));
+  color: #FFFFFF;
+}
+
+/* (2) Bento Grid */
+.vc-layout-bento .card-hero {
+  background: var(--vc-surface-alt);
+  color: var(--vc-text);
+  margin: 14px 14px 0;
+  border-radius: 18px;
+  border: 1px solid var(--vc-border);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+}
+.vc-layout-bento .card-hero::after { display: none; }
+.vc-layout-bento .ds-avatar { margin: 0; width: 62px; height: 62px; flex-shrink: 0; background: linear-gradient(135deg, var(--card-primary), var(--card-accent)); color: #FFFFFF; }
+.vc-layout-bento .shop-name { font-size: 18px; }
+.vc-layout-bento .card-body-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  padding: 12px 14px 16px;
+}
+.vc-layout-bento .card-body-inner .action-row,
+.vc-layout-bento .card-body-inner .qr-drawer,
+.vc-layout-bento .card-body-inner .address-box {
+  grid-column: 1 / -1;
+}
+.vc-layout-bento .card-btn {
+  padding: 14px 10px;
+  flex-direction: column;
+  text-align: center;
+  min-height: 54px;
+}
+.vc-layout-bento .action-row .card-btn {
+  flex-direction: row;
+  min-height: 44px;
+}
+.vc-layout-bento .vc-theme-chip {
+  background: color-mix(in srgb, var(--card-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--card-accent) 32%, transparent);
+  color: var(--card-accent);
+  margin-bottom: 4px;
+}
+
+/* (3) Split Diagonal */
+.vc-layout-split_diagonal .card-hero {
+  background: linear-gradient(135deg, var(--card-primary) 0%, var(--card-accent) 100%);
+  color: #FFFFFF;
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%);
+  padding: 22px 20px 30px;
+}
+.vc-layout-split_diagonal .card-body-inner {
+  margin-top: -8px;
+}
+
+/* (4) Floating Glass */
+.vc-layout-floating_glass .card-screen {
+  padding: 12px;
+}
+.vc-layout-floating_glass .card-hero {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--card-primary) 78%, transparent), color-mix(in srgb, var(--card-accent) 55%, transparent));
+  color: #FFFFFF;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.16);
+}
+.vc-layout-floating_glass .card-body-inner {
+  margin-top: 10px;
+  background: var(--vc-surface-alt);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--vc-border);
+  border-radius: 18px;
+}
+.vc-layout-floating_glass .viral-footer {
+  margin-top: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--vc-border);
+}
+
+/* (5) Editorial Magazine */
+.vc-layout-editorial .card-hero {
+  background: transparent;
+  color: var(--vc-text);
+  text-align: left;
+  padding: 20px 20px 16px;
+  border-bottom: 2px solid var(--card-accent);
+}
+.vc-layout-editorial .card-hero::after { display: none; }
+.vc-layout-editorial .ds-avatar {
+  margin: 0 0 10px;
+  width: 58px;
+  height: 58px;
+  background: var(--card-primary);
+  color: #FFFFFF;
+  border-color: var(--card-accent);
+}
+.vc-layout-editorial .shop-name {
+  font-size: 26px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.vc-layout-editorial .shop-tagline {
+  color: var(--vc-muted);
+  margin-top: 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.vc-layout-editorial .vc-theme-chip {
+  background: var(--card-accent);
+  color: #FFFFFF;
+  border: none;
+}
+
+/* (6) Terminal / Developer IDE */
+.vc-layout-terminal .card-hero {
+  background: #0D1117;
+  color: #E6EDF3;
+  text-align: left;
+  padding: 34px 20px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--card-accent) 40%, transparent);
+}
+.vc-layout-terminal .card-hero::before {
+  content: "● ● ●   ~/card";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 7px 14px;
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--card-accent);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.vc-layout-terminal .card-hero::after { display: none; }
+.vc-layout-terminal .ds-avatar {
+  margin: 0 0 8px;
+  width: 58px;
+  height: 58px;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--card-accent);
+}
+.vc-layout-terminal .shop-name::before {
+  content: "> ";
+  color: var(--card-accent);
+}
+.vc-layout-terminal .card-btn::before {
+  content: "$";
+  opacity: 0.55;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* (7) 3D Flip Card (Front & Back!) */
+.vc-layout-flip_3d {
+  perspective: 1200px;
+}
+.vc-flip-stage {
+  position: relative;
+  width: 100%;
+  min-height: 520px;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vc-layout-flip_3d.is-flipped .vc-flip-stage {
+  transform: rotateY(180deg);
+}
+.vc-flip-face {
+  width: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--vc-bg);
+  color: var(--vc-text);
+}
+.vc-flip-front {
+  background: linear-gradient(155deg, var(--card-primary) 0%, color-mix(in srgb, var(--card-accent) 78%, var(--card-primary) 22%) 100%);
+  color: #FFFFFF;
+  padding: 24px 22px;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.vc-flip-front .ds-avatar {
+  width: 96px;
+  height: 96px;
+  font-size: 32px;
+  margin-bottom: 6px;
+}
+.vc-flip-front .shop-name {
+  font-size: 24px;
+}
+.vc-flip-front .vc-flip-hint {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: #FFFFFF;
+  cursor: pointer;
+}
+.vc-flip-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+.vc-flip-back-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--vc-border);
+  background: var(--vc-surface-alt);
+}
+.vc-flip-title {
+  font-size: 13px;
+  font-weight: 800;
+}
+.vc-flip-toggle-btn {
+  border: 1px solid var(--vc-border);
+  background: var(--vc-btn-bg);
+  color: var(--vc-text);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.vc-layout-flip_3d .card-screen {
+  background: transparent;
+  overflow: visible;
+  min-height: 520px;
+}
+
+/* (8) Sidebar Vertical Spine */
+.vc-layout-sidebar_stripe .card-screen {
+  border-left: 12px solid var(--card-accent);
+}
+.vc-layout-sidebar_stripe .card-hero {
+  background: transparent;
+  color: var(--vc-text);
+  text-align: left;
+  padding: 20px 18px 14px;
+  border-bottom: 1px solid var(--vc-border);
+}
+.vc-layout-sidebar_stripe .card-hero::after { display: none; }
+.vc-layout-sidebar_stripe .ds-avatar {
+  margin: 0 0 10px;
+  background: var(--card-primary);
+  color: #FFFFFF;
+  width: 64px;
+  height: 64px;
+}
+.vc-layout-sidebar_stripe .vc-theme-chip {
+  background: color-mix(in srgb, var(--card-accent) 15%, transparent);
+  color: var(--card-accent);
+  border-color: color-mix(in srgb, var(--card-accent) 35%, transparent);
+}
+
+/* (9) Arch Portrait */
+.vc-layout-arch_portrait .card-hero {
+  background: linear-gradient(170deg, var(--card-primary) 0%, var(--card-accent) 100%);
+  color: #FFFFFF;
+  margin: 14px 14px 0;
+  border-radius: 110px 110px 18px 18px;
+  padding: 26px 20px 20px;
+}
+.vc-layout-arch_portrait .ds-avatar {
+  width: 82px;
+  height: 82px;
+}
+
+/* (10) Ticket Stub / Boarding Pass */
+.vc-layout-ticket_stub .card-hero {
+  background: linear-gradient(135deg, var(--card-primary), var(--card-accent));
+  color: #FFFFFF;
+  padding: 22px 20px 22px;
+  border-bottom: 2px dashed rgba(255, 255, 255, 0.55);
+  position: relative;
+}
+.vc-layout-ticket_stub .card-hero::before,
+.vc-layout-ticket_stub .card-hero::after {
+  content: "";
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--vc-bg);
+  bottom: -12px;
+  top: auto;
+  animation: none;
+}
+.vc-layout-ticket_stub .card-hero::before { left: -12px; }
+.vc-layout-ticket_stub .card-hero::after { right: -12px; }
+.vc-ticket-barcode {
+  height: 16px;
+  width: 100%;
+  margin: 4px 0 6px;
+  opacity: 0.35;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--vc-text) 0 2px, transparent 2px 5px,
+    var(--vc-text) 5px 6px, transparent 6px 10px,
+    var(--vc-text) 10px 14px, transparent 14px 17px
+  );
+}
+
+/* (11) Polaroid Gallery Frame */
+.vc-layout-polaroid .card-hero {
+  margin: 16px 16px 6px;
+  padding: 22px 16px 18px;
+  background: linear-gradient(155deg, var(--card-primary), var(--card-accent));
+  color: #FFFFFF;
+  border: 6px solid #FFFFFF;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+  transform: rotate(-1.5deg);
+  transition: transform 0.3s ease;
+}
+.vc-layout-polaroid:hover .card-hero {
+  transform: rotate(0deg);
+}
+
+/* (12) Compact Horizontal Business Card Header */
+.vc-layout-compact_horizontal .card-hero {
+  background: linear-gradient(120deg, var(--card-primary) 0%, var(--card-primary) 65%, var(--card-accent) 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  padding: 22px 18px;
+}
+.vc-layout-compact_horizontal .ds-avatar {
+  margin: 0;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+}
+.vc-layout-compact_horizontal .shop-name { font-size: 18px; }
+.vc-layout-compact_horizontal .card-body-inner { padding: 18px 16px; }
+
+/* (13) Spotlight Hero */
+.vc-layout-spotlight_hero .card-hero {
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--card-accent) 55%, transparent) 0%, var(--card-primary) 72%);
+  color: #FFFFFF;
+  padding: 26px 20px 20px;
+}
+.vc-layout-spotlight_hero .ds-avatar {
+  width: 86px;
+  height: 86px;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.1), 0 0 30px color-mix(in srgb, var(--card-accent) 50%, transparent);
+}
+
+/* (14) Receipt / Ledger */
+.vc-layout-receipt_ledger .card-hero {
+  background: transparent;
+  color: var(--vc-text);
+  padding: 20px 18px 14px;
+  border-bottom: 2px dotted color-mix(in srgb, var(--vc-text) 28%, transparent);
+}
+.vc-layout-receipt_ledger .card-hero::after { display: none; }
+.vc-layout-receipt_ledger .ds-avatar {
+  background: var(--card-primary);
+  color: #FFFFFF;
+  border-color: var(--card-accent);
+  width: 62px;
+  height: 62px;
+}
+.vc-layout-receipt_ledger .card-btn {
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-style: dashed;
+}
+.vc-layout-receipt_ledger .card-btn::after {
+  content: "→";
+  opacity: 0.6;
+}
+.vc-layout-receipt_ledger .action-row .card-btn::after { content: none; }
+.vc-layout-receipt_ledger .action-row .card-btn { justify-content: center; }
+
+/* (15) Ribbon Banner Crest */
+.vc-layout-ribbon_banner .card-hero {
+  background: linear-gradient(135deg, var(--card-primary), var(--card-accent));
+  color: #FFFFFF;
+  padding: 22px 20px 24px;
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 50% 100%, 0 86%);
+}
+.vc-layout-ribbon_banner .card-body-inner { padding-top: 12px; }
+
+/* (16) Layered Stack */
+.vc-layout-layered_stack {
+  position: relative;
+}
+.vc-layout-layered_stack .card-hero {
+  margin: 14px 18px 6px 12px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--card-primary), var(--card-accent));
+  color: #FFFFFF;
+  box-shadow: 7px 7px 0 color-mix(in srgb, var(--card-secondary) 55%, transparent), 14px 14px 0 color-mix(in srgb, var(--card-accent) 20%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   7. Motion, 3D & Interactive Effects (16)
+   -------------------------------------------------------------------------- */
+
+/* Tilt 3D (smooth pointer tracking via CSS vars) */
+.vc-effect-tilt_3d,
+.vc-effect-holo_foil,
+.vc-effect-parallax_layers,
+.vc-effect-neon_pulse {
+  perspective: 1000px;
+}
+
+.vc-tilt-active {
+  transform: rotateX(var(--vc-tilt-x)) rotateY(var(--vc-tilt-y));
+  transform-style: preserve-3d;
+  transition: transform 0.14s ease-out;
+  will-change: transform;
+}
+
+/* Glare / Specular overlay */
+.vc-glare-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(circle at var(--vc-glare-x) var(--vc-glare-y), rgba(255, 255, 255, 0.36) 0%, transparent 58%);
+  mix-blend-mode: overlay;
+}
+.vc-theme:hover .vc-glare-layer { opacity: 1; }
+
+/* Holographic Foil Sheen */
+.vc-effect-holo_foil .card-screen::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(0, 255, 255, 0.2) 38%,
+    rgba(255, 0, 255, 0.2) 48%,
+    rgba(255, 235, 0, 0.18) 58%,
+    rgba(56, 189, 248, 0.22) 68%,
+    transparent 82%
+  );
+  mix-blend-mode: overlay;
+  animation: vcHoloSweep 6s ease-in-out infinite;
+}
+@keyframes vcHoloSweep {
+  0% { transform: translateX(-35%) rotate(8deg); }
+  50% { transform: translateX(35%) rotate(-8deg); }
+  100% { transform: translateX(-35%) rotate(8deg); }
+}
+
+/* Aurora Mesh Drift */
+.vc-effect-aurora_drift .card-hero::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(circle at 25% 30%, color-mix(in srgb, var(--card-accent) 60%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 75% 70%, color-mix(in srgb, var(--card-secondary) 55%, transparent) 0%, transparent 48%);
+  filter: blur(24px);
+  animation: vcAurora 9s ease-in-out infinite alternate;
+  z-index: 0;
+  pointer-events: none;
+}
+@keyframes vcAurora {
+  0% { transform: translate(-6%, -4%) scale(1); }
+  100% { transform: translate(8%, 6%) scale(1.18); }
+}
+
+/* Floating Orbs */
+.vc-fx-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(18px);
+  opacity: 0.48;
+  pointer-events: none;
+  z-index: 1;
+}
+.vc-effect-floating_orbs .vc-fx-orb-1 {
+  width: 120px; height: 120px;
+  top: -20px; left: -24px;
+  background: var(--card-accent);
+  animation: vcFloatA 7s ease-in-out infinite alternate;
+}
+.vc-effect-floating_orbs .vc-fx-orb-2 {
+  width: 140px; height: 140px;
+  bottom: 20px; right: -30px;
+  background: var(--card-secondary);
+  animation: vcFloatB 8.5s ease-in-out infinite alternate;
+}
+@keyframes vcFloatA { from { transform: translate(0, 0); } to { transform: translate(26px, 22px); } }
+@keyframes vcFloatB { from { transform: translate(0, 0); } to { transform: translate(-24px, -26px); } }
+
+/* Particles / Starfield */
+.vc-effect-particles .card-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    radial-gradient(2px 2px at 18% 24%, rgba(255,255,255,0.85), transparent),
+    radial-gradient(1.5px 1.5px at 72% 16%, var(--card-accent), transparent),
+    radial-gradient(2px 2px at 42% 68%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1.5px 1.5px at 85% 74%, var(--card-secondary), transparent),
+    radial-gradient(2px 2px at 26% 84%, var(--card-accent), transparent),
+    radial-gradient(1.5px 1.5px at 60% 42%, rgba(255,255,255,0.8), transparent);
+  animation: vcParticles 10s linear infinite;
+}
+@keyframes vcParticles {
+  0% { transform: translateY(8px); opacity: 0.55; }
+  50% { transform: translateY(-10px); opacity: 1; }
+  100% { transform: translateY(8px); opacity: 0.55; }
+}
+
+/* Floating Isometric Cubes */
+.vc-fx-cube {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+.vc-effect-cube_float .vc-fx-cube {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 2px solid color-mix(in srgb, var(--card-accent) 70%, transparent);
+  background: color-mix(in srgb, var(--card-secondary) 16%, transparent);
+  border-radius: 6px;
+}
+.vc-effect-cube_float .vc-fx-cube-1 {
+  top: 18px; right: 16px;
+  animation: vcCubeSpin 9s ease-in-out infinite;
+}
+.vc-effect-cube_float .vc-fx-cube-2 {
+  width: 24px; height: 24px;
+  bottom: 54px; left: 14px;
+  border-color: color-mix(in srgb, var(--card-secondary) 75%, transparent);
+  animation: vcCubeSpin 7s ease-in-out infinite reverse;
+}
+@keyframes vcCubeSpin {
+  0% { transform: rotateX(18deg) rotateY(0deg) rotateZ(12deg) translateY(0); }
+  50% { transform: rotateX(48deg) rotateY(180deg) rotateZ(45deg) translateY(-10px); }
+  100% { transform: rotateX(18deg) rotateY(360deg) rotateZ(12deg) translateY(0); }
+}
+
+/* Rotating Halo Ring */
+.vc-effect-rotating_ring .ds-avatar {
+  position: relative;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow: 0 0 0 3px var(--card-accent), 0 0 24px color-mix(in srgb, var(--card-accent) 65%, transparent);
+  animation: vcRingPulse 3.8s ease-in-out infinite;
+}
+.vc-effect-rotating_ring .card-hero::before {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  top: -32px;
+  left: 50%;
+  margin-left: -85px;
+  border-radius: 50%;
+  border: 2px dashed color-mix(in srgb, var(--card-secondary) 65%, transparent);
+  animation: vcSpin 14s linear infinite;
+  pointer-events: none;
+}
+@keyframes vcSpin { to { transform: rotate(360deg); } }
+@keyframes vcRingPulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--card-accent), 0 0 18px color-mix(in srgb, var(--card-accent) 55%, transparent); }
+  50% { box-shadow: 0 0 0 4px var(--card-secondary), 0 0 28px color-mix(in srgb, var(--card-secondary) 75%, transparent); }
+}
+
+/* Neon Pulse */
+.vc-effect-neon_pulse .card-screen {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--card-accent) 75%, transparent),
+    0 0 22px color-mix(in srgb, var(--card-accent) 32%, transparent);
+  animation: vcNeonGlow 3.2s ease-in-out infinite alternate;
+}
+@keyframes vcNeonGlow {
+  from { box-shadow: inset 0 0 0 1.5px var(--card-accent), 0 0 14px color-mix(in srgb, var(--card-accent) 28%, transparent); }
+  to { box-shadow: inset 0 0 0 1.5px var(--card-secondary), 0 0 28px color-mix(in srgb, var(--card-secondary) 44%, transparent); }
+}
+
+/* Shimmer Metallic Sweep */
+.vc-effect-shimmer_wave .card-hero::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 55%;
+  height: 200%;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  transform: rotate(22deg);
+  animation: vcShimmer 5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes vcShimmer {
+  0% { left: -65%; }
+  45%, 100% { left: 135%; }
+}
+
+/* 3D Perspective Grid Floor */
+.vc-effect-grid_perspective .card-screen::after {
+  content: "";
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: -20px;
+  height: 150px;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--card-accent) 38%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--card-secondary) 38%, transparent) 1px, transparent 1px);
+  background-size: 26px 26px;
+  transform: perspective(220px) rotateX(62deg);
+  opacity: 0.45;
+  animation: vcGridScroll 6s linear infinite;
+}
+@keyframes vcGridScroll {
+  from { background-position: 0 0; }
+  to { background-position: 0 26px; }
+}
+
+/* Organic Morphing Blob */
+.vc-effect-morph_blob .vc-fx-orb-1 {
+  width: 150px;
+  height: 150px;
+  top: -30px;
+  right: -30px;
+  background: linear-gradient(135deg, var(--card-accent), var(--card-secondary));
+  opacity: 0.45;
+  filter: blur(8px);
+  animation: vcMorph 8s ease-in-out infinite;
+}
+@keyframes vcMorph {
+  0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: rotate(0deg); }
+  50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; transform: rotate(25deg); }
+}
+
+/* Scanline CRT Glow */
+.vc-effect-scanline_glow .card-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Concentric Radar / Ripple Rings */
+.vc-effect-ripple_hover .card-hero::before {
+  content: "";
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--card-accent) 70%, transparent);
+  left: 50%;
+  top: 26px;
+  margin-left: -60px;
+  animation: vcRipple 3.2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes vcRipple {
+  0% { transform: scale(0.75); opacity: 0.85; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* Parallax depth lift on inner avatar */
+.vc-effect-parallax_layers .ds-avatar {
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+  transform: translateZ(26px);
+}
+.vc-effect-parallax_layers .shop-name {
+  transform: translateZ(18px);
+}
+
+/* Keep animations paused off-screen in the 105-theme gallery for smooth 60fps */
+[data-theme-lazy]:not(.is-visible),
+[data-theme-lazy]:not(.is-visible) *,
+[data-theme-lazy]:not(.is-visible)::before,
+[data-theme-lazy]:not(.is-visible)::after,
+[data-theme-lazy]:not(.is-visible) *::before,
+[data-theme-lazy]:not(.is-visible) *::after {
+  animation-play-state: paused !important;
+}
+
+/* Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  .vc-theme,
+  .vc-theme *,
+  .vc-theme::before,
+  .vc-theme::after,
+  .vc-theme *::before,
+  .vc-theme *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  .vc-tilt-active {
+    transform: none !important;
+  }
+}
+
+/* Keep original DigitalSlate 'slate' preset pure and untouched */
+.vc-id-slate .card-hero {
+  background: linear-gradient(135deg, var(--card-primary), var(--card-accent));
+  color: #FFFFFF;
+}
+.vc-id-slate .vc-theme-chip { display: none; }
+
+/* --------------------------------------------------------------------------
+   8. User Logo Shape Selection & Auto-Fit (Consistent Across All 105 Themes)
+   Circle (default) • Square • Rectangle — preserves aspect ratio, no crop.
+   -------------------------------------------------------------------------- */
+.preview-frame.vc-theme[class*="vc-logo-shape-"] .ds-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  clip-path: none;
+  transform: none;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.preview-frame.vc-theme[class*="vc-logo-shape-"] .ds-avatar > * {
+  transform: none;
+}
+
+.preview-frame.vc-theme[class*="vc-logo-shape-"] .ds-avatar.has-logo {
+  background: #FFFFFF;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+}
+
+.preview-frame.vc-theme[class*="vc-logo-shape-"] .ds-avatar img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  margin: auto;
+}
+
+/* Circle (Default) — proportional inset ensures even wide logos stay unclipped */
+.preview-frame.vc-theme.vc-logo-shape-circle .ds-avatar {
+  border-radius: 50%;
+}
+.preview-frame.vc-theme.vc-logo-shape-circle .ds-avatar.has-logo {
+  padding: 14%;
+}
+
+/* Square */
+.preview-frame.vc-theme.vc-logo-shape-square .ds-avatar {
+  border-radius: 12px;
+}
+.preview-frame.vc-theme.vc-logo-shape-square .ds-avatar.has-logo {
+  padding: 8%;
+}
+
+/* Rectangle (2:1 horizontal frame, scales responsively across all layouts) */
+.preview-frame.vc-theme.vc-logo-shape-rectangle .ds-avatar {
+  width: 148px;
+  height: 74px;
+  max-width: 100%;
+  border-radius: 12px;
+}
+.preview-frame.vc-theme.vc-logo-shape-rectangle .ds-avatar.has-logo {
+  padding: 7px 10px;
+}
+
+.preview-frame.vc-theme.vc-layout-bento.vc-logo-shape-rectangle .ds-avatar,
+.preview-frame.vc-theme.vc-layout-compact_horizontal.vc-logo-shape-rectangle .ds-avatar {
+  width: 120px;
+  height: 60px;
+}
+
+.preview-frame.vc-theme.vc-layout-flip_3d.vc-logo-shape-rectangle .ds-avatar {
+  width: 168px;
+  height: 84px;
+}
+
+.desktop-mode .preview-frame.vc-theme.vc-logo-shape-rectangle .ds-avatar {
+  width: 164px;
+  height: 82px;
+}
+
+@media (max-width: 480px) {
+  .preview-frame.vc-theme.vc-logo-shape-rectangle .ds-avatar {
+    width: 132px;
+    height: 66px;
+  }
+  .preview-frame.vc-theme.vc-layout-bento.vc-logo-shape-rectangle .ds-avatar,
+  .preview-frame.vc-theme.vc-layout-compact_horizontal.vc-logo-shape-rectangle .ds-avatar {
+    width: 104px;
+    height: 52px;
+  }
+}
+
+/* Branding Tab: Logo Shape Selector Control */
+.logo-shape-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.logo-shape-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.logo-shape-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.logo-shape-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 10px;
+  background: var(--ds-bg);
+  color: var(--ds-navy);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.logo-shape-option:hover {
+  border-color: #94A3B8;
+  background: #FFFFFF;
+}
+
+.logo-shape-option.active {
+  border-color: var(--ds-cobalt);
+  background: #EFF6FF;
+  color: var(--ds-cobalt);
+}
+
+.logo-shape-radio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.logo-shape-glyph {
+  display: inline-block;
+  border: 2px solid currentColor;
+  flex-shrink: 0;
+}
+
+.logo-shape-glyph-circle {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.logo-shape-glyph-square {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+}
+
+.logo-shape-glyph-rectangle {
+  width: 24px;
+  height: 14px;
+  border-radius: 3px;
+}

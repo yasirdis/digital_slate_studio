@@ -2,8 +2,10 @@
   <div class="editor-topbar-left">
     <%= link_to "← Back to Dashboard", dashboard_path, class: "ds-btn ds-btn-sm" %>
     <% if card.persisted? %>
+      <%= link_to "Change Theme (#{VisitingCardThemes.count})", themes_path(card_id: card.id), class: "ds-btn ds-btn-sm" %>
       <%= link_to "₹20/mo • Preview Only", preview_visiting_card_path(card), class: "ds-price-pill", title: "Open Preview-Only View" %>
     <% else %>
+      <button type="button" class="ds-btn ds-btn-sm" id="open-theme-picker-btn">← Change Theme (<%= VisitingCardThemes.count %>)</button>
       <span class="ds-price-pill">₹20/mo • Free Live Preview</span>
     <% end %>
   </div>
@@ -65,22 +67,65 @@
       <!-- Tab 2: Branding -->
       <div class="tab-content" id="tab-branding">
         <h2>Shop Logo &amp; Image</h2>
-        <div class="upload-row" id="logo-controls">
-          <%= f.label :logo, "Upload Shop Logo / Image", class: "ds-btn" %>
-          <%= f.file_field :logo, accept: "image/png,image/jpeg,image/webp", class: "hidden" %>
-          <span class="ds-hint">PNG/JPG/WebP • Max 2 MB • Falls back to initials</span>
+        <div id="logo-controls">
+          <div class="upload-row">
+            <%= f.label :logo, "Upload Shop Logo / Image", class: "ds-btn" %>
+            <%= f.file_field :logo, accept: "image/png,image/jpeg,image/webp", class: "hidden" %>
+            <span class="ds-hint">PNG/JPG/WebP • Max 2 MB • Falls back to initials</span>
+          </div>
+
+          <div class="logo-shape-section">
+            <div class="logo-shape-label">Logo Shape</div>
+            <div class="logo-shape-group" role="radiogroup" aria-label="Logo shape">
+              <% current_shape = card.safe_logo_shape %>
+              <% VisitingCard::LOGO_SHAPES.each do |shape_key, shape_label| %>
+                <label class="logo-shape-option <%= 'active' if current_shape == shape_key %>">
+                  <%= f.radio_button :logo_shape, shape_key, checked: (current_shape == shape_key), class: "logo-shape-radio", id: "logo_shape_#{shape_key}" %>
+                  <span class="logo-shape-glyph logo-shape-glyph-<%= shape_key %>" aria-hidden="true"></span>
+                  <span><%= shape_label %></span>
+                </label>
+              <% end %>
+            </div>
+            <span class="ds-hint">Full logo scales automatically inside the frame without cropping or distortion.</span>
+          </div>
         </div>
 
-        <h2>Theme Presets</h2>
+        <h2>Selected Theme</h2>
+        <% active_theme = card.theme_config %>
         <%= f.hidden_field :theme_preset %>
+        <div class="studio-theme-summary">
+          <div class="d-flex align-items-center gap-3">
+            <div class="studio-theme-swatch" id="studio-theme-swatch" style="background: linear-gradient(135deg, <%= card.safe_primary_color %>, <%= card.safe_accent_color %>);"></div>
+            <div>
+              <div class="fw-bold" id="studio-theme-name" style="font-size:14px;"><%= active_theme[:name] %></div>
+              <div class="ds-hint" id="studio-theme-cat"><%= VisitingCardThemes.category_label(active_theme[:category]) %></div>
+            </div>
+          </div>
+          <% if card.persisted? %>
+            <%= link_to "Browse All #{VisitingCardThemes.count} Themes →", themes_path(card_id: card.id), class: "ds-btn ds-btn-primary ds-btn-sm" %>
+          <% else %>
+            <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="tab-browse-themes-btn">Browse All <%= VisitingCardThemes.count %> Themes →</button>
+          <% end %>
+        </div>
+
+        <h2>Quick Theme Presets</h2>
         <div class="preset-row">
-          <% VisitingCard::THEME_PRESETS.each do |preset_key, preset| %>
+          <% quick_ids = %w[slate emerald minimal holo-prism bento-noir dev-terminal] %>
+          <% quick_ids.each do |preset_key| %>
+            <% preset = VisitingCardThemes.find(preset_key) %>
             <button type="button"
-                    class="ds-btn theme-btn <%= 'active' if card.theme_preset == preset_key %>"
+                    class="ds-btn ds-btn-sm theme-btn <%= 'active' if card.theme_preset == preset_key %>"
                     data-preset="<%= preset_key %>"
+                    data-theme-name="<%= preset[:name] %>"
+                    data-theme-cat="<%= VisitingCardThemes.category_label(preset[:category]) %>"
+                    data-theme-badge="<%= preset[:badge] %>"
+                    data-theme-classes="<%= VisitingCardThemes.css_classes(preset) %>"
+                    data-theme-layout="<%= preset[:layout] %>"
+                    data-theme-effect="<%= preset[:effect] %>"
                     data-primary="<%= preset[:primary] %>"
-                    data-accent="<%= preset[:accent] %>">
-              <%= preset[:label] %>
+                    data-accent="<%= preset[:accent] %>"
+                    data-secondary="<%= preset[:secondary] %>">
+              <%= preset[:name] %>
             </button>
           <% end %>
         </div>

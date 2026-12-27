@@ -1,6 +1,7 @@
 // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
 import "@hotwired/turbo-rails"
 import "controllers"
+import "theme_library"
 
 // DigitalSlate minimal vanilla JS — no inline onclick handlers.
 function initDigitalSlate() {
@@ -150,6 +151,20 @@ function initDigitalSlate() {
       return cb ? cb.checked : true;
     }
 
+    function selectedLogoShape() {
+      const checked = studio.querySelector('input[name="visiting_card[logo_shape]"]:checked');
+      const val = checked ? checked.value : "circle";
+      return ["circle", "square", "rectangle"].includes(val) ? val : "circle";
+    }
+
+    function applyLogoShape(frameEl, shape) {
+      if (!frameEl) return;
+      const safeShape = ["circle", "square", "rectangle"].includes(shape) ? shape : "circle";
+      frameEl.classList.remove("vc-logo-shape-circle", "vc-logo-shape-square", "vc-logo-shape-rectangle");
+      frameEl.classList.add("vc-logo-shape-" + safeShape);
+      frameEl.setAttribute("data-logo-shape", safeShape);
+    }
+
     function buildSpecText() {
       const enabled = [];
       studio.querySelectorAll("[data-feature-label]").forEach(function (cb) {
@@ -157,7 +172,12 @@ function initDigitalSlate() {
       });
       const p = safeHex(inPrimary ? inPrimary.value : "", "#0F172A");
       const a = safeHex(inAccent ? inAccent.value : "", "#2563EB");
-      return "DigitalSlate #01 Visiting Card Spec (₹20/mo)\nFeatures: " + enabled.join(", ") + "\nColors: Primary " + p + ", Accent " + a;
+      const themeId = (inPreset && inPreset.value) ? inPreset.value : "slate";
+      const summaryName = document.getElementById("studio-theme-name");
+      const themeLabel = summaryName ? summaryName.textContent.trim() : themeId;
+      const shape = selectedLogoShape();
+      const shapeLabel = shape.charAt(0).toUpperCase() + shape.slice(1);
+      return "DigitalSlate #01 Visiting Card Spec (₹20/mo)\nTheme: " + themeLabel + " (" + themeId + ")\nLogo Shape: " + shapeLabel + "\nFeatures: " + enabled.join(", ") + "\nColors: Primary " + p + ", Accent " + a;
     }
 
     function updatePreview() {
@@ -192,12 +212,14 @@ function initDigitalSlate() {
       const logoSrc = uploadedLogoUrl || existingLogoSrc;
       if (avatarEl) {
         if (useLogo && logoSrc) {
+          avatarEl.classList.add("has-logo");
           avatarEl.textContent = "";
           const img = document.createElement("img");
           img.src = logoSrc;
           img.alt = "Shop Logo";
           avatarEl.appendChild(img);
         } else {
+          avatarEl.classList.remove("has-logo");
           avatarEl.textContent = getInitials(name);
         }
       }
@@ -220,9 +242,15 @@ function initDigitalSlate() {
       const primary = safeHex(inPrimary ? inPrimary.value : "", "#0F172A");
       const accent = safeHex(inAccent ? inAccent.value : "", "#2563EB");
       const frame = document.getElementById("ed-preview-card");
+      const shape = selectedLogoShape();
+      studio.querySelectorAll(".logo-shape-option").forEach(function (opt) {
+        const radio = opt.querySelector('input[type="radio"]');
+        opt.classList.toggle("active", Boolean(radio && radio.checked));
+      });
       if (frame) {
         frame.style.setProperty("--card-primary", primary);
         frame.style.setProperty("--card-accent", accent);
+        applyLogoShape(frame, shape);
       }
 
       if (specOutput) specOutput.value = buildSpecText();
@@ -264,9 +292,28 @@ function initDigitalSlate() {
         btn.classList.add("active");
         const p = safeHex(btn.getAttribute("data-primary"), "#0F172A");
         const a = safeHex(btn.getAttribute("data-accent"), "#2563EB");
+        const s = safeHex(btn.getAttribute("data-secondary"), "#0D9488");
+        const presetId = btn.getAttribute("data-preset") || "slate";
         if (inPrimary) inPrimary.value = p;
         if (inAccent) inAccent.value = a;
-        if (inPreset) inPreset.value = btn.getAttribute("data-preset") || "slate";
+        if (inPreset) inPreset.value = presetId;
+
+        const frame = document.getElementById("ed-preview-card");
+        const cssCls = btn.getAttribute("data-theme-classes");
+        if (frame && cssCls) {
+          frame.className = "preview-frame " + cssCls;
+          applyLogoShape(frame, selectedLogoShape());
+          frame.style.setProperty("--card-secondary", s);
+          frame.setAttribute("data-theme-id", presetId);
+        }
+        const summarySwatch = document.getElementById("studio-theme-swatch");
+        const summaryName = document.getElementById("studio-theme-name");
+        const summaryCat = document.getElementById("studio-theme-cat");
+        if (summarySwatch) summarySwatch.style.background = "linear-gradient(135deg, " + p + ", " + a + ")";
+        if (summaryName && btn.getAttribute("data-theme-name")) summaryName.textContent = btn.getAttribute("data-theme-name");
+        if (summaryCat && btn.getAttribute("data-theme-cat")) summaryCat.textContent = btn.getAttribute("data-theme-cat");
+        const chipText = document.getElementById("ed-theme-chip-text");
+        if (chipText) chipText.textContent = btn.getAttribute("data-theme-badge") || "";
         updatePreview();
       });
     });

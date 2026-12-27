@@ -216,4 +216,60 @@ class DigitalSlateFlowsTest < ActionDispatch::IntegrationTest
     assert @card.archived?
     assert_not_nil @card.archived_at
   end
+
+  test "theme library page and theme-first card creation flow" do
+    get themes_path
+    assert_response :success
+    assert_includes response.body, "Choose Your Visiting Card Theme"
+    assert_includes response.body, "Holo Prism 3D"
+    assert_includes response.body, "DigitalSlate Classic"
+    assert_includes response.body, "Obsidian Flip Deck"
+    assert_not_includes response.body, "onclick="
+
+    post login_path, params: { identifier: @owner.email, password: "StrongPassword!1" }
+
+    # Default /visiting_cards/new opens on Step 1 (Theme Selection Library)
+    get new_visiting_card_path
+    assert_response :success
+    assert_includes response.body, "Step 1 of 2: Choose Theme"
+    assert_includes response.body, "Continue to Card Details"
+
+    # Selecting a theme passes it directly into the form
+    get new_visiting_card_path(theme: "obsidian-flip", step: "form")
+    assert_response :success
+    assert_includes response.body, "Obsidian Flip Deck"
+    assert_includes response.body, "vc-layout-flip_3d"
+
+    # Creating a card persists the selected theme and renders it on public /c/:slug
+    post visiting_cards_path, params: {
+      visiting_card: {
+        business_name: "Prism Studio",
+        tagline: "3D Motion Design",
+        phone: "+91 98765 11111",
+        theme_preset: "holo-prism",
+        primary_color: "#0F172A",
+        accent_color: "#38BDF8"
+      }
+    }
+    created = VisitingCard.find_by!(business_name: "Prism Studio")
+    assert_equal "holo-prism", created.theme_preset
+    assert_equal "circle", created.logo_shape
+    assert_redirected_to edit_visiting_card_path(created)
+
+    patch visiting_card_path(created), params: {
+      visiting_card: {
+        logo_shape: "rectangle",
+        feature_flags: { "logo" => "1", "qr" => "1" }
+      }
+    }
+    assert_redirected_to edit_visiting_card_path(created)
+    assert_equal "rectangle", created.reload.logo_shape
+
+    created.extend_validity!(days: 30)
+    get public_card_path(created.slug)
+    assert_response :success
+    assert_includes response.body, "vc-id-holo-prism"
+    assert_includes response.body, "vc-logo-shape-rectangle"
+    assert_includes response.body, "Prism Studio"
+  end
 end

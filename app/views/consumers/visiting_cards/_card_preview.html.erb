@@ -1,10 +1,35 @@
-<%# Shared reusable Visiting Card Preview inside phone/desktop frame %>
+<%# Shared reusable Visiting Card Preview supporting all 105 themes & dynamic user data %>
 <% prefix = local_assigns.fetch(:prefix, "po") %>
+<% is_editor = (prefix == "ed") %>
 <% vcf_url = local_assigns[:vcf_url] %>
 <% show_url = local_assigns.fetch(:card_url) { card.slug.present? ? public_card_url(card.slug) : "#{request.base_url}/c/your-slug" } %>
 <% qr_drawer_id = "#{prefix}-qr-drawer" %>
+<% theme_cfg = local_assigns.fetch(:theme_override) { card.theme_config } %>
+<% theme_classes = VisitingCardThemes.css_classes(theme_cfg) %>
+<% logo_shape = card.respond_to?(:safe_logo_shape) ? card.safe_logo_shape : VisitingCard::DEFAULT_LOGO_SHAPE %>
+<% has_logo_image = card.feature_enabled?("logo") && card.logo.attached? %>
+<% is_flip = (theme_cfg[:layout] == "flip_3d") %>
+<% is_tilt = %w[tilt_3d holo_foil aurora_drift parallax_layers neon_pulse cube_float floating_orbs].include?(theme_cfg[:effect]) %>
+<% has_phone = card.phone.present? %>
+<% has_wa = card.whatsapp.present? %>
+<% has_email = card.email.present? %>
+<% has_maps = card.safe_maps_url.present? %>
+<% show_call_row = card.feature_enabled?("call") && (is_editor || has_phone || has_wa) %>
+<% show_email_btn = card.feature_enabled?("email") && (is_editor || has_email) %>
+<% show_maps_btn = card.feature_enabled?("maps") && (is_editor || has_maps) %>
+<% phone_href = has_phone ? "tel:#{card.phone.to_s.gsub(/\s+/, '')}" : "#" %>
+<% wa_href = has_wa ? "https://wa.me/#{card.whatsapp.to_s.gsub(/\D/, '')}" : "#" %>
+<% email_href = has_email ? "mailto:#{card.email}" : "#" %>
+<% maps_href = card.safe_maps_url || "#" %>
 
-<div class="preview-frame" id="<%= prefix %>-preview-card" style="--card-primary: <%= card.safe_primary_color %>; --card-accent: <%= card.safe_accent_color %>;">
+<div class="preview-frame <%= theme_classes %> vc-logo-shape-<%= logo_shape %>"
+     id="<%= prefix %>-preview-card"
+     data-theme-id="<%= theme_cfg[:id] %>"
+     data-theme-effect="<%= theme_cfg[:effect] %>"
+     data-theme-layout="<%= theme_cfg[:layout] %>"
+     data-logo-shape="<%= logo_shape %>"
+     <%= "data-vc-tilt" if is_tilt %>
+     style="--card-primary: <%= card.safe_primary_color %>; --card-accent: <%= card.safe_accent_color %>; --card-secondary: <%= card.safe_secondary_color %>;">
   <div class="desktop-browser-bar">
     <div class="browser-dots">
       <span class="browser-dot" style="background:#EF4444;"></span>
@@ -14,95 +39,152 @@
     <div class="browser-url"><%= show_url.sub(%r{\Ahttps?://}, "") %></div>
   </div>
 
-  <div class="card-screen">
-    <div>
-      <div class="card-hero">
-        <div class="ds-avatar" id="<%= prefix %>-avatar" data-logo-src="<%= card.logo.attached? ? url_for(card.logo) : '' %>">
-          <% if card.feature_enabled?("logo") && card.logo.attached? %>
-            <%= image_tag card.logo, alt: "#{card.business_name} logo" %>
-          <% else %>
-            <%= card.initials %>
-          <% end %>
-        </div>
-        <div>
-          <h3 class="shop-name" id="<%= prefix %>-name"><%= card.business_name.presence || "Business Name" %></h3>
-          <p class="shop-tagline" id="<%= prefix %>-tagline"><%= card.tagline %></p>
-        </div>
+  <% card_body_markup = capture do %>
+    <div class="card-body-inner">
+      <% if theme_cfg[:layout] == "ticket_stub" %>
+        <div class="vc-ticket-barcode" aria-hidden="true"></div>
+      <% end %>
+
+      <div class="action-row <%= 'hidden' unless show_call_row %>" id="<%= prefix %>-block-call">
+        <a class="card-btn dark <%= 'hidden' if !is_editor && !has_phone %>" id="<%= prefix %>-btn-call" href="<%= phone_href %>">Call</a>
+        <a class="card-btn accent <%= 'hidden' if !is_editor && !has_wa %>" id="<%= prefix %>-btn-wa" href="<%= wa_href %>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       </div>
 
-      <div class="card-body-inner">
-        <div class="action-row <%= 'hidden' unless card.feature_enabled?('call') %>" id="<%= prefix %>-block-call">
-          <a class="card-btn dark" id="<%= prefix %>-btn-call" href="tel:<%= card.phone.to_s.gsub(/\s+/, '') %>">Call</a>
-          <a class="card-btn accent" id="<%= prefix %>-btn-wa" href="https://wa.me/<%= card.whatsapp.to_s.gsub(/\D/, '') %>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        </div>
+      <a class="card-btn <%= 'hidden' unless show_email_btn %>" id="<%= prefix %>-block-email" href="<%= email_href %>">Email Us</a>
 
-        <a class="card-btn <%= 'hidden' unless card.feature_enabled?('email') %>" id="<%= prefix %>-block-email" href="mailto:<%= card.email %>">Email Us</a>
+      <a class="card-btn <%= 'hidden' unless show_maps_btn %>" id="<%= prefix %>-block-maps" href="<%= maps_href %>" target="_blank" rel="noopener noreferrer">Google Maps Directions</a>
 
-        <% maps_href = card.safe_maps_url || "#" %>
-        <a class="card-btn <%= 'hidden' unless card.feature_enabled?('maps') %>" id="<%= prefix %>-block-maps" href="<%= maps_href %>" target="_blank" rel="noopener noreferrer">Google Maps Directions</a>
+      <% if vcf_url.present? %>
+        <%= link_to "Save Contact (.vcf)", vcf_url, class: "card-btn #{'hidden' unless card.feature_enabled?('vcf')}", id: "#{prefix}-block-vcf" %>
+      <% else %>
+        <span class="card-btn <%= 'hidden' unless card.feature_enabled?('vcf') %>" id="<%= prefix %>-block-vcf">Save Contact (.vcf)</span>
+      <% end %>
 
-        <% if vcf_url.present? %>
-          <%= link_to "Save Contact (.vcf)", vcf_url, class: "card-btn #{'hidden' unless card.feature_enabled?('vcf')}", id: "#{prefix}-block-vcf" %>
-        <% else %>
-          <span class="card-btn <%= 'hidden' unless card.feature_enabled?('vcf') %>" id="<%= prefix %>-block-vcf">Save Contact (.vcf)</span>
-        <% end %>
+      <button type="button" class="card-btn <%= 'hidden' unless card.feature_enabled?('qr') %>" id="<%= prefix %>-block-qr" data-qr-toggle="<%= qr_drawer_id %>">Show QR Code</button>
 
-        <button type="button" class="card-btn <%= 'hidden' unless card.feature_enabled?('qr') %>" id="<%= prefix %>-block-qr" data-qr-toggle="<%= qr_drawer_id %>">Show QR Code</button>
-
-        <div class="qr-drawer" id="<%= qr_drawer_id %>">
-          <div class="fw-bold mb-2" style="font-size:12px;color:var(--ds-navy);">Scan to open visiting card</div>
-          <svg width="132" height="132" viewBox="0 0 132 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code Preview" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;padding:4px;">
-            <rect x="8" y="8" width="34" height="34" rx="4" fill="#0F172A"/>
-            <rect x="14" y="14" width="22" height="22" rx="2" fill="#FFFFFF"/>
-            <rect x="19" y="19" width="12" height="12" rx="1" fill="#0F172A"/>
-            <rect x="90" y="8" width="34" height="34" rx="4" fill="#0F172A"/>
-            <rect x="96" y="14" width="22" height="22" rx="2" fill="#FFFFFF"/>
-            <rect x="101" y="19" width="12" height="12" rx="1" fill="#0F172A"/>
-            <rect x="8" y="90" width="34" height="34" rx="4" fill="#0F172A"/>
-            <rect x="14" y="96" width="22" height="22" rx="2" fill="#FFFFFF"/>
-            <rect x="19" y="101" width="12" height="12" rx="1" fill="#0F172A"/>
-            <rect x="50" y="10" width="8" height="8" fill="#0F172A"/>
-            <rect x="64" y="10" width="8" height="8" fill="#2563EB"/>
-            <rect x="76" y="10" width="8" height="8" fill="#0F172A"/>
-            <rect x="50" y="24" width="8" height="8" fill="#0F172A"/>
-            <rect x="70" y="24" width="8" height="8" fill="#0D9488"/>
-            <rect x="10" y="50" width="8" height="8" fill="#0F172A"/>
-            <rect x="24" y="50" width="8" height="8" fill="#0F172A"/>
-            <rect x="38" y="50" width="8" height="8" fill="#2563EB"/>
-            <rect x="54" y="50" width="24" height="24" rx="4" fill="#0F172A"/>
-            <rect x="60" y="56" width="12" height="12" rx="2" fill="#0D9488"/>
-            <rect x="86" y="50" width="8" height="8" fill="#0F172A"/>
-            <rect x="100" y="50" width="8" height="8" fill="#0F172A"/>
-            <rect x="114" y="50" width="8" height="8" fill="#2563EB"/>
-            <rect x="10" y="66" width="8" height="8" fill="#0F172A"/>
-            <rect x="30" y="66" width="8" height="8" fill="#0F172A"/>
-            <rect x="92" y="66" width="8" height="8" fill="#0F172A"/>
-            <rect x="114" y="66" width="8" height="8" fill="#0F172A"/>
-            <rect x="50" y="86" width="8" height="8" fill="#2563EB"/>
-            <rect x="64" y="86" width="8" height="8" fill="#0F172A"/>
-            <rect x="82" y="86" width="8" height="8" fill="#0F172A"/>
-            <rect x="98" y="86" width="8" height="8" fill="#0D9488"/>
-            <rect x="114" y="86" width="8" height="8" fill="#0F172A"/>
-            <rect x="50" y="100" width="8" height="8" fill="#0F172A"/>
-            <rect x="70" y="100" width="8" height="8" fill="#0F172A"/>
-            <rect x="90" y="100" width="8" height="8" fill="#2563EB"/>
-            <rect x="108" y="100" width="8" height="8" fill="#0F172A"/>
-            <rect x="56" y="114" width="8" height="8" fill="#0F172A"/>
-            <rect x="76" y="114" width="8" height="8" fill="#0F172A"/>
-            <rect x="98" y="114" width="8" height="8" fill="#0F172A"/>
-            <rect x="114" y="114" width="8" height="8" fill="#0F172A"/>
-          </svg>
-          <div class="slug-link d-block mt-2"><%= show_url.sub(%r{\Ahttps?://}, "") %></div>
-          <button type="button" class="ds-btn ds-btn-sm mt-2" data-copy-text="<%= show_url %>">Copy Card Link</button>
-        </div>
-
-        <div class="address-box <%= 'hidden' if card.address.blank? %>" id="<%= prefix %>-address"><%= card.address %></div>
+      <div class="qr-drawer" id="<%= qr_drawer_id %>">
+        <div class="fw-bold mb-2" style="font-size:12px;">Scan to open visiting card</div>
+        <svg width="132" height="132" viewBox="0 0 132 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code Preview" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;padding:4px;">
+          <rect x="8" y="8" width="34" height="34" rx="4" fill="#0F172A"/>
+          <rect x="14" y="14" width="22" height="22" rx="2" fill="#FFFFFF"/>
+          <rect x="19" y="19" width="12" height="12" rx="1" fill="#0F172A"/>
+          <rect x="90" y="8" width="34" height="34" rx="4" fill="#0F172A"/>
+          <rect x="96" y="14" width="22" height="22" rx="2" fill="#FFFFFF"/>
+          <rect x="101" y="19" width="12" height="12" rx="1" fill="#0F172A"/>
+          <rect x="8" y="90" width="34" height="34" rx="4" fill="#0F172A"/>
+          <rect x="14" y="96" width="22" height="22" rx="2" fill="#FFFFFF"/>
+          <rect x="19" y="101" width="12" height="12" rx="1" fill="#0F172A"/>
+          <rect x="50" y="10" width="8" height="8" fill="#0F172A"/>
+          <rect x="64" y="10" width="8" height="8" fill="#2563EB"/>
+          <rect x="76" y="10" width="8" height="8" fill="#0F172A"/>
+          <rect x="50" y="24" width="8" height="8" fill="#0F172A"/>
+          <rect x="70" y="24" width="8" height="8" fill="#0D9488"/>
+          <rect x="10" y="50" width="8" height="8" fill="#0F172A"/>
+          <rect x="24" y="50" width="8" height="8" fill="#0F172A"/>
+          <rect x="38" y="50" width="8" height="8" fill="#2563EB"/>
+          <rect x="54" y="50" width="24" height="24" rx="4" fill="#0F172A"/>
+          <rect x="60" y="56" width="12" height="12" rx="2" fill="#0D9488"/>
+          <rect x="86" y="50" width="8" height="8" fill="#0F172A"/>
+          <rect x="100" y="50" width="8" height="8" fill="#0F172A"/>
+          <rect x="114" y="50" width="8" height="8" fill="#2563EB"/>
+          <rect x="10" y="66" width="8" height="8" fill="#0F172A"/>
+          <rect x="30" y="66" width="8" height="8" fill="#0F172A"/>
+          <rect x="92" y="66" width="8" height="8" fill="#0F172A"/>
+          <rect x="114" y="66" width="8" height="8" fill="#0F172A"/>
+          <rect x="50" y="86" width="8" height="8" fill="#2563EB"/>
+          <rect x="64" y="86" width="8" height="8" fill="#0F172A"/>
+          <rect x="82" y="86" width="8" height="8" fill="#0F172A"/>
+          <rect x="98" y="86" width="8" height="8" fill="#0D9488"/>
+          <rect x="114" y="86" width="8" height="8" fill="#0F172A"/>
+          <rect x="50" y="100" width="8" height="8" fill="#0F172A"/>
+          <rect x="70" y="100" width="8" height="8" fill="#0F172A"/>
+          <rect x="90" y="100" width="8" height="8" fill="#2563EB"/>
+          <rect x="108" y="100" width="8" height="8" fill="#0F172A"/>
+          <rect x="56" y="114" width="8" height="8" fill="#0F172A"/>
+          <rect x="76" y="114" width="8" height="8" fill="#0F172A"/>
+          <rect x="98" y="114" width="8" height="8" fill="#0F172A"/>
+          <rect x="114" y="114" width="8" height="8" fill="#0F172A"/>
+        </svg>
+        <div class="slug-link d-block mt-2"><%= show_url.sub(%r{\Ahttps?://}, "") %></div>
+        <button type="button" class="ds-btn ds-btn-sm mt-2" data-copy-text="<%= show_url %>">Copy Card Link</button>
       </div>
+
+      <div class="address-box <%= 'hidden' if card.address.blank? %>" id="<%= prefix %>-address"><%= card.address %></div>
     </div>
+  <% end %>
 
+  <% footer_markup = capture do %>
     <div class="viral-footer <%= 'hidden' unless card.feature_enabled?('footer') %>" id="<%= prefix %>-block-footer">
       <%= render "shared/logo", variant: :icon, size: 16 %>
       <span>Made with <strong>DigitalSlate</strong> — ₹20/mo</span>
     </div>
+  <% end %>
+
+  <div class="card-screen">
+    <span class="vc-fx-orb vc-fx-orb-1" aria-hidden="true"></span>
+    <span class="vc-fx-orb vc-fx-orb-2" aria-hidden="true"></span>
+    <span class="vc-fx-cube vc-fx-cube-1" aria-hidden="true"></span>
+    <span class="vc-fx-cube vc-fx-cube-2" aria-hidden="true"></span>
+    <span class="vc-glare-layer" aria-hidden="true"></span>
+
+    <% if is_flip %>
+      <div class="vc-flip-stage">
+        <div class="vc-flip-face vc-flip-front" data-vc-flip-trigger="<%= prefix %>-preview-card">
+          <div class="vc-theme-chip <%= 'hidden' if theme_cfg[:badge].blank? %>" id="<%= prefix %>-theme-chip">
+            <span class="vc-theme-chip-dot"></span>
+            <span id="<%= prefix %>-theme-chip-text"><%= theme_cfg[:badge] %></span>
+          </div>
+          <div class="ds-avatar <%= 'has-logo' if has_logo_image %>" id="<%= prefix %>-avatar" data-logo-src="<%= card.logo.attached? ? url_for(card.logo) : '' %>">
+            <% if has_logo_image %>
+              <%= image_tag card.logo, alt: "#{card.business_name} logo" %>
+            <% else %>
+              <%= card.initials %>
+            <% end %>
+          </div>
+          <h3 class="shop-name" id="<%= prefix %>-name"><%= card.business_name.presence || "Business Name" %></h3>
+          <p class="shop-tagline <%= 'hidden' if !is_editor && card.tagline.blank? %>" id="<%= prefix %>-tagline"><%= card.tagline %></p>
+          <button type="button" class="vc-flip-hint" data-vc-flip-trigger="<%= prefix %>-preview-card">
+            ↻ Tap to view contacts &amp; QR
+          </button>
+        </div>
+
+        <div class="vc-flip-face vc-flip-back">
+          <div>
+            <div class="vc-flip-back-bar">
+              <span class="vc-flip-title"><%= card.business_name.presence || "Contact Details" %></span>
+              <button type="button" class="vc-flip-toggle-btn" data-vc-flip-trigger="<%= prefix %>-preview-card">↻ Flip Back</button>
+            </div>
+            <%= card_body_markup %>
+          </div>
+          <%= footer_markup %>
+        </div>
+      </div>
+    <% else %>
+      <div>
+        <div class="card-hero">
+          <div class="ds-avatar <%= 'has-logo' if has_logo_image %>" id="<%= prefix %>-avatar" data-logo-src="<%= card.logo.attached? ? url_for(card.logo) : '' %>">
+            <% if has_logo_image %>
+              <%= image_tag card.logo, alt: "#{card.business_name} logo" %>
+            <% else %>
+              <%= card.initials %>
+            <% end %>
+          </div>
+          <div class="vc-hero-copy">
+            <% if theme_cfg[:badge].present? %>
+              <div class="vc-theme-chip" id="<%= prefix %>-theme-chip">
+                <span class="vc-theme-chip-dot"></span>
+                <span id="<%= prefix %>-theme-chip-text"><%= theme_cfg[:badge] %></span>
+              </div>
+            <% end %>
+            <h3 class="shop-name" id="<%= prefix %>-name"><%= card.business_name.presence || "Business Name" %></h3>
+            <p class="shop-tagline <%= 'hidden' if !is_editor && card.tagline.blank? %>" id="<%= prefix %>-tagline"><%= card.tagline %></p>
+          </div>
+        </div>
+
+        <%= card_body_markup %>
+      </div>
+
+      <%= footer_markup %>
+    <% end %>
   </div>
 </div>
