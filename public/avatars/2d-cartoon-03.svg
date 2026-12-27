@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="2d-cartoon-03">
+<defs>
+<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#FFEDD5"/>
+<stop offset="100%" stop-color="#FDBA74"/>
+</linearGradient>
+</defs>
+<rect width="200" height="200" rx="0" fill="url(#bg)"/>
+<circle cx="42" cy="48" r="14" fill="#FFFFFF" opacity="0.45"/>
+<circle cx="162" cy="54" r="10" fill="#FFFFFF" opacity="0.4"/>
+<circle cx="152" cy="142" r="18" fill="#FFFFFF" opacity="0.25"/>
+<g >
+<circle cx="100" cy="40" r="19" fill="#334155"/>
+<path d="M36 200 C40 156 62 140 100 140 C138 140 160 156 164 200 Z" fill="#831843"/>
+<path d="M84 140 Q100 158 116 140" fill="#FFFFFF" opacity="0.9"/>
+<rect x="116" y="160" width="16" height="10" rx="3" fill="#EC4899" opacity="0.9"/>
+<rect x="87" y="122" width="26" height="26" rx="10" fill="#8C5430" />
+<ellipse cx="64" cy="98" rx="8" ry="11" fill="#8C5430" />
+<ellipse cx="136" cy="98" rx="8" ry="11" fill="#8C5430" />
+<rect x="65" y="54" width="70" height="80" rx="34" fill="#B87A50" />
+<ellipse cx="75" cy="106" rx="7" ry="4" fill="#B56256" opacity="0.4"/>
+<ellipse cx="125" cy="106" rx="7" ry="4" fill="#B56256" opacity="0.4"/>
+<path d="M74 84 Q85 78 94 83" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M106 83 Q115 78 126 84" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M100 98 L98 106 L103 106" fill="none" stroke="#8C5430" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="85" cy="95" r="4" fill="#0F172A"/><circle cx="115" cy="95" r="4" fill="#0F172A"/>
+<path d="M87 113 Q100 123 113 113" fill="none" stroke="#6B3A2A" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M65 86 C65 56 80 45 100 45 C120 45 135 56 135 86 C126 68 114 63 100 63 C86 63 74 68 65 86 Z" fill="#334155"/>
+<g>
+<path d="M62 94 C62 56 138 56 138 94" fill="none" stroke="#EC4899" stroke-width="4.5"/>
+<rect x="56" y="88" width="11" height="22" rx="5" fill="#1E293B"/>
+<rect x="133" y="88" width="11" height="22" rx="5" fill="#1E293B"/>
+<path d="M138 106 Q128 122 108 119" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+<circle cx="107" cy="119" r="3" fill="#EC4899"/>
+</g>
+</g>
+</svg>

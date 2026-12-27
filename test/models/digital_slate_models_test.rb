@@ -120,4 +120,43 @@ class DigitalSlateModelsTest < ActiveSupport::TestCase
     card.update!(logo_shape: "triangle")
     assert_equal "circle", card.reload.logo_shape
   end
+
+  test "initials extract first letter of each word for business and individual cards" do
+    assert_equal "DMS", VisitingCard.extract_initials("Digital Marketing Solutions")
+    assert_equal "MYK", VisitingCard.extract_initials("Mohammad Yasir Kotay")
+
+    user = User.create!(name: "Yasir", email: "yasir@example.com", password: "StrongPassword!1", password_confirmation: "StrongPassword!1")
+    biz = user.visiting_cards.create!(
+      card_type: "business",
+      business_name: "Digital Marketing Solutions",
+      full_name: "Mohammad Yasir Kotay"
+    )
+    assert_equal "DMS", biz.business_initials
+    assert_equal "MYK", biz.profile_initials
+    assert_equal "DMS", biz.initials
+    assert_equal :initials, biz.resolved_logo_source
+    assert_equal :hidden, biz.resolved_profile_source
+
+    indiv = user.visiting_cards.create!(
+      card_type: "individual",
+      full_name: "Mohammad Yasir Kotay",
+      profile_mode: "avatar",
+      selected_avatar_id: "3d-biz-01",
+      feature_flags: { "logo" => "0", "profile_picture" => "1" }
+    )
+    assert_equal "Mohammad Yasir Kotay", indiv.business_name
+    assert_equal "MYK", indiv.profile_initials
+    assert_equal :hidden, indiv.resolved_logo_source
+    assert_equal :avatar, indiv.resolved_profile_source
+    assert_equal "/avatars/3d-biz-01.svg", indiv.selected_avatar_url
+  end
+
+  test "avatar library exposes 100 local 2D and 3D avatars" do
+    assert_equal 100, AvatarLibrary.count
+    assert_equal 50, AvatarLibrary.by_dimension("2d").size
+    assert_equal 50, AvatarLibrary.by_dimension("3d").size
+    AvatarLibrary.all.each do |avatar|
+      assert File.exist?(Rails.root.join("public", avatar[:url].sub(%r{\A/}, ""))), "Missing #{avatar[:url]}"
+    end
+  end
 end

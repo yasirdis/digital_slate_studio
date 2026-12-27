@@ -35,6 +35,7 @@ Rails.application.routes.draw do
         get :preview
         get :vcard
         delete :remove_logo
+        delete :remove_profile_picture
         get :renew
         post :checkout
       end

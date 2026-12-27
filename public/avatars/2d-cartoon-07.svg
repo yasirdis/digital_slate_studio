@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="2d-cartoon-07">
+<defs>
+<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#DBEAFE"/>
+<stop offset="100%" stop-color="#93C5FD"/>
+</linearGradient>
+</defs>
+<rect width="200" height="200" rx="0" fill="url(#bg)"/>
+<circle cx="42" cy="48" r="14" fill="#FFFFFF" opacity="0.45"/>
+<circle cx="162" cy="54" r="10" fill="#FFFFFF" opacity="0.4"/>
+<circle cx="152" cy="142" r="18" fill="#FFFFFF" opacity="0.25"/>
+<g >
+<path d="M36 200 C40 156 62 140 100 140 C138 140 160 156 164 200 Z" fill="#155E75"/>
+<path d="M78 142 L100 166 L122 142" fill="#FFFFFF" opacity="0.9"/>
+<path d="M52 178 Q100 164 148 178" fill="none" stroke="#22D3EE" stroke-width="5" opacity="0.8"/>
+<rect x="87" y="122" width="26" height="26" rx="10" fill="#E4B89B" />
+<ellipse cx="64" cy="98" rx="8" ry="11" fill="#E4B89B" />
+<ellipse cx="136" cy="98" rx="8" ry="11" fill="#E4B89B" />
+<rect x="65" y="54" width="70" height="80" rx="34" fill="#FDE2CF" />
+<path d="M84 110 Q93 105 100 110 Q107 105 116 110 Q109 115 100 113 Q91 115 84 110 Z" fill="#3B2314"/>
+<ellipse cx="75" cy="106" rx="7" ry="4" fill="#F6A6A6" opacity="0.4"/>
+<ellipse cx="125" cy="106" rx="7" ry="4" fill="#F6A6A6" opacity="0.4"/>
+<path d="M74 84 Q85 78 94 83" fill="none" stroke="#1F1108" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M106 83 Q115 78 126 84" fill="none" stroke="#1F1108" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M100 98 L98 106 L103 106" fill="none" stroke="#E4B89B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="85" cy="95" r="4" fill="#0F172A"/><circle cx="115" cy="95" r="4" fill="#0F172A"/>
+<path d="M87 113 Q100 123 113 113" fill="none" stroke="#6B3A2A" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M62 88 C56 64 68 42 94 40 C118 38 139 52 138 86 C132 70 118 63 102 64 C84 65 72 72 62 88 Z" fill="#3B2314"/>
+<circle cx="72" cy="56" r="10" fill="#3B2314"/><circle cx="88" cy="48" r="11" fill="#3B2314"/>
+<circle cx="108" cy="47" r="11" fill="#3B2314"/><circle cx="124" cy="57" r="10" fill="#3B2314"/>
+<g fill="rgba(255,255,255,0.12)" stroke="#0F172A" stroke-width="3">
+<rect x="73" y="87" width="23" height="17" rx="4"/><rect x="104" y="87" width="23" height="17" rx="4"/>
+<line x1="96" y1="94" x2="104" y2="94"/>
+</g>
+</g>
+</svg>

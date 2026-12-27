@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="2d-flat-06">
+<defs>
+<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#CCFBF1"/>
+<stop offset="100%" stop-color="#5EEAD4"/>
+</linearGradient>
+</defs>
+<rect width="200" height="200" rx="0" fill="url(#bg)"/>
+<circle cx="100" cy="108" r="70" fill="#FFFFFF" opacity="0.32"/>
+<g >
+<path d="M55 96 C54 52 72 34 100 34 C128 34 146 52 145 96 L154 176 C132 192 68 192 46 176 Z" fill="#1C1917"/>
+<path d="M36 200 C40 156 62 140 100 140 C138 140 160 156 164 200 Z" fill="#3730A3"/>
+<rect x="92" y="140" width="16" height="36" rx="4" fill="rgba(255,255,255,0.18)"/>
+<circle cx="100" cy="150" r="2" fill="#818CF8"/><circle cx="100" cy="160" r="2" fill="#818CF8"/><circle cx="100" cy="170" r="2" fill="#818CF8"/>
+<rect x="87" y="122" width="26" height="26" rx="10" fill="#724020" />
+<ellipse cx="64" cy="98" rx="8" ry="11" fill="#724020" />
+<ellipse cx="136" cy="98" rx="8" ry="11" fill="#724020" />
+<rect x="65" y="54" width="70" height="80" rx="34" fill="#9C613B" />
+<ellipse cx="75" cy="106" rx="7" ry="4" fill="#9B5044" opacity="0.4"/>
+<ellipse cx="125" cy="106" rx="7" ry="4" fill="#9B5044" opacity="0.4"/>
+<path d="M74 84 Q85 78 94 83" fill="none" stroke="#09090B" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M106 83 Q115 78 126 84" fill="none" stroke="#09090B" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M100 98 L98 106 L103 106" fill="none" stroke="#724020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="85" cy="95" r="3.8" fill="#0F172A"/><circle cx="115" cy="95" r="3.8" fill="#0F172A"/>
+<path d="M89 115 Q100 121 111 115" fill="none" stroke="#6B3A2A" stroke-width="3" stroke-linecap="round"/>
+<path d="M62 96 C62 62 78 46 100 46 C122 46 138 62 138 96 C132 68 118 56 100 56 C82 56 68 68 62 96 Z" fill="#44403C" opacity="0.4"/>
+<circle cx="64" cy="111" r="3.5" fill="#FACC15"/><circle cx="136" cy="111" r="3.5" fill="#FACC15"/>
+</g>
+</svg>

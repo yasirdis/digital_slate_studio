@@ -109,6 +109,7 @@ function initDigitalSlate() {
     studio.dataset.dsBound = "true";
 
     const inName = document.getElementById("visiting_card_business_name");
+    const inFullName = document.getElementById("visiting_card_full_name");
     const inTagline = document.getElementById("visiting_card_tagline");
     const inPhone = document.getElementById("visiting_card_phone");
     const inWa = document.getElementById("visiting_card_whatsapp");
@@ -118,11 +119,18 @@ function initDigitalSlate() {
     const inPrimary = document.getElementById("visiting_card_primary_color");
     const inAccent = document.getElementById("visiting_card_accent_color");
     const inPreset = document.getElementById("visiting_card_theme_preset");
+    const inAvatarId = document.getElementById("visiting_card_selected_avatar_id");
     const logoInput = document.getElementById("visiting_card_logo");
+    const profileInput = document.getElementById("visiting_card_profile_picture");
     const specOutput = document.getElementById("spec-output");
     const avatarEl = document.getElementById("ed-avatar");
+    const profileEl = document.getElementById("ed-profile-avatar");
+    const identityWrap = document.getElementById("ed-identity-media");
     const existingLogoSrc = avatarEl ? avatarEl.dataset.logoSrc : "";
+    const existingProfileSrc = profileEl ? profileEl.dataset.profileSrc : "";
     let uploadedLogoUrl = null;
+    let uploadedProfileUrl = null;
+    let selectedAvatarUrl = profileEl ? (profileEl.dataset.avatarUrl || "") : "";
     const hexPattern = /^#[0-9A-Fa-f]{6}$/;
 
     function safeHex(val, fallback) {
@@ -140,10 +148,34 @@ function initDigitalSlate() {
       return "#";
     }
 
-    function getInitials(name) {
-      return (name || "").trim().split(/\s+/).slice(0, 2).map(function (w) {
-        return w ? w[0] : "";
-      }).join("").toUpperCase() || "DS";
+    function getInitials(text) {
+      const words = (text || "").trim().split(/[\s\-_]+/).filter(Boolean);
+      const letters = words.map(function (w) {
+        const m = w.match(/[A-Za-z0-9]/);
+        return m ? m[0] : "";
+      }).join("").toUpperCase().slice(0, 4);
+      return letters || "DS";
+    }
+
+    function selectedCardType() {
+      const checked = studio.querySelector('input[name="visiting_card[card_type]"]:checked');
+      return (checked && checked.value === "individual") ? "individual" : "business";
+    }
+
+    function selectedProfileMode() {
+      const checked = studio.querySelector('input[name="visiting_card[profile_mode]"]:checked');
+      const val = checked ? checked.value : "initials";
+      return ["initials", "upload", "avatar"].includes(val) ? val : "initials";
+    }
+
+    function setInitialsContent(el, letters) {
+      if (!el) return;
+      el.setAttribute("data-initials-len", String(letters.length));
+      el.textContent = "";
+      const span = document.createElement("span");
+      span.className = "ds-initials-text";
+      span.textContent = letters;
+      el.appendChild(span);
     }
 
     function flagChecked(key) {
@@ -177,11 +209,20 @@ function initDigitalSlate() {
       const themeLabel = summaryName ? summaryName.textContent.trim() : themeId;
       const shape = selectedLogoShape();
       const shapeLabel = shape.charAt(0).toUpperCase() + shape.slice(1);
-      return "DigitalSlate #01 Visiting Card Spec (₹20/mo)\nTheme: " + themeLabel + " (" + themeId + ")\nLogo Shape: " + shapeLabel + "\nFeatures: " + enabled.join(", ") + "\nColors: Primary " + p + ", Accent " + a;
+      const cardTypeLabel = selectedCardType() === "individual" ? "Individual Card" : "Business Card";
+      const modeMap = { initials: "Use Initials", upload: "Upload Custom Image", avatar: "Select Avatar" };
+      const modeLabel = modeMap[selectedProfileMode()] || "Use Initials";
+      return "DigitalSlate #01 Visiting Card Spec (₹20/mo)\nType: " + cardTypeLabel + "\nTheme: " + themeLabel + " (" + themeId + ")\nLogo Shape: " + shapeLabel + "\nProfile Mode: " + modeLabel + "\nFeatures: " + enabled.join(", ") + "\nColors: Primary " + p + ", Accent " + a;
     }
 
     function updatePreview() {
-      const name = (inName && inName.value.trim()) || "Business Name";
+      const cardType = selectedCardType();
+      const isIndividual = (cardType === "individual");
+      const bizRaw = (inName && inName.value.trim()) || "";
+      const fullRaw = (inFullName && inFullName.value.trim()) || "";
+      const displayTitle = isIndividual ? (fullRaw || bizRaw || "Full Name") : (bizRaw || fullRaw || "Business Name");
+      const bizInitials = getInitials(bizRaw || fullRaw);
+      const personInitials = getInitials(fullRaw || bizRaw);
       const tagline = (inTagline && inTagline.value) || "";
       const phone = (inPhone && inPhone.value) || "";
       const wa = (inWa && inWa.value) || "";
@@ -189,7 +230,18 @@ function initDigitalSlate() {
       const address = (inAddress && inAddress.value) || "";
       const maps = (inMaps && inMaps.value) || "";
 
+      // Business name is required only for Business Cards
+      if (inName) inName.required = !isIndividual;
+      const bizLabel = document.getElementById("label-business-name");
+      if (bizLabel) bizLabel.textContent = isIndividual ? "Company / Brand (Optional)" : "Business / Company Name";
+
+      const hintBiz = document.getElementById("hint-biz-initials");
+      const hintPerson = document.getElementById("hint-person-initials");
+      if (hintBiz) hintBiz.textContent = bizInitials;
+      if (hintPerson) hintPerson.textContent = personInitials;
+
       const nameEl = document.getElementById("ed-name");
+      const repEl = document.getElementById("ed-rep-name");
       const tagEl = document.getElementById("ed-tagline");
       const addrEl = document.getElementById("ed-address");
       const callBtn = document.getElementById("ed-btn-call");
@@ -197,7 +249,12 @@ function initDigitalSlate() {
       const emailBtn = document.getElementById("ed-block-email");
       const mapsBtn = document.getElementById("ed-block-maps");
 
-      if (nameEl) nameEl.textContent = name;
+      if (nameEl) nameEl.textContent = displayTitle;
+      if (repEl) {
+        const showRep = !isIndividual && fullRaw !== "" && fullRaw.toLowerCase() !== bizRaw.toLowerCase();
+        repEl.textContent = fullRaw;
+        repEl.classList.toggle("hidden", !showRep);
+      }
       if (tagEl) tagEl.textContent = tagline;
       if (addrEl) {
         addrEl.textContent = address;
@@ -208,24 +265,76 @@ function initDigitalSlate() {
       if (emailBtn) emailBtn.href = "mailto:" + email;
       if (mapsBtn) mapsBtn.href = safeHttpUrl(maps);
 
+      // Logo frame state (Upload vs Business Initials vs Hidden)
       const useLogo = flagChecked("logo");
       const logoSrc = uploadedLogoUrl || existingLogoSrc;
       if (avatarEl) {
+        avatarEl.classList.toggle("hidden", !useLogo);
         if (useLogo && logoSrc) {
           avatarEl.classList.add("has-logo");
+          avatarEl.classList.remove("is-initials");
           avatarEl.textContent = "";
           const img = document.createElement("img");
           img.src = logoSrc;
-          img.alt = "Shop Logo";
+          img.alt = "Business Logo";
           avatarEl.appendChild(img);
         } else {
           avatarEl.classList.remove("has-logo");
-          avatarEl.textContent = getInitials(name);
+          avatarEl.classList.add("is-initials");
+          setInitialsContent(avatarEl, bizInitials);
         }
       }
 
+      // Profile picture / 2D-3D avatar / initials state
+      const useProfile = flagChecked("profile_picture");
+      const pMode = selectedProfileMode();
+      const profileSrc = uploadedProfileUrl || existingProfileSrc;
+      if (profileEl) {
+        profileEl.classList.toggle("hidden", !useProfile);
+        profileEl.classList.remove("has-photo", "has-avatar", "is-initials");
+        if (useProfile && pMode === "upload" && profileSrc) {
+          profileEl.classList.add("has-photo");
+          profileEl.textContent = "";
+          const img = document.createElement("img");
+          img.src = profileSrc;
+          img.alt = "Profile Photo";
+          img.className = "ds-profile-photo-img";
+          profileEl.appendChild(img);
+        } else if (useProfile && pMode === "avatar" && selectedAvatarUrl) {
+          profileEl.classList.add("has-avatar");
+          profileEl.textContent = "";
+          const img = document.createElement("img");
+          img.src = selectedAvatarUrl;
+          img.alt = "Selected Avatar";
+          img.className = "ds-profile-avatar-img";
+          profileEl.appendChild(img);
+        } else {
+          profileEl.classList.add("is-initials");
+          setInitialsContent(profileEl, personInitials);
+        }
+      }
+
+      // Identity wrapper paired/hidden state
+      if (identityWrap) {
+        identityWrap.classList.toggle("hidden", !useLogo && !useProfile);
+        identityWrap.classList.toggle("is-paired", useLogo && useProfile);
+      }
+
+      // Toggle mode panels & active option highlights
+      ["upload", "avatar", "initials"].forEach(function (m) {
+        const panel = document.getElementById("profile-panel-" + m);
+        if (panel) panel.classList.toggle("hidden", pMode !== m);
+      });
+      studio.querySelectorAll("[data-profile-mode-opt]").forEach(function (opt) {
+        opt.classList.toggle("active", opt.getAttribute("data-profile-mode-opt") === pMode);
+      });
+      studio.querySelectorAll("[data-card-type-opt]").forEach(function (opt) {
+        opt.classList.toggle("active", opt.getAttribute("data-card-type-opt") === cardType);
+      });
+
       const toggles = [
-        ["logo-controls", flagChecked("logo")],
+        ["logo-controls", useLogo],
+        ["profile-controls", useProfile],
         ["color-controls", flagChecked("colors")],
         ["ed-block-call", flagChecked("call")],
         ["ed-block-email", flagChecked("email")],
@@ -244,6 +353,7 @@ function initDigitalSlate() {
       const frame = document.getElementById("ed-preview-card");
       const shape = selectedLogoShape();
       studio.querySelectorAll(".logo-shape-option").forEach(function (opt) {
+        if (opt.hasAttribute("data-profile-mode-opt") || opt.hasAttribute("data-card-type-opt")) return;
         const radio = opt.querySelector('input[type="radio"]');
         opt.classList.toggle("active", Boolean(radio && radio.checked));
       });
@@ -279,12 +389,161 @@ function initDigitalSlate() {
         const reader = new FileReader();
         reader.onload = function (ev) {
           uploadedLogoUrl = ev.target.result;
+          const logoFlag = document.getElementById("flag_logo");
+          if (logoFlag) logoFlag.checked = true;
           updatePreview();
           showToast("Logo ready — click Save Card to keep it.");
         };
         reader.readAsDataURL(file);
       });
     }
+
+    if (profileInput) {
+      profileInput.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const allowed = ["image/png", "image/jpeg", "image/webp"];
+        if (!allowed.includes(file.type)) {
+          showToast("Only PNG, JPG, or WebP images are allowed.");
+          profileInput.value = "";
+          return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          showToast("Profile picture must be 2 MB or smaller.");
+          profileInput.value = "";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          uploadedProfileUrl = ev.target.result;
+          const profFlag = document.getElementById("flag_profile_picture");
+          if (profFlag) profFlag.checked = true;
+          const uploadRadio = document.getElementById("profile_mode_upload");
+          if (uploadRadio) uploadRadio.checked = true;
+          updatePreview();
+          showToast("Profile photo ready — click Save Card to keep it.");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Sensible defaults when switching Card Type on an unsaved card
+    studio.querySelectorAll('input[name="visiting_card[card_type]"]').forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        if (studio.action && studio.action.endsWith("/visiting_cards")) {
+          const logoFlag = document.getElementById("flag_logo");
+          const profFlag = document.getElementById("flag_profile_picture");
+          if (radio.value === "individual") {
+            if (logoFlag) logoFlag.checked = false;
+            if (profFlag) profFlag.checked = true;
+          } else {
+            if (logoFlag) logoFlag.checked = true;
+          }
+        }
+        updatePreview();
+      });
+    });
+
+    // 2D & 3D Avatar Library Modal
+    const avModal = document.getElementById("avatar-picker-modal");
+    const avOpenBtn = document.getElementById("open-avatar-library-btn");
+    const avCloseBtn = document.getElementById("av-modal-close");
+    const avSearch = document.getElementById("av-search-input");
+    const avEmpty = document.getElementById("av-empty-state");
+    const avItems = Array.from(document.querySelectorAll(".av-item"));
+    const avFilterBtns = document.querySelectorAll("[data-av-filter]");
+    const avPrevImg = document.getElementById("av-preview-img");
+    const avPrevDim = document.getElementById("av-preview-dim");
+    const avPrevName = document.getElementById("av-preview-name");
+    const avConfirmBtn = document.getElementById("av-confirm-btn");
+    let avActiveFilter = "all";
+    let pendingAvatar = avItems.find(function (el) { return el.classList.contains("selected"); }) || avItems[0] || null;
+
+    function previewAvatarItem(item) {
+      if (!item) return;
+      pendingAvatar = item;
+      avItems.forEach(function (el) { el.classList.toggle("selected", el === item); });
+      if (avPrevImg) avPrevImg.src = item.getAttribute("data-avatar-url") || "";
+      if (avPrevDim) avPrevDim.textContent = (item.getAttribute("data-avatar-dim") || "").toUpperCase() + " • " + (item.getAttribute("data-avatar-style") || "");
+      if (avPrevName) avPrevName.textContent = item.getAttribute("data-avatar-name") || "";
+    }
+
+    function filterAvatars() {
+      const q = avSearch ? avSearch.value.trim().toLowerCase() : "";
+      const terms = q ? q.split(/\s+/) : [];
+      let visible = 0;
+      avItems.forEach(function (item) {
+        const dim = item.getAttribute("data-avatar-dim");
+        const cat = item.getAttribute("data-avatar-cat");
+        const hay = item.getAttribute("data-avatar-search") || "";
+        const catOk = (avActiveFilter === "all") || (avActiveFilter === dim) || (avActiveFilter === cat);
+        const qOk = terms.every(function (t) { return hay.includes(t); });
+        const show = catOk && qOk;
+        item.classList.toggle("hidden", !show);
+        if (show) visible += 1;
+      });
+      if (avEmpty) avEmpty.classList.toggle("hidden", visible > 0);
+    }
+
+    function closeAvModal() {
+      if (!avModal) return;
+      avModal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    if (avOpenBtn && avModal) {
+      avOpenBtn.addEventListener("click", function () {
+        avModal.classList.add("open");
+        document.body.style.overflow = "hidden";
+        if (pendingAvatar) previewAvatarItem(pendingAvatar);
+      });
+    }
+    if (avCloseBtn) avCloseBtn.addEventListener("click", closeAvModal);
+    if (avModal) {
+      avModal.addEventListener("click", function (e) {
+        if (e.target === avModal) closeAvModal();
+      });
+    }
+    if (avSearch) avSearch.addEventListener("input", filterAvatars);
+    avFilterBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        avActiveFilter = btn.getAttribute("data-av-filter") || "all";
+        avFilterBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+        filterAvatars();
+      });
+    });
+    avItems.forEach(function (item) {
+      item.addEventListener("click", function () { previewAvatarItem(item); });
+    });
+    if (avConfirmBtn) {
+      avConfirmBtn.addEventListener("click", function () {
+        if (!pendingAvatar) return;
+        const id = pendingAvatar.getAttribute("data-avatar-id") || "";
+        const url = pendingAvatar.getAttribute("data-avatar-url") || "";
+        const name = pendingAvatar.getAttribute("data-avatar-name") || "";
+        const meta = (pendingAvatar.getAttribute("data-avatar-dim") || "").toUpperCase() + " • " + (pendingAvatar.getAttribute("data-avatar-style") || "");
+        if (inAvatarId) inAvatarId.value = id;
+        selectedAvatarUrl = url;
+        const thumb = document.getElementById("studio-avatar-preview");
+        const ph = document.getElementById("studio-avatar-placeholder");
+        const sName = document.getElementById("studio-avatar-name");
+        const sMeta = document.getElementById("studio-avatar-meta");
+        if (thumb) { thumb.src = url; thumb.classList.remove("hidden"); }
+        if (ph) ph.classList.add("hidden");
+        if (sName) sName.textContent = name;
+        if (sMeta) sMeta.textContent = meta;
+        const profFlag = document.getElementById("flag_profile_picture");
+        if (profFlag) profFlag.checked = true;
+        const avatarRadio = document.getElementById("profile_mode_avatar");
+        if (avatarRadio) avatarRadio.checked = true;
+        updatePreview();
+        closeAvModal();
+        showToast("Avatar selected: " + name);
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && avModal && avModal.classList.contains("open")) closeAvModal();
+    });
 
     document.querySelectorAll(".theme-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {

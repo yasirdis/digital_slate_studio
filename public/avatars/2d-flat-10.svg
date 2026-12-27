@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="2d-flat-10">
+<defs>
+<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#FEE2E2"/>
+<stop offset="100%" stop-color="#FCA5A5"/>
+</linearGradient>
+</defs>
+<rect width="200" height="200" rx="0" fill="url(#bg)"/>
+<circle cx="100" cy="108" r="70" fill="#FFFFFF" opacity="0.32"/>
+<g >
+<circle cx="100" cy="40" r="19" fill="#7C2D12"/>
+<path d="M38 200 C42 158 64 142 100 142 C136 142 158 158 162 200 Z" fill="#44403C"/>
+<rect x="81" y="130" width="38" height="22" rx="10" fill="#44403C" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+<rect x="87" y="122" width="26" height="26" rx="10" fill="#CF9B78" />
+<ellipse cx="64" cy="98" rx="8" ry="11" fill="#CF9B78" />
+<ellipse cx="136" cy="98" rx="8" ry="11" fill="#CF9B78" />
+<rect x="65" y="54" width="70" height="80" rx="34" fill="#F2C9AC" />
+<ellipse cx="75" cy="106" rx="7" ry="4" fill="#EC9A9A" opacity="0.4"/>
+<ellipse cx="125" cy="106" rx="7" ry="4" fill="#EC9A9A" opacity="0.4"/>
+<path d="M74 84 Q85 78 94 83" fill="none" stroke="#431407" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M106 83 Q115 78 126 84" fill="none" stroke="#431407" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M100 98 L98 106 L103 106" fill="none" stroke="#CF9B78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="85" cy="95" r="3.8" fill="#0F172A"/><circle cx="115" cy="95" r="3.8" fill="#0F172A"/>
+<path d="M89 115 Q100 121 111 115" fill="none" stroke="#6B3A2A" stroke-width="3" stroke-linecap="round"/>
+<path d="M65 86 C65 56 80 45 100 45 C120 45 135 56 135 86 C126 68 114 63 100 63 C86 63 74 68 65 86 Z" fill="#7C2D12"/>
+<g fill="#0F172A" stroke="#334155" stroke-width="2">
+<rect x="72" y="87" width="25" height="17" rx="5"/><rect x="103" y="87" width="25" height="17" rx="5"/>
+<line x1="97" y1="93" x2="103" y2="93"/>
+<line x1="77" y1="91" x2="83" y2="97" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+<line x1="108" y1="91" x2="114" y2="97" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+</g>
+</g>
+</svg>

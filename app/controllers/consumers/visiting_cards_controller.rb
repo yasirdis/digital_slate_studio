@@ -1,7 +1,7 @@
 module Consumers
   class VisitingCardsController < BaseController
     before_action :require_authentication!, except: %i[themes]
-    before_action :set_visiting_card, only: %i[edit update destroy preview vcard remove_logo renew checkout]
+    before_action :set_visiting_card, only: %i[edit update destroy preview vcard remove_logo remove_profile_picture renew checkout]
 
     def themes
       if params[:card_id].present?
@@ -84,6 +84,11 @@ module Consumers
       redirect_to edit_visiting_card_path(@visiting_card), notice: "Logo removed — showing initials."
     end
 
+    def remove_profile_picture
+      @visiting_card.profile_picture.purge_later if @visiting_card.profile_picture.attached?
+      redirect_to edit_visiting_card_path(@visiting_card), notice: "Profile picture removed — showing fallback."
+    end
+
     def renew
       @amount_paise = Payment.server_amount_paise_for(@visiting_card)
       @pending_payment = @visiting_card.payments.pending.recent_first.first
@@ -128,6 +133,8 @@ module Consumers
     def visiting_card_params
       params.require(:visiting_card).permit(
         :business_name,
+        :full_name,
+        :card_type,
         :tagline,
         :slug,
         :phone,
@@ -140,6 +147,9 @@ module Consumers
         :theme_preset,
         :logo,
         :logo_shape,
+        :profile_picture,
+        :profile_mode,
+        :selected_avatar_id,
         feature_flags: VisitingCard::DEFAULT_FEATURE_FLAGS.keys
       )
     end

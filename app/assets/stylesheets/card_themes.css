@@ -1167,12 +1167,19 @@
   margin: auto;
 }
 
-/* Circle (Default) — proportional inset ensures even wide logos stay unclipped */
+/* Circle (Default) — explicit pixel inset avoids % padding bug inside wide flex containers */
 .preview-frame.vc-theme.vc-logo-shape-circle .ds-avatar {
   border-radius: 50%;
 }
 .preview-frame.vc-theme.vc-logo-shape-circle .ds-avatar.has-logo {
-  padding: 14%;
+  padding: 11px;
+}
+.preview-frame.vc-theme.vc-layout-bento.vc-logo-shape-circle .ds-avatar.has-logo,
+.preview-frame.vc-theme.vc-layout-compact_horizontal.vc-logo-shape-circle .ds-avatar.has-logo {
+  padding: 8px;
+}
+.preview-frame.vc-theme.vc-layout-flip_3d.vc-logo-shape-circle .ds-avatar.has-logo {
+  padding: 14px;
 }
 
 /* Square */
@@ -1180,46 +1187,426 @@
   border-radius: 12px;
 }
 .preview-frame.vc-theme.vc-logo-shape-square .ds-avatar.has-logo {
-  padding: 8%;
+  padding: 7px;
+}
+.preview-frame.vc-theme.vc-layout-bento.vc-logo-shape-square .ds-avatar.has-logo,
+.preview-frame.vc-theme.vc-layout-compact_horizontal.vc-logo-shape-square .ds-avatar.has-logo {
+  padding: 5px;
+}
+.preview-frame.vc-theme.vc-layout-flip_3d.vc-logo-shape-square .ds-avatar.has-logo {
+  padding: 9px;
 }
 
 /* Rectangle (2:1 horizontal frame, scales responsively across all layouts) */
 .preview-frame.vc-theme.vc-logo-shape-rectangle .ds-avatar {
-  width: 148px;
-  height: 74px;
+  width: 152px;
+  height: 76px;
   max-width: 100%;
   border-radius: 12px;
 }
 .preview-frame.vc-theme.vc-logo-shape-rectangle .ds-avatar.has-logo {
-  padding: 7px 10px;
+  padding: 6px 10px;
 }
 
 .preview-frame.vc-theme.vc-layout-bento.vc-logo-shape-rectangle .ds-avatar,
 .preview-frame.vc-theme.vc-layout-compact_horizontal.vc-logo-shape-rectangle .ds-avatar {
-  width: 120px;
-  height: 60px;
+  width: 124px;
+  height: 62px;
+}
+.preview-frame.vc-theme.vc-layout-bento.vc-logo-shape-rectangle .ds-avatar.has-logo,
+.preview-frame.vc-theme.vc-layout-compact_horizontal.vc-logo-shape-rectangle .ds-avatar.has-logo {
+  padding: 5px 8px;
 }
 
 .preview-frame.vc-theme.vc-layout-flip_3d.vc-logo-shape-rectangle .ds-avatar {
+  width: 172px;
+  height: 86px;
+}
+.preview-frame.vc-theme.vc-layout-flip_3d.vc-logo-shape-rectangle .ds-avatar.has-logo {
+  padding: 7px 12px;
+}
+
+.desktop-mode .preview-frame.vc-theme.vc-logo-shape-rectangle .ds-avatar {
   width: 168px;
   height: 84px;
 }
 
-.desktop-mode .preview-frame.vc-theme.vc-logo-shape-rectangle .ds-avatar {
-  width: 164px;
-  height: 82px;
-}
-
 @media (max-width: 480px) {
   .preview-frame.vc-theme.vc-logo-shape-rectangle .ds-avatar {
-    width: 132px;
-    height: 66px;
+    width: 136px;
+    height: 68px;
   }
   .preview-frame.vc-theme.vc-layout-bento.vc-logo-shape-rectangle .ds-avatar,
   .preview-frame.vc-theme.vc-layout-compact_horizontal.vc-logo-shape-rectangle .ds-avatar {
-    width: 104px;
-    height: 52px;
+    width: 108px;
+    height: 54px;
   }
+}
+
+/* Initials Sizing (1-4 chars stay centered inside Circle, Square & Rectangle) */
+.ds-initials-text {
+  line-height: 1;
+  letter-spacing: 0.02em;
+  display: inline-block;
+  text-transform: uppercase;
+}
+.preview-frame.vc-theme .ds-avatar[data-initials-len="3"] .ds-initials-text,
+.preview-frame.vc-theme .ds-profile-avatar[data-initials-len="3"] .ds-initials-text {
+  font-size: 0.8em;
+}
+.preview-frame.vc-theme .ds-avatar[data-initials-len="4"] .ds-initials-text,
+.preview-frame.vc-theme .ds-profile-avatar[data-initials-len="4"] .ds-initials-text {
+  font-size: 0.66em;
+  letter-spacing: 0;
+}
+
+/* --------------------------------------------------------------------------
+   9. Unified Identity Media Container (Logo + Profile Photo / 2D-3D Avatar)
+   -------------------------------------------------------------------------- */
+.ds-identity-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 12px;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.ds-identity-media .ds-avatar {
+  margin: 0;
+}
+
+.vc-layout-editorial .ds-identity-media,
+.vc-layout-sidebar_stripe .ds-identity-media,
+.vc-layout-terminal .ds-identity-media {
+  justify-content: flex-start;
+  margin: 0 0 10px;
+}
+
+.vc-layout-bento .ds-identity-media,
+.vc-layout-compact_horizontal .ds-identity-media,
+.desktop-mode .ds-identity-media {
+  margin: 0;
+  justify-content: flex-start;
+}
+
+.vc-layout-flip_3d .ds-identity-media {
+  margin: 0 auto 6px;
+}
+
+.ds-profile-avatar {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--card-accent), var(--card-secondary));
+  color: #FFFFFF;
+  border: 2.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 800;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.ds-identity-media.is-paired .ds-profile-avatar {
+  width: 62px;
+  height: 62px;
+  font-size: 19px;
+}
+
+.vc-layout-bento .ds-profile-avatar,
+.vc-layout-compact_horizontal .ds-profile-avatar {
+  width: 60px;
+  height: 60px;
+  font-size: 20px;
+}
+
+.vc-layout-bento .ds-identity-media.is-paired .ds-profile-avatar,
+.vc-layout-compact_horizontal .ds-identity-media.is-paired .ds-profile-avatar {
+  width: 48px;
+  height: 48px;
+  font-size: 15px;
+}
+
+.vc-layout-flip_3d .ds-profile-avatar {
+  width: 96px;
+  height: 96px;
+  font-size: 30px;
+}
+
+.vc-layout-flip_3d .ds-identity-media.is-paired .ds-profile-avatar {
+  width: 68px;
+  height: 68px;
+  font-size: 21px;
+}
+
+.ds-profile-avatar.has-photo,
+.ds-profile-avatar.has-avatar {
+  background: #FFFFFF;
+  padding: 0;
+}
+
+.ds-profile-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.ds-profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+.shop-rep-name {
+  margin: 3px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.9;
+  position: relative;
+  z-index: 1;
+}
+
+/* Profile Mode Controls */
+.profile-controls-box {
+  margin-bottom: 18px;
+}
+
+.profile-mode-panel {
+  padding: 10px 12px;
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-bg);
+}
+
+/* --------------------------------------------------------------------------
+   10. 2D & 3D Avatar Library Picker Modal
+   -------------------------------------------------------------------------- */
+.av-mini-selected {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--ds-cobalt);
+  background: #F1F5F9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: var(--ds-muted);
+  flex-shrink: 0;
+}
+
+.av-mini-selected img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.av-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.av-modal.open {
+  display: flex;
+}
+
+.av-modal-dialog {
+  background: #FFFFFF;
+  border-radius: 20px;
+  max-width: 960px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
+}
+
+.av-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px 12px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.av-controls {
+  padding: 12px 22px;
+  background: var(--ds-bg);
+  border-bottom: 1px solid var(--ds-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.av-filter-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.av-modal-body {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .av-modal-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+}
+
+.av-grid {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  overflow-y: auto;
+  max-height: 58vh;
+  align-content: start;
+}
+
+.av-item {
+  border: 2px solid var(--ds-border);
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 8px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.av-item:hover {
+  border-color: #94A3B8;
+  transform: translateY(-2px);
+}
+
+.av-item.selected {
+  border-color: var(--ds-cobalt);
+  background: #EFF6FF;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+.av-dim-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: #FFFFFF;
+}
+
+.av-dim-2d { background: #0D9488; }
+.av-dim-3d { background: #2563EB; }
+
+.av-img-wrap {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F1F5F9;
+}
+
+.av-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.av-item-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ds-navy);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.av-preview-pane {
+  padding: 20px 18px;
+  border-left: 1px solid var(--ds-border);
+  background: var(--ds-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+@media (max-width: 760px) {
+  .av-preview-pane {
+    border-left: none;
+    border-top: 1px solid var(--ds-border);
+  }
+}
+
+.av-preview-ring {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid var(--ds-cobalt);
+  background: #FFFFFF;
+  box-shadow: var(--shadow-md);
+}
+
+.av-preview-ring img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.av-preview-dim {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ds-teal);
+}
+
+.av-empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--ds-muted);
+  font-size: 13px;
 }
 
 /* Branding Tab: Logo Shape Selector Control */

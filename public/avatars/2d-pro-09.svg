@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="2d-pro-09">
+<defs>
+<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#FFEDD5"/>
+<stop offset="100%" stop-color="#FDBA74"/>
+</linearGradient>
+</defs>
+<rect width="200" height="200" rx="0" fill="url(#bg)"/>
+<circle cx="100" cy="100" r="82" fill="none" stroke="rgba(15,23,42,0.08)" stroke-width="2"/>
+<g >
+<path d="M36 200 C40 156 62 140 100 140 C138 140 160 156 164 200 Z" fill="#065F46"/>
+<path d="M82 141 L100 184 L118 141 Z" fill="#FFFFFF"/>
+<path d="M96 146 L104 146 L107 182 L100 190 L93 182 Z" fill="#14B8A6"/>
+<path d="M82 141 L74 166 L90 170 L100 184" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+<path d="M118 141 L126 166 L110 170 L100 184" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+<rect x="87" y="122" width="26" height="26" rx="10" fill="#8C5430" />
+<ellipse cx="64" cy="98" rx="8" ry="11" fill="#8C5430" />
+<ellipse cx="136" cy="98" rx="8" ry="11" fill="#8C5430" />
+<rect x="65" y="54" width="70" height="80" rx="34" fill="#B87A50" />
+<path d="M84 110 Q93 105 100 110 Q107 105 116 110 Q109 115 100 113 Q91 115 84 110 Z" fill="#334155"/>
+<ellipse cx="75" cy="106" rx="7" ry="4" fill="#B56256" opacity="0.4"/>
+<ellipse cx="125" cy="106" rx="7" ry="4" fill="#B56256" opacity="0.4"/>
+<path d="M74 84 Q85 78 94 83" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M106 83 Q115 78 126 84" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M100 98 L98 106 L103 106" fill="none" stroke="#8C5430" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="85" cy="95" r="4" fill="#0F172A"/><circle cx="115" cy="95" r="4" fill="#0F172A"/>
+<path d="M87 113 Q100 123 113 113" fill="none" stroke="#6B3A2A" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M65 84 C64 56 76 44 102 43 C124 42 136 56 135 84 C128 66 116 58 98 58 C82 58 72 67 65 84 Z" fill="#334155"/>
+<g fill="none" stroke="#1E293B" stroke-width="3">
+<circle cx="85" cy="96" r="11"/><circle cx="115" cy="96" r="11"/>
+<line x1="96" y1="96" x2="104" y2="96"/>
+</g>
+</g>
+</svg>

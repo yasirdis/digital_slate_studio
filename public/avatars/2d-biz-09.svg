@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="2d-biz-09">
+<defs>
+<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#DBEAFE"/>
+<stop offset="100%" stop-color="#93C5FD"/>
+</linearGradient>
+</defs>
+<rect width="200" height="200" rx="0" fill="url(#bg)"/>
+<circle cx="100" cy="108" r="70" fill="#FFFFFF" opacity="0.32"/>
+<g >
+<circle cx="100" cy="84" r="46" fill="#09090B"/>
+<path d="M36 200 C40 156 62 140 100 140 C138 140 160 156 164 200 Z" fill="#44403C"/>
+<path d="M82 141 L100 184 L118 141 Z" fill="#FFFFFF"/>
+<path d="M96 146 L104 146 L107 182 L100 190 L93 182 Z" fill="#D6D3D1"/>
+<path d="M82 141 L74 166 L90 170 L100 184" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+<path d="M118 141 L126 166 L110 170 L100 184" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+<rect x="87" y="122" width="26" height="26" rx="10" fill="#724020" />
+<ellipse cx="64" cy="98" rx="8" ry="11" fill="#724020" />
+<ellipse cx="136" cy="98" rx="8" ry="11" fill="#724020" />
+<rect x="65" y="54" width="70" height="80" rx="34" fill="#9C613B" />
+<ellipse cx="75" cy="106" rx="7" ry="4" fill="#9B5044" opacity="0.4"/>
+<ellipse cx="125" cy="106" rx="7" ry="4" fill="#9B5044" opacity="0.4"/>
+<path d="M74 84 Q85 78 94 83" fill="none" stroke="#09090B" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M106 83 Q115 78 126 84" fill="none" stroke="#09090B" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M100 98 L98 106 L103 106" fill="none" stroke="#724020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="85" cy="95" r="3.8" fill="#0F172A"/><circle cx="115" cy="95" r="3.8" fill="#0F172A"/>
+<path d="M89 115 Q100 121 111 115" fill="none" stroke="#6B3A2A" stroke-width="3" stroke-linecap="round"/>
+<path d="M58 88 C58 52 76 42 100 42 C124 42 142 52 142 88 C134 70 120 62 100 62 C80 62 66 70 58 88 Z" fill="#1C1917"/>
+<g fill="#0F172A" stroke="#334155" stroke-width="2">
+<rect x="72" y="87" width="25" height="17" rx="5"/><rect x="103" y="87" width="25" height="17" rx="5"/>
+<line x1="97" y1="93" x2="103" y2="93"/>
+<line x1="77" y1="91" x2="83" y2="97" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+<line x1="108" y1="91" x2="114" y2="97" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+</g>
+</g>
+</svg>

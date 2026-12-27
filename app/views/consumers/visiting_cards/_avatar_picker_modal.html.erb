@@ -1,0 +1,78 @@
+<%# Modal: 100-Avatar 2D & 3D Local Library Picker %>
+<% selected_id = card.selected_avatar_id %>
+<% avatars = AvatarLibrary.all %>
+
+<div class="av-modal" id="avatar-picker-modal" role="dialog" aria-modal="true" aria-labelledby="av-modal-title">
+  <div class="av-modal-dialog">
+    <div class="av-modal-header">
+      <div>
+        <h3 class="h5 fw-bold mb-0" id="av-modal-title">2D &amp; 3D Avatar Library (<%= avatars.size %>)</h3>
+        <div class="ds-hint">Choose any illustrated 2D or sculpted 3D avatar — stored locally for instant loading.</div>
+      </div>
+      <button type="button" class="tg-modal-close" id="av-modal-close" aria-label="Close avatar library">×</button>
+    </div>
+
+    <div class="av-controls">
+      <input type="search"
+             id="av-search-input"
+             class="ds-input av-search-input"
+             placeholder="Search avatars (e.g., 3d, 2d, glasses, doctor, clay, executive, hijab, minimal)..."
+             aria-label="Search avatars">
+      <div class="av-filter-bar" role="tablist" aria-label="Avatar filters">
+        <% AvatarLibrary.categories.each do |cat_key, cat_label| %>
+          <button type="button"
+                  class="tg-cat-pill <%= 'active' if cat_key == 'all' %>"
+                  data-av-filter="<%= cat_key %>">
+            <%= cat_label %>
+          </button>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="av-modal-body">
+      <div class="av-grid" id="av-grid">
+        <% avatars.each do |avatar| %>
+          <% is_sel = (avatar[:id] == selected_id) %>
+          <button type="button"
+                  class="av-item <%= 'selected' if is_sel %>"
+                  data-avatar-id="<%= avatar[:id] %>"
+                  data-avatar-name="<%= avatar[:name] %>"
+                  data-avatar-style="<%= avatar[:style] %>"
+                  data-avatar-dim="<%= avatar[:dimension] %>"
+                  data-avatar-cat="<%= avatar[:category] %>"
+                  data-avatar-url="<%= avatar[:url] %>"
+                  data-avatar-search="<%= avatar[:keywords] %>"
+                  aria-label="Preview <%= avatar[:name] %>">
+            <span class="av-dim-badge av-dim-<%= avatar[:dimension] %>"><%= avatar[:dimension].upcase %></span>
+            <span class="av-img-wrap">
+              <img src="<%= avatar[:url] %>" alt="<%= avatar[:name] %>" loading="lazy" width="76" height="76">
+            </span>
+            <span class="av-item-name"><%= avatar[:name] %></span>
+          </button>
+        <% end %>
+      </div>
+
+      <aside class="av-preview-pane">
+        <div class="av-preview-ring">
+          <img src="<%= AvatarLibrary.url_for(selected_id) || avatars.first[:url] %>"
+               alt="Selected avatar preview"
+               id="av-preview-img">
+        </div>
+        <div class="text-center">
+          <div class="av-preview-dim" id="av-preview-dim">
+            <%= (card.selected_avatar || avatars.first)[:dimension].upcase %> • <%= (card.selected_avatar || avatars.first)[:style] %>
+          </div>
+          <div class="fw-bold mt-1" id="av-preview-name" style="font-size:15px;">
+            <%= (card.selected_avatar || avatars.first)[:name] %>
+          </div>
+        </div>
+        <button type="button" class="ds-btn ds-btn-primary ds-btn-block" id="av-confirm-btn">Use This Avatar</button>
+        <div class="ds-hint text-center">You can switch between custom photo, avatar, or initials anytime.</div>
+      </aside>
+    </div>
+
+    <div class="av-empty hidden" id="av-empty-state">
+      No avatars matched your search. Try <em>2d</em>, <em>3d</em>, <em>business</em>, or <em>minimal</em>.
+    </div>
+  </div>
+</div>

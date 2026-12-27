@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="2d-pro-07">
+<defs>
+<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#E0E7FF"/>
+<stop offset="100%" stop-color="#A5B4FC"/>
+</linearGradient>
+</defs>
+<rect width="200" height="200" rx="0" fill="url(#bg)"/>
+<circle cx="100" cy="100" r="82" fill="none" stroke="rgba(15,23,42,0.08)" stroke-width="2"/>
+<g >
+<path d="M59 88 C56 126 62 146 76 150 L124 150 C138 146 144 126 141 88 Z" fill="#0F0C29"/>
+<path d="M36 200 C40 156 62 140 100 140 C138 140 160 156 164 200 Z" fill="#0F172A"/>
+<path d="M78 142 L100 166 L122 142" fill="#FFFFFF" opacity="0.9"/>
+<path d="M52 178 Q100 164 148 178" fill="none" stroke="#2563EB" stroke-width="5" opacity="0.8"/>
+<rect x="87" y="122" width="26" height="26" rx="10" fill="#BC855E" />
+<ellipse cx="64" cy="98" rx="8" ry="11" fill="#BC855E" />
+<ellipse cx="136" cy="98" rx="8" ry="11" fill="#BC855E" />
+<rect x="65" y="54" width="70" height="80" rx="34" fill="#E2B189" />
+<ellipse cx="75" cy="106" rx="7" ry="4" fill="#DF8B82" opacity="0.4"/>
+<ellipse cx="125" cy="106" rx="7" ry="4" fill="#DF8B82" opacity="0.4"/>
+<path d="M74 84 Q85 78 94 83" fill="none" stroke="#0F0C29" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M106 83 Q115 78 126 84" fill="none" stroke="#0F0C29" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M100 98 L98 106 L103 106" fill="none" stroke="#BC855E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="85" cy="95" r="4.2" fill="#0F172A"/><circle cx="115" cy="95" r="4.2" fill="#0F172A"/>
+<path d="M86 112 Q100 126 114 112 Z" fill="#FFFFFF" stroke="#7C2D12" stroke-width="1.5"/>
+<path d="M63 92 C62 54 80 42 100 42 C122 42 138 56 137 92 C129 70 115 62 98 64 C83 66 72 74 63 92 Z" fill="#1E1B4B"/>
+<g>
+<polygon points="100,26 146,44 100,62 54,44" fill="#0F172A"/>
+<rect x="76" y="49" width="48" height="12" rx="3" fill="#1E293B"/>
+<line x1="138" y1="47" x2="138" y2="70" stroke="#FACC15" stroke-width="2.5"/>
+<circle cx="138" cy="72" r="3" fill="#FACC15"/>
+</g>
+</g>
+</svg>

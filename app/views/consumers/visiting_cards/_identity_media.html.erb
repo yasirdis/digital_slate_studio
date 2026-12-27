@@ -1,0 +1,46 @@
+<%# Reusable Logo + Profile Picture / 2D-3D Avatar / Initials Component
+    Used consistently across ALL 105 visiting card themes (standard + 3D flip). %>
+<% prefix = local_assigns.fetch(:prefix, "po") %>
+<% is_editor = (prefix == "ed") %>
+<% logo_src_state = card.resolved_logo_source # :upload | :initials | :hidden %>
+<% profile_src_state = card.resolved_profile_source # :upload | :avatar | :initials | :hidden %>
+<% show_logo = (logo_src_state != :hidden) %>
+<% show_profile = (profile_src_state != :hidden) %>
+<% both_visible = show_logo && show_profile %>
+<% none_visible = !show_logo && !show_profile %>
+<% biz_initials = card.business_initials %>
+<% person_initials = card.profile_initials %>
+<% logo_attached = card.logo.attached? %>
+<% profile_attached = card.profile_picture.attached? %>
+<% avatar_url = card.selected_avatar_url %>
+
+<div class="ds-identity-media <%= 'is-paired' if both_visible %> <%= 'hidden' if none_visible %>" id="<%= prefix %>-identity-media">
+  <% if is_editor || show_logo %>
+    <div class="ds-avatar ds-logo-frame <%= 'has-logo' if logo_src_state == :upload %> <%= 'is-initials' if logo_src_state != :upload %> <%= 'hidden' unless show_logo %>"
+         id="<%= prefix %>-avatar"
+         data-logo-src="<%= logo_attached ? url_for(card.logo) : '' %>"
+         data-initials-len="<%= biz_initials.length %>">
+      <% if logo_src_state == :upload && logo_attached %>
+        <%= image_tag card.logo, alt: "#{card.business_name} logo" %>
+      <% else %>
+        <span class="ds-initials-text"><%= biz_initials %></span>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if is_editor || show_profile %>
+    <div class="ds-profile-avatar <%= 'has-photo' if profile_src_state == :upload %> <%= 'has-avatar' if profile_src_state == :avatar %> <%= 'is-initials' if profile_src_state == :initials %> <%= 'hidden' unless show_profile %>"
+         id="<%= prefix %>-profile-avatar"
+         data-profile-src="<%= profile_attached ? url_for(card.profile_picture) : '' %>"
+         data-avatar-url="<%= avatar_url.to_s %>"
+         data-initials-len="<%= person_initials.length %>">
+      <% if profile_src_state == :upload && profile_attached %>
+        <%= image_tag card.profile_picture, alt: "#{card.full_name.presence || card.business_name} profile photo", class: "ds-profile-photo-img" %>
+      <% elsif profile_src_state == :avatar && avatar_url.present? %>
+        <img src="<%= avatar_url %>" alt="<%= card.selected_avatar&.dig(:name) || 'Selected avatar' %>" class="ds-profile-avatar-img">
+      <% else %>
+        <span class="ds-initials-text"><%= person_initials %></span>
+      <% end %>
+    </div>
+  <% end %>
+</div>

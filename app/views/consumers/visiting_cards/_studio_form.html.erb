@@ -27,15 +27,28 @@
 
       <!-- Tab 1: Details -->
       <div class="tab-content active" id="tab-details">
-        <h2>Business / Shop Details</h2>
+        <h2>Card Type &amp; Identity</h2>
+        <div class="logo-shape-group mb-3" role="radiogroup" aria-label="Card type">
+          <% VisitingCard::CARD_TYPES.each do |type_key, type_label| %>
+            <label class="logo-shape-option <%= 'active' if card.card_type == type_key %>" data-card-type-opt="<%= type_key %>">
+              <%= f.radio_button :card_type, type_key, checked: (card.card_type == type_key), class: "logo-shape-radio", id: "card_type_#{type_key}" %>
+              <span><%= type_label %></span>
+            </label>
+          <% end %>
+        </div>
+
         <div class="ds-field-grid">
           <div class="ds-field">
-            <%= f.label :business_name, "Business Name" %>
-            <%= f.text_field :business_name, class: "ds-input", required: true, placeholder: "e.g., Al-Noor Bakery" %>
+            <%= f.label :business_name, "Business / Company Name", id: "label-business-name" %>
+            <%= f.text_field :business_name, class: "ds-input", required: card.business_card?, placeholder: "e.g., Digital Marketing Solutions" %>
           </div>
           <div class="ds-field">
-            <%= f.label :tagline, "Tagline / Category" %>
-            <%= f.text_field :tagline, class: "ds-input", placeholder: "Fresh Breads, Cakes & Savories" %>
+            <%= f.label :full_name, "Full Name (Person)" %>
+            <%= f.text_field :full_name, class: "ds-input", placeholder: "e.g., Mohammad Yasir Kotay" %>
+          </div>
+          <div class="ds-field ds-field-full">
+            <%= f.label :tagline, "Designation / Tagline" %>
+            <%= f.text_field :tagline, class: "ds-input", placeholder: "e.g., Creative Director • Fresh Breads & Cakes" %>
           </div>
           <div class="ds-field">
             <%= f.label :phone, "Phone Number" %>
@@ -66,16 +79,16 @@
 
       <!-- Tab 2: Branding -->
       <div class="tab-content" id="tab-branding">
-        <h2>Shop Logo &amp; Image</h2>
+        <h2>Business Logo &amp; Frame Shape</h2>
         <div id="logo-controls">
           <div class="upload-row">
-            <%= f.label :logo, "Upload Shop Logo / Image", class: "ds-btn" %>
+            <%= f.label :logo, "Upload Business Logo", class: "ds-btn" %>
             <%= f.file_field :logo, accept: "image/png,image/jpeg,image/webp", class: "hidden" %>
-            <span class="ds-hint">PNG/JPG/WebP • Max 2 MB • Falls back to initials</span>
+            <span class="ds-hint">PNG/JPG/WebP • Max 2 MB • Falls back to business initials (e.g., <strong id="hint-biz-initials"><%= card.business_initials %></strong>)</span>
           </div>
 
           <div class="logo-shape-section">
-            <div class="logo-shape-label">Logo Shape</div>
+            <div class="logo-shape-label">Logo Frame Shape</div>
             <div class="logo-shape-group" role="radiogroup" aria-label="Logo shape">
               <% current_shape = card.safe_logo_shape %>
               <% VisitingCard::LOGO_SHAPES.each do |shape_key, shape_label| %>
@@ -86,7 +99,54 @@
                 </label>
               <% end %>
             </div>
-            <span class="ds-hint">Full logo scales automatically inside the frame without cropping or distortion.</span>
+            <span class="ds-hint">Maintains aspect ratio with zero stretching or cropping across all themes.</span>
+          </div>
+        </div>
+
+        <h2>Profile Picture / Avatar</h2>
+        <div id="profile-controls" class="profile-controls-box">
+          <%= f.hidden_field :selected_avatar_id, id: "visiting_card_selected_avatar_id" %>
+          <div class="logo-shape-group mb-2" role="radiogroup" aria-label="Profile picture mode">
+            <% current_mode = card.profile_mode %>
+            <% VisitingCard::PROFILE_MODES.each do |mode_key, mode_label| %>
+              <label class="logo-shape-option <%= 'active' if current_mode == mode_key %>" data-profile-mode-opt="<%= mode_key %>">
+                <%= f.radio_button :profile_mode, mode_key, checked: (current_mode == mode_key), class: "logo-shape-radio", id: "profile_mode_#{mode_key}" %>
+                <span><%= mode_label %></span>
+              </label>
+            <% end %>
+          </div>
+
+          <div id="profile-panel-upload" class="profile-mode-panel <%= 'hidden' unless current_mode == 'upload' %>">
+            <div class="upload-row mb-0">
+              <%= f.label :profile_picture, "Upload Profile Photo", class: "ds-btn" %>
+              <%= f.file_field :profile_picture, accept: "image/png,image/jpeg,image/webp", class: "hidden" %>
+              <span class="ds-hint">PNG/JPG/WebP • Max 2 MB • Auto-centered portrait crop</span>
+            </div>
+          </div>
+
+          <div id="profile-panel-avatar" class="profile-mode-panel <%= 'hidden' unless current_mode == 'avatar' %>">
+            <div class="studio-theme-summary mb-0">
+              <div class="d-flex align-items-center gap-3">
+                <div class="av-mini-selected">
+                  <img src="<%= card.selected_avatar_url || AvatarLibrary.all.first[:url] %>"
+                       alt="Selected avatar"
+                       id="studio-avatar-preview"
+                       class="<%= 'hidden' unless card.selected_avatar_url.present? %>">
+                  <span id="studio-avatar-placeholder" class="<%= 'hidden' if card.selected_avatar_url.present? %>">?</span>
+                </div>
+                <div>
+                  <div class="fw-bold" id="studio-avatar-name" style="font-size:13px;"><%= card.selected_avatar&.dig(:name) || "No avatar selected" %></div>
+                  <div class="ds-hint" id="studio-avatar-meta"><%= card.selected_avatar ? "#{card.selected_avatar[:dimension].upcase} • #{card.selected_avatar[:style]}" : "Pick from #{AvatarLibrary.count} 2D & 3D avatars" %></div>
+                </div>
+              </div>
+              <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="open-avatar-library-btn">Choose 2D/3D Avatar →</button>
+            </div>
+          </div>
+
+          <div id="profile-panel-initials" class="profile-mode-panel <%= 'hidden' unless current_mode == 'initials' %>">
+            <div class="ds-hint">
+              Automatically displays initials from Full Name: <strong id="hint-person-initials"><%= card.profile_initials %></strong>
+            </div>
           </div>
         </div>
 
@@ -174,10 +234,20 @@
       </div>
     <% end %>
 
-    <% if card.persisted? && card.logo.attached? %>
-      <div class="px-4 py-2 border-top d-flex align-items-center justify-content-between" style="background: var(--ds-surface);">
-        <span class="ds-hint">Current logo attached (<%= number_to_human_size(card.logo.byte_size) %>)</span>
-        <%= button_to "Remove Logo", remove_logo_visiting_card_path(card), method: :delete, class: "ds-btn ds-btn-danger-outline ds-btn-sm" %>
+    <% if card.persisted? && (card.logo.attached? || card.profile_picture.attached?) %>
+      <div class="px-4 py-2 border-top d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: var(--ds-surface);">
+        <% if card.logo.attached? %>
+          <div class="d-flex align-items-center gap-2">
+            <span class="ds-hint">Logo (<%= number_to_human_size(card.logo.byte_size) %>)</span>
+            <%= button_to "Remove Logo", remove_logo_visiting_card_path(card), method: :delete, class: "ds-btn ds-btn-danger-outline ds-btn-sm" %>
+          </div>
+        <% end %>
+        <% if card.profile_picture.attached? %>
+          <div class="d-flex align-items-center gap-2">
+            <span class="ds-hint">Photo (<%= number_to_human_size(card.profile_picture.byte_size) %>)</span>
+            <%= button_to "Remove Photo", remove_profile_picture_visiting_card_path(card), method: :delete, class: "ds-btn ds-btn-danger-outline ds-btn-sm" %>
+          </div>
+        <% end %>
       </div>
     <% end %>
   </div>
@@ -209,3 +279,5 @@
     </div>
   </div>
 </div>
+
+<%= render "consumers/visiting_cards/avatar_picker_modal", card: card %>

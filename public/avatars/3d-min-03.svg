@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="3d-min-03">
+<defs>
+<radialGradient id="bg" cx="35%" cy="25%" r="85%">
+<stop offset="0%" stop-color="#F59E0B"/>
+<stop offset="55%" stop-color="#451A03"/>
+<stop offset="100%" stop-color="#1C0A01"/>
+</radialGradient>
+<radialGradient id="sk" cx="38%" cy="32%" r="68%">
+<stop offset="0%" stop-color="#825236"/>
+<stop offset="58%" stop-color="#613821"/>
+<stop offset="100%" stop-color="#3E2111"/>
+</radialGradient>
+<linearGradient id="hg" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#64748B"/>
+<stop offset="55%" stop-color="#334155"/>
+<stop offset="100%" stop-color="#0F172A"/>
+</linearGradient>
+<linearGradient id="og" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#38BDF8"/>
+<stop offset="100%" stop-color="#1E3A8A"/>
+</linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient>
+<filter id="ds" x="-15%" y="-15%" width="130%" height="135%">
+<feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.3"/>
+</filter>
+</defs>
+<rect width="200" height="200" rx="0" fill="url(#bg)"/>
+<circle cx="100" cy="86" r="76" fill="url(#glow)"/>
+<circle cx="148" cy="48" r="24" fill="#F59E0B" opacity="0.22"/>
+<circle cx="48" cy="146" r="18" fill="#FFFFFF" opacity="0.1"/>
+<g filter="url(#ds)">
+<path d="M38 200 C42 158 64 142 100 142 C136 142 158 158 162 200 Z" fill="url(#og)"/>
+<rect x="81" y="130" width="38" height="22" rx="10" fill="url(#og)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+<rect x="87" y="122" width="26" height="26" rx="10" fill="#3E2111" />
+<ellipse cx="64" cy="98" rx="8" ry="11" fill="url(#sk)" />
+<ellipse cx="136" cy="98" rx="8" ry="11" fill="url(#sk)" />
+<rect x="65" y="54" width="70" height="80" rx="34" fill="url(#sk)" />
+<ellipse cx="86" cy="70" rx="14" ry="8" fill="#FFFFFF" opacity="0.2"/>
+<path d="M84 110 Q93 105 100 110 Q107 105 116 110 Q109 115 100 113 Q91 115 84 110 Z" fill="#334155"/>
+<ellipse cx="75" cy="106" rx="7" ry="4" fill="#6E352A" opacity="0.55"/>
+<ellipse cx="125" cy="106" rx="7" ry="4" fill="#6E352A" opacity="0.55"/>
+<path d="M74 84 Q85 78 94 83" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M106 83 Q115 78 126 84" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M98 98 Q95 106 100 107 Q105 106 102 98" fill="#3E2111" opacity="0.45"/>
+<circle cx="85" cy="95" r="4.2" fill="#0F172A"/><circle cx="115" cy="95" r="4.2" fill="#0F172A"/><circle cx="87" cy="93.5" r="2.2" fill="#FFFFFF"/><circle cx="117" cy="93.5" r="2.2" fill="#FFFFFF"/>
+<path d="M86 112 Q100 126 114 112 Z" fill="#FFFFFF" stroke="#7C2D12" stroke-width="1.5"/>
+<path d="M65 84 C64 56 76 44 102 43 C124 42 136 56 135 84 C128 66 116 58 98 58 C82 58 72 67 65 84 Z" fill="url(#hg)"/><path d="M74 60 C84 50 112 49 124 58" fill="none" stroke="#64748B" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+<g fill="none" stroke="#1E293B" stroke-width="3">
+<circle cx="85" cy="96" r="11"/><circle cx="115" cy="96" r="11"/>
+<line x1="96" y1="96" x2="104" y2="96"/>
+</g>
+</g>
+</svg>
