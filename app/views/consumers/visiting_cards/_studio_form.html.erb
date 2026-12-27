@@ -190,6 +190,7 @@
           <div class="upload-row">
             <%= f.label :logo, "Upload Business Logo", class: "ds-btn" %>
             <%= f.file_field :logo, accept: "image/png,image/jpeg,image/webp", class: "hidden" %>
+            <button type="button" class="ds-btn ds-btn-sm hidden" id="adjust-logo-btn">Adjust Logo</button>
             <span class="ds-hint">PNG/JPG/WebP • Max 2 MB • Falls back to business initials (e.g., <strong id="hint-biz-initials"><%= card.business_initials %></strong>)</span>
           </div>
 
@@ -226,7 +227,8 @@
             <div class="upload-row mb-0">
               <%= f.label :profile_picture, "Upload Profile Photo", class: "ds-btn" %>
               <%= f.file_field :profile_picture, accept: "image/png,image/jpeg,image/webp", class: "hidden" %>
-              <span class="ds-hint">PNG/JPG/WebP • Max 2 MB • Auto-centered portrait crop</span>
+              <button type="button" class="ds-btn ds-btn-sm hidden" id="adjust-profile-btn">Adjust Photo</button>
+              <span class="ds-hint">PNG/JPG/WebP • Max 2 MB • Crop &amp; zoom before saving</span>
             </div>
           </div>
 
@@ -387,3 +389,4 @@
 </div>
 
 <%= render "consumers/visiting_cards/avatar_picker_modal", card: card %>
+<%= render "consumers/visiting_cards/image_crop_modal" %>

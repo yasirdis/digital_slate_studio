@@ -3,6 +3,7 @@ import "@hotwired/turbo-rails"
 import "controllers"
 import "theme_library"
 import "social_and_details"
+import "image_adjuster"
 
 // DigitalSlate minimal vanilla JS — no inline onclick handlers.
 function initDigitalSlate() {
@@ -372,6 +373,71 @@ function initDigitalSlate() {
       el.addEventListener("change", updatePreview);
     });
 
+    let lastLogoFile = null;
+    let lastProfileFile = null;
+
+    function assignFileToInput(inputEl, file) {
+      if (!inputEl || !file || typeof DataTransfer === "undefined") return;
+      try {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        inputEl.files = dt.files;
+      } catch (err) {
+        // Gracefully keep preview even if browser blocks programmatic FileList assignment
+      }
+    }
+
+    function openCropperFor(kind, file, inputEl) {
+      if (!file) return;
+      if (kind === "logo") lastLogoFile = file;
+      if (kind === "profile") lastProfileFile = file;
+
+      const applyAdjusted = function (finalFile, dataUrl, chosenShape) {
+        assignFileToInput(inputEl, finalFile);
+        if (kind === "logo") {
+          uploadedLogoUrl = dataUrl;
+          const logoFlag = document.getElementById("flag_logo");
+          if (logoFlag) logoFlag.checked = true;
+          if (chosenShape) {
+            const shapeRadio = document.getElementById("logo_shape_" + chosenShape);
+            if (shapeRadio) shapeRadio.checked = true;
+          }
+          const adjBtn = document.getElementById("adjust-logo-btn");
+          if (adjBtn) adjBtn.classList.remove("hidden");
+          updatePreview();
+          showToast("Logo adjusted — click Save Card to keep it.");
+        } else {
+          uploadedProfileUrl = dataUrl;
+          const profFlag = document.getElementById("flag_profile_picture");
+          if (profFlag) profFlag.checked = true;
+          const uploadRadio = document.getElementById("profile_mode_upload");
+          if (uploadRadio) uploadRadio.checked = true;
+          const adjBtn = document.getElementById("adjust-profile-btn");
+          if (adjBtn) adjBtn.classList.remove("hidden");
+          updatePreview();
+          showToast("Profile photo adjusted — click Save Card to keep it.");
+        }
+      };
+
+      if (window.DigitalSlateImageAdjuster && typeof window.DigitalSlateImageAdjuster.open === "function") {
+        window.DigitalSlateImageAdjuster.open({
+          kind: kind,
+          file: file,
+          shape: kind === "logo" ? selectedLogoShape() : "circle",
+          onApply: applyAdjusted,
+          onCancel: function () {
+            if (inputEl && !((kind === "logo" && uploadedLogoUrl) || (kind === "profile" && uploadedProfileUrl))) {
+              inputEl.value = "";
+            }
+          }
+        });
+      } else {
+        const reader = new FileReader();
+        reader.onload = function (ev) { applyAdjusted(file, ev.target.result, selectedLogoShape()); };
+        reader.readAsDataURL(file);
+      }
+    }
+
     if (logoInput) {
       logoInput.addEventListener("change", function (e) {
         const file = e.target.files && e.target.files[0];
@@ -387,15 +453,14 @@ function initDigitalSlate() {
           logoInput.value = "";
           return;
         }
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          uploadedLogoUrl = ev.target.result;
-          const logoFlag = document.getElementById("flag_logo");
-          if (logoFlag) logoFlag.checked = true;
-          updatePreview();
-          showToast("Logo ready — click Save Card to keep it.");
-        };
-        reader.readAsDataURL(file);
+        openCropperFor("logo", file, logoInput);
+      });
+    }
+
+    const adjustLogoBtn = document.getElementById("adjust-logo-btn");
+    if (adjustLogoBtn) {
+      adjustLogoBtn.addEventListener("click", function () {
+        if (lastLogoFile) openCropperFor("logo", lastLogoFile, logoInput);
       });
     }
 
@@ -414,17 +479,14 @@ function initDigitalSlate() {
           profileInput.value = "";
           return;
         }
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          uploadedProfileUrl = ev.target.result;
-          const profFlag = document.getElementById("flag_profile_picture");
-          if (profFlag) profFlag.checked = true;
-          const uploadRadio = document.getElementById("profile_mode_upload");
-          if (uploadRadio) uploadRadio.checked = true;
-          updatePreview();
-          showToast("Profile photo ready — click Save Card to keep it.");
-        };
-        reader.readAsDataURL(file);
+        openCropperFor("profile", file, profileInput);
+      });
+    }
+
+    const adjustProfileBtn = document.getElementById("adjust-profile-btn");
+    if (adjustProfileBtn) {
+      adjustProfileBtn.addEventListener("click", function () {
+        if (lastProfileFile) openCropperFor("profile", lastProfileFile, profileInput);
       });
     }
 
