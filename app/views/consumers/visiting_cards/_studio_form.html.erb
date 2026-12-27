@@ -1,6 +1,6 @@
 <div class="editor-topbar">
   <div class="editor-topbar-left">
-    <%= link_to "← Back to Dashboard", dashboard_path, class: "ds-btn ds-btn-sm" %>
+    <%= link_to "← Back to Visiting Cards", visiting_cards_path, class: "ds-btn ds-btn-sm" %>
     <% if card.persisted? %>
       <%= link_to "Change Theme (#{VisitingCardThemes.count})", themes_path(card_id: card.id), class: "ds-btn ds-btn-sm" %>
       <%= link_to "₹20/mo • Preview Only", preview_visiting_card_path(card), class: "ds-price-pill", title: "Open Preview-Only View" %>

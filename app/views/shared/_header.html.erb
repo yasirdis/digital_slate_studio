@@ -7,14 +7,8 @@
     <nav class="ds-quick-nav" aria-label="Primary navigation">
       <% if logged_in? %>
         <%= link_to "Dashboard", dashboard_path, class: "ds-nav-pill #{'active' if controller_name == 'dashboard'}" %>
+        <%= link_to "Visiting Cards", visiting_cards_path, class: "ds-nav-pill #{'active' if controller_name == 'visiting_cards' && action_name != 'themes'}" %>
         <%= link_to "Themes (#{VisitingCardThemes.count})", themes_path, class: "ds-nav-pill #{'active' if controller_name == 'visiting_cards' && action_name == 'themes'}" %>
-        <% if (nav_card = current_user.visiting_cards.not_archived.order(updated_at: :desc).first) %>
-          <%= link_to "Card Editor", edit_visiting_card_path(nav_card), class: "ds-nav-pill #{'active' if controller_name == 'visiting_cards' && %w[edit update new create].include?(action_name)}" %>
-          <%= link_to "Preview (₹20/mo)", preview_visiting_card_path(nav_card), class: "ds-nav-pill #{'active' if controller_name == 'visiting_cards' && action_name == 'preview'}" %>
-          <%= link_to "Renew / Pay", renew_visiting_card_path(nav_card), class: "ds-nav-pill #{'active' if controller_name == 'visiting_cards' && %w[renew checkout].include?(action_name)}" %>
-        <% else %>
-          <%= link_to "New Card", new_visiting_card_path, class: "ds-nav-pill #{'active' if controller_name == 'visiting_cards'}" %>
-        <% end %>
         <%= link_to "Settings", settings_path, class: "ds-nav-pill #{'active' if controller_name == 'settings'}" %>
       <% else %>
         <%= link_to "Home", root_path, class: "ds-nav-pill #{'active' if controller_name == 'pages'}" %>

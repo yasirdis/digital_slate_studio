@@ -26,8 +26,8 @@ Rails.application.routes.draw do
     # Public browsable theme gallery (105+ visiting card themes)
     get "themes", to: "visiting_cards#themes", as: :themes
 
-    # #01 Motion-Graphics Digital Visiting Card Studio
-    resources :visiting_cards, except: %i[index show] do
+    # #01 Motion-Graphics Digital Visiting Card Studio & Dedicated Dashboard
+    resources :visiting_cards, except: %i[show] do
       collection do
         get :themes
       end

@@ -3,6 +3,11 @@ module Consumers
     before_action :require_authentication!, except: %i[themes]
     before_action :set_visiting_card, only: %i[edit update destroy preview vcard remove_logo remove_profile_picture remove_social_link_icon renew checkout]
 
+    def index
+      @visiting_cards = current_user.visiting_cards.not_archived.order(updated_at: :desc)
+      @primary_card = @visiting_cards.first
+    end
+
     def themes
       if params[:card_id].present?
         require_authentication!
@@ -65,7 +70,7 @@ module Consumers
     # Soft delete only — never hard DELETE cards or payment records.
     def destroy
       @visiting_card.archive!
-      redirect_to dashboard_path, notice: "Card archived."
+      redirect_to visiting_cards_path, notice: "Card archived."
     end
 
     # Standalone Preview-Only View (no "Open Editor" button inside preview).

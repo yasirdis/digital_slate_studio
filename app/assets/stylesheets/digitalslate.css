@@ -1118,3 +1118,172 @@ body.ds-body {
   border-radius: 50%;
   background: #2DD4BF;
 }
+
+/* Multi-Feature Platform Dashboard Hub */
+.ds-workspace-crumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ds-platform-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.ds-stat-tile {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ds-stat-value {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ds-navy);
+  line-height: 1.1;
+}
+
+.ds-stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-muted);
+  margin-top: 4px;
+}
+
+.ds-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 520px) {
+  .ds-product-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ds-product-card {
+  background: var(--ds-surface);
+  border: 1.5px solid var(--ds-border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.ds-product-card.is-live {
+  border-color: color-mix(in srgb, var(--product-accent, var(--ds-cobalt)) 42%, var(--ds-border));
+  box-shadow: var(--shadow-md);
+}
+
+.ds-product-card.is-live:hover {
+  transform: translateY(-2px);
+  border-color: var(--product-accent, var(--ds-cobalt));
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.11);
+}
+
+.ds-product-card.is-upcoming {
+  opacity: 0.92;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+}
+
+.ds-product-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ds-product-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--product-bg-soft, #EFF6FF);
+  color: var(--product-accent, var(--ds-cobalt));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ds-product-price {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ds-teal);
+}
+
+.ds-product-price.muted {
+  color: var(--ds-muted);
+}
+
+.ds-product-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.ds-product-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ds-navy);
+}
+
+.ds-product-tagline {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.ds-product-desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ds-muted);
+}
+
+.ds-product-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #F1F5F9;
+}
+
+.ds-route-pill {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: #F1F5F9;
+  color: #475569;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.ds-product-actions {
+  margin-top: 2px;
+}
+
+.dash-avatar img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  padding: 4px;
+}

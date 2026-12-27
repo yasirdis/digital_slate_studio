@@ -36,7 +36,7 @@
     <% if mode == :edit && edit_card&.persisted? %>
       <%= link_to "← Back to Editor", edit_visiting_card_path(edit_card), class: "ds-btn" %>
     <% elsif mode == :flow %>
-      <%= link_to "← Back to Dashboard", dashboard_path, class: "ds-btn" %>
+      <%= link_to "← Back to Visiting Cards", visiting_cards_path, class: "ds-btn" %>
     <% else %>
       <%= link_to "Create Your Card →", (logged_in? ? new_visiting_card_path : signup_path), class: "ds-btn ds-btn-teal" %>
     <% end %>

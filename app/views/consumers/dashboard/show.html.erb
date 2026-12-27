@@ -1,74 +1,113 @@
-<% content_for :title, "Dashboard — DigitalSlate" %>
+<% content_for :title, "Dashboard — DigitalSlate Platform" %>
 
 <div class="welcome-banner">
   <div>
     <h1>Welcome, <%= current_user.name %></h1>
-    <p>Manage your DigitalSlate tools. Flat ₹20/mo pricing with zero surprise auto-renewals.</p>
+    <p>Choose a DigitalSlate tool to launch or manage. Simple flat pricing with zero surprise auto-renewals.</p>
   </div>
   <div class="d-flex gap-2 flex-wrap">
-    <%= link_to "Browse #{VisitingCardThemes.count} Themes", themes_path, class: "ds-btn" %>
-    <%= link_to "+ Create New Card", new_visiting_card_path, class: "ds-btn ds-btn-teal" %>
+    <%= link_to "Account Settings", settings_path, class: "ds-btn" %>
+    <%= link_to (@visiting_cards_count.to_i > 0 ? "Manage Visiting Cards →" : "Get Started →"), visiting_cards_path, class: "ds-btn ds-btn-teal" %>
   </div>
 </div>
 
+<!-- Platform Summary Strip -->
+<div class="ds-platform-stats">
+  <div class="ds-stat-tile">
+    <div class="ds-stat-value"><%= @live_products.size %></div>
+    <div class="ds-stat-label">Available Tools</div>
+  </div>
+  <div class="ds-stat-tile">
+    <div class="ds-stat-value"><%= @visiting_cards_count %></div>
+    <div class="ds-stat-label">Your Visiting Cards</div>
+  </div>
+  <div class="ds-stat-tile">
+    <div class="ds-stat-value"><%= @active_cards_count %></div>
+    <div class="ds-stat-label">Active Live Pages</div>
+  </div>
+  <div class="ds-stat-tile">
+    <div class="ds-stat-value"><%= @coming_soon_products.size %></div>
+    <div class="ds-stat-label">Upcoming Solutions</div>
+  </div>
+</div>
+
+<!-- Available Tools Section -->
 <div class="section-head">
-  <h2><%= @visiting_cards.any? ? "Your Visiting Cards" : "Get Started" %></h2>
+  <h2>Available Tools</h2>
+  <span class="ds-hint">Ready to build and publish today</span>
 </div>
 
-<% if @visiting_cards.any? %>
-  <% @visiting_cards.each do |card| %>
-    <div class="active-card-panel">
-      <div class="card-info">
-        <div class="dash-avatar">
-          <% if card.feature_enabled?("logo") && card.logo.attached? %>
-            <%= image_tag card.logo, alt: card.business_name %>
-          <% else %>
-            <%= card.initials %>
-          <% end %>
+<div class="ds-product-grid mb-4">
+  <% @live_products.each do |product| %>
+    <% count_for_product = (product[:key] == "visiting_cards" ? @visiting_cards_count.to_i : 0) %>
+    <article class="ds-product-card is-live" style="--product-accent: <%= product[:accent] %>; --product-bg-soft: <%= product[:bg_soft] %>;">
+      <div class="ds-product-card-top">
+        <div class="ds-product-icon">
+          <%= platform_product_icon(product[:icon], size: 24) %>
         </div>
-        <div>
-          <div class="card-title-row">
-            <span><%= card.business_name %> • Motion Digital Visiting Card (#01)</span>
-            <% if card.live? %>
-              <%= link_to "Active (₹20/mo)", preview_visiting_card_path(card), class: "ds-badge ds-badge-active" %>
-            <% elsif card.expired? %>
-              <span class="ds-badge ds-badge-expired">Expired</span>
-            <% else %>
-              <%= link_to "Draft • Free Preview", preview_visiting_card_path(card), class: "ds-badge ds-badge-draft" %>
-            <% end %>
-          </div>
-          <% if card.live? %>
-            <%= link_to public_card_url(card.slug), public_card_path(card.slug), class: "slug-link" %>
-          <% else %>
-            <div class="slug-link">/c/<%= card.slug %></div>
-          <% end %>
-          <div class="ds-hint mt-1">Theme: <strong><%= card.theme_config[:name] %></strong></div>
-          <% if card.expires_at.present? %>
-            <div class="ds-hint mt-1">Valid until <%= card.expires_at.strftime("%d %b %Y") %> (<%= card.days_remaining %> days left)</div>
-          <% end %>
+        <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+          <span class="ds-badge ds-badge-active">Available • <%= product[:code] %></span>
+          <span class="ds-product-price"><%= product[:price_label] %></span>
         </div>
       </div>
 
-      <div class="card-actions">
-        <%= link_to "Open Card Editor", edit_visiting_card_path(card), class: "ds-btn ds-btn-primary ds-btn-sm" %>
-        <%= link_to "Preview Card (₹20/mo)", preview_visiting_card_path(card), class: "ds-btn ds-btn-sm" %>
-        <%= link_to "Renew / Pay (₹20)", renew_visiting_card_path(card), class: "ds-btn ds-btn-teal ds-btn-sm" %>
+      <div class="ds-product-body">
+        <h3 class="ds-product-title"><%= product[:name] %></h3>
+        <p class="ds-product-tagline"><%= product[:tagline] %></p>
+        <p class="ds-product-desc"><%= product[:description] %></p>
       </div>
-    </div>
-  <% end %>
 
-  <%= link_to preview_visiting_card_path(@primary_card), class: "pricing-strip" do %>
-    <span><strong>#01 Visiting Card — ₹20/mo</strong> • Transparent pricing</span>
-    <span class="ds-badge ds-badge-active">View Live Preview →</span>
-  <% end %>
-<% else %>
-  <div class="ds-surface ds-panel-pad text-center">
-    <h3 class="h5 fw-bold mb-2">No visiting card yet</h3>
-    <p class="ds-hint mb-3">Create your first #01 Motion-Graphics Digital Visiting Card and preview it free before paying.</p>
-    <%= link_to "Create Your Card Now", new_visiting_card_path, class: "ds-btn ds-btn-primary" %>
-  </div>
-<% end %>
+      <div class="ds-product-meta">
+        <% if count_for_product > 0 %>
+          <span class="ds-hint"><strong><%= count_for_product %></strong> <%= count_for_product == 1 ? "card created" : "cards created" %></span>
+        <% else %>
+          <span class="ds-hint">Free live preview before paying</span>
+        <% end %>
+        <span class="ds-route-pill"><%= product[:route_prefix] %></span>
+      </div>
 
-<div class="d-flex gap-2 flex-wrap mt-3">
-  <%= link_to "Account Settings & Reset Password", settings_path, class: "ds-btn" %>
+      <div class="ds-product-actions">
+        <%= link_to (count_for_product > 0 ? "Manage Visiting Cards →" : "Get Started →"), visiting_cards_path, class: "ds-btn ds-btn-primary ds-btn-block" %>
+      </div>
+    </article>
+  <% end %>
+</div>
+
+<!-- Upcoming Platform Solutions (informational only — zero dummy actions) -->
+<div class="section-head">
+  <h2>Upcoming Solutions</h2>
+  <span class="ds-hint">Each product will launch with its own dedicated workspace</span>
+</div>
+
+<div class="ds-product-grid">
+  <% @coming_soon_products.each do |product| %>
+    <article class="ds-product-card is-upcoming" style="--product-accent: <%= product[:accent] %>; --product-bg-soft: <%= product[:bg_soft] %>;">
+      <div class="ds-product-card-top">
+        <div class="ds-product-icon">
+          <%= platform_product_icon(product[:icon], size: 22) %>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+          <span class="ds-badge ds-badge-draft">Coming Soon • <%= product[:code] %></span>
+          <span class="ds-product-price muted"><%= product[:price_label] %></span>
+        </div>
+      </div>
+
+      <div class="ds-product-body">
+        <h3 class="ds-product-title"><%= product[:name] %></h3>
+        <p class="ds-product-tagline"><%= product[:tagline] %></p>
+        <p class="ds-product-desc"><%= product[:description] %></p>
+      </div>
+
+      <div class="ds-product-meta">
+        <span class="ds-hint">Dedicated dashboard on launch</span>
+        <% if product[:route_prefix].present? %>
+          <span class="ds-route-pill"><%= product[:route_prefix] %></span>
+        <% end %>
+      </div>
+    </article>
+  <% end %>
+</div>
+
+<div class="ds-trust-strip mt-4">
+  One account, modular digital tools • Preview free before paying • Manual renewals only (no auto-debit)
 </div>

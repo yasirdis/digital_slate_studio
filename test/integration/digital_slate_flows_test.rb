@@ -58,12 +58,23 @@ class DigitalSlateFlowsTest < ActionDispatch::IntegrationTest
     assert user.customer?
   end
 
-  test "login, dashboard, 4-tab studio, and preview-only view without Open Editor button" do
+  test "login, platform hub dashboard, visiting cards dashboard, 4-tab studio, and preview-only view" do
     post login_path, params: { identifier: @owner.email, password: "StrongPassword!1" }
     assert_redirected_to dashboard_path
     follow_redirect!
     assert_response :success
+    assert_includes response.body, "Available Tools"
+    assert_includes response.body, "Digital Visiting Cards"
+    assert_includes response.body, "Product Pages &amp; Catalogues"
+    assert_includes response.body, "Restaurant QR Menus"
+    assert_includes response.body, "Business Pages"
+    assert_not_includes response.body, "Open Card Editor"
+
+    get visiting_cards_path
+    assert_response :success
     assert_includes response.body, "Al-Noor Bakery"
+    assert_includes response.body, "Open Card Editor"
+    assert_includes response.body, "Browse"
 
     get edit_visiting_card_path(@card)
     assert_response :success
@@ -211,7 +222,7 @@ class DigitalSlateFlowsTest < ActionDispatch::IntegrationTest
   test "soft delete archives card without deleting record" do
     post login_path, params: { identifier: @owner.email, password: "StrongPassword!1" }
     delete visiting_card_path(@card)
-    assert_redirected_to dashboard_path
+    assert_redirected_to visiting_cards_path
     @card.reload
     assert @card.archived?
     assert_not_nil @card.archived_at

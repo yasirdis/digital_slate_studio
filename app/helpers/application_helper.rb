@@ -26,4 +26,29 @@ module ApplicationHelper
       xmlns: "http://www.w3.org/2000/svg"
     )
   end
+
+  # Renders a crisp vector icon for a DigitalSlate platform product card safely.
+  def platform_product_icon(icon_key, size: 22, css_class: "ds-product-svg")
+    paths = PlatformProducts.icon_paths(icon_key).map do |d|
+      tag.path(
+        d: d,
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": 1.9,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      )
+    end
+
+    tag.svg(
+      safe_join(paths),
+      viewBox: "0 0 24 24",
+      width: size,
+      height: size,
+      class: css_class,
+      "aria-hidden": "true",
+      focusable: "false",
+      xmlns: "http://www.w3.org/2000/svg"
+    )
+  end
 end

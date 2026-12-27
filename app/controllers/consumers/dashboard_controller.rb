@@ -3,9 +3,14 @@ module Consumers
     before_action :require_authentication!
 
     def show
-      @visiting_cards = current_user.visiting_cards.not_archived.order(updated_at: :desc)
-      @primary_card = @visiting_cards.first
-      @recent_payments = current_user.payments.not_archived.recent_first.limit(5)
+      @products = PlatformProducts.all
+      @live_products = PlatformProducts.live
+      @coming_soon_products = PlatformProducts.coming_soon
+
+      user_cards = current_user.visiting_cards.not_archived
+      @visiting_cards_count = user_cards.count
+      @active_cards_count = user_cards.select(&:live?).size
+      @recent_payments_count = current_user.payments.not_archived.count
     end
   end
 end
