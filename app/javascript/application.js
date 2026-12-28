@@ -4,6 +4,7 @@ import "controllers"
 import "theme_library"
 import "social_and_details"
 import "image_adjuster"
+import "landing_motion"
 
 // DigitalSlate minimal vanilla JS — no inline onclick handlers.
 function initDigitalSlate() {

@@ -1,0 +1,24 @@
+<% content_for :title, "Privacy Policy — DigitalSlate" %>
+
+<div class="ds-legal-wrap ds-surface ds-panel-pad">
+  <div class="mb-3">
+    <%= link_to "← Back to Home", root_path, class: "ds-btn ds-btn-sm" %>
+  </div>
+  <h1 class="h3 fw-bold mb-2">Privacy Policy</h1>
+  <p class="ds-hint mb-4">Last updated: December 2026</p>
+
+  <h2 class="h6 fw-bold mt-3">1. Information You Provide</h2>
+  <p class="ds-hint">We collect only the account, visiting card, and enquiry details you explicitly submit (such as your name, email, phone number, logo, profile image, and social links) to provide DigitalSlate services.</p>
+
+  <h2 class="h6 fw-bold mt-3">2. Public Visiting Card Content</h2>
+  <p class="ds-hint">Information you enable on an active Digital Visiting Card at <code>/c/:slug</code> is visible to anyone with that link or QR code. You can hide any field using Feature Flags or archive your card anytime without losing control of your account.</p>
+
+  <h2 class="h6 fw-bold mt-3">3. Payments &amp; Security</h2>
+  <p class="ds-hint">Passwords are encrypted using industry-standard hashing (`bcrypt`). Payment processing uses HMAC-verified gateway webhooks with manual renewals only—no surprise auto-debits.</p>
+
+  <h2 class="h6 fw-bold mt-3">4. File Uploads</h2>
+  <p class="ds-hint">Uploaded images are restricted to PNG, JPG, and WebP formats (max 2 MB) and served securely via Rails Active Storage.</p>
+
+  <h2 class="h6 fw-bold mt-3">5. Contact</h2>
+  <p class="ds-hint mb-0">For privacy questions or data removal requests, please submit an enquiry via the <%= link_to "Contact Us section", root_path(anchor: "custom-solutions") %>.</p>
+</div>

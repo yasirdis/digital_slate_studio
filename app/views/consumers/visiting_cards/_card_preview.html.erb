@@ -1,4 +1,5 @@
 <%# Shared reusable Visiting Card Preview supporting all 105 themes & dynamic user data %>
+<%= render "shared/theme_fonts" unless content_for?(:theme_fonts) %>
 <% prefix = local_assigns.fetch(:prefix, "po") %>
 <% is_editor = (prefix == "ed") %>
 <% vcf_url = local_assigns[:vcf_url] %>

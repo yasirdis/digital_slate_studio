@@ -55,6 +55,10 @@
         <h3 class="ds-product-title"><%= product[:name] %></h3>
         <p class="ds-product-tagline"><%= product[:tagline] %></p>
         <p class="ds-product-desc"><%= product[:description] %></p>
+        <div class="lp-prod-detail-list mt-2">
+          <div><strong>Key benefits:</strong> <%= product[:benefits].first(2).join(" • ") %></div>
+          <div><strong>Use cases:</strong> <%= product[:use_cases].first(2).join(" • ") %></div>
+        </div>
       </div>
 
       <div class="ds-product-meta">
@@ -96,6 +100,10 @@
         <h3 class="ds-product-title"><%= product[:name] %></h3>
         <p class="ds-product-tagline"><%= product[:tagline] %></p>
         <p class="ds-product-desc"><%= product[:description] %></p>
+        <div class="lp-prod-detail-list mt-2">
+          <div><strong>Key benefits:</strong> <%= product[:benefits].first(2).join(" • ") %></div>
+          <div><strong>Use cases:</strong> <%= product[:use_cases].first(2).join(" • ") %></div>
+        </div>
       </div>
 
       <div class="ds-product-meta">

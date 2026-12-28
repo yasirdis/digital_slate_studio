@@ -1,66 +1,434 @@
-<% content_for :title, "DigitalSlate — Your clean slate for digital tools" %>
+<% content_for :title, "DigitalSlate — Digital Visiting Cards, Menus, Catalogues & Custom Solutions" %>
+<% content_for :meta_description, "Create digital visiting cards, product catalogues, restaurant QR menus, business pages, and custom digital experiences. Preview free before paying with flat honest pricing." %>
+<% content_for :main_class, "ds-main-landing" %>
 
-<section class="ds-hero-banner">
-  <span class="ds-badge ds-badge-active">Flat pricing starting at ₹10–₹20 • Zero auto-renewals</span>
-  <h1>Your clean slate for simple, honest digital tools.</h1>
-  <p>
-    Built for local shopkeepers, freelancers, students, and families. Build and preview your tool free before paying — no hidden fees, no surprise charges.
-  </p>
-  <div class="d-flex flex-wrap gap-2">
-    <%= link_to "Create Free Visiting Card", signup_path, class: "ds-btn ds-btn-teal" %>
-    <%= link_to "Browse #{VisitingCardThemes.count} Themes", themes_path, class: "ds-btn" %>
-    <% if @sample_card %>
-      <%= link_to "View Live Sample Card", public_card_path(@sample_card.slug), class: "ds-btn" %>
-    <% else %>
-      <%= link_to "Login", login_path, class: "ds-btn" %>
-    <% end %>
+<!-- 1. Hero Section — 3D Floating Multi-Product Stage -->
+<section class="lp-hero">
+  <div class="lp-hero-grid-bg" aria-hidden="true"></div>
+  <span class="lp-hero-orb lp-hero-orb-1" aria-hidden="true"></span>
+  <span class="lp-hero-orb lp-hero-orb-2" aria-hidden="true"></span>
+
+  <div class="lp-container">
+    <div class="lp-hero-inner">
+      <div>
+        <span class="lp-eyebrow dark">
+          Digital Solutions Platform • #01 Live at ₹20 / mo
+        </span>
+        <h1 class="lp-hero-title">
+          Your Business Deserves More Than <span class="lp-grad-text">Just a Website.</span>
+        </h1>
+        <p class="lp-hero-sub">
+          Create digital experiences that help your business connect with customers, showcase products, and grow online — starting with 105+ interactive Digital Visiting Cards and expanding into menus, catalogues, business pages, and custom solutions.
+        </p>
+
+        <div class="lp-hero-ctas">
+          <a href="#products" class="ds-btn ds-btn-teal">Explore Our Solutions →</a>
+          <a href="#custom-solutions" class="ds-btn lp-btn-ghost">Request a Custom Solution</a>
+          <%= link_to (logged_in? ? "Open Dashboard" : "Get Started / Sign Up"), (logged_in? ? dashboard_path : signup_path), class: "ds-btn lp-btn-ghost" %>
+        </div>
+
+        <div class="lp-hero-metrics">
+          <div>
+            <div class="lp-metric-val"><%= VisitingCardThemes.count %>+</div>
+            <div class="lp-metric-lbl">3D &amp; Classic Card Themes</div>
+          </div>
+          <div>
+            <div class="lp-metric-val"><%= AvatarLibrary.count %></div>
+            <div class="lp-metric-lbl">Local 2D &amp; 3D Avatars</div>
+          </div>
+          <div>
+            <div class="lp-metric-val">₹20 / mo</div>
+            <div class="lp-metric-lbl">Flat • Zero Auto-Renewal</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 3D Layered Product Preview Cluster -->
+      <div class="lp-3d-stage" aria-label="Interactive 3D preview of DigitalSlate products">
+        <div class="lp-3d-cluster">
+          <!-- Main: Digital Visiting Card -->
+          <div class="lp-float-card lp-float-main">
+            <span class="lp-mock-chip">#01 Available Now</span>
+            <div class="lp-mock-avatar">DS</div>
+            <div class="text-center fw-bold" style="font-size:15px;">Digital Visiting Card</div>
+            <div class="lp-mock-line short"></div>
+            <div class="lp-mock-btn-row">
+              <div class="lp-mock-pill">Call</div>
+              <div class="lp-mock-pill accent">WhatsApp</div>
+            </div>
+            <div class="lp-mock-line mt-3"></div>
+            <div class="lp-mock-line short"></div>
+          </div>
+
+          <!-- Top-Right: Product Catalogue -->
+          <div class="lp-float-card lp-float-catalog">
+            <span class="lp-mock-chip">Catalogue</span>
+            <div class="fw-bold" style="font-size:12px;">Product Page</div>
+            <div class="lp-mock-line"></div>
+            <div class="lp-mock-line short" style="margin:6px 0;"></div>
+          </div>
+
+          <!-- Bottom-Left: Privacy QR Tag -->
+          <div class="lp-float-card lp-float-qr text-center">
+            <span class="lp-mock-chip">Privacy QR</span>
+            <div class="lp-mini-qr" aria-hidden="true">
+              <span></span><span></span><span class="off"></span><span></span>
+              <span></span><span class="off"></span><span></span><span></span>
+              <span class="off"></span><span></span><span></span><span class="off"></span>
+              <span></span><span></span><span class="off"></span><span></span>
+            </div>
+            <div style="font-size:10px;font-weight:700;">Scan • No Phone Exposed</div>
+          </div>
+
+          <!-- Bottom-Right: QR Menu -->
+          <div class="lp-float-card lp-float-menu">
+            <span class="lp-mock-chip" style="background:#FEF3C7;color:#B45309;">QR Menu</span>
+            <div class="fw-bold" style="font-size:12px;">Cafe Specials</div>
+            <div class="lp-mock-line dark"></div>
+            <div class="lp-mock-line dark" style="width:74%;"></div>
+            <div class="lp-mock-line dark" style="width:52%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<div class="section-head">
-  <h2>Available &amp; Upcoming Tools</h2>
-  <span class="ds-hint">Modular, mobile-first, isolated tools</span>
-</div>
-
-<div class="ds-tool-grid">
-  <div class="ds-tool-card">
-    <div class="d-flex align-items-center justify-content-between">
-      <span class="ds-badge ds-badge-active">Live • #01</span>
-      <strong style="color: var(--ds-teal);">₹20 / mo</strong>
+<!-- 2. Digital Products Showcase (Single Source of Truth: PlatformProducts) -->
+<section class="lp-section" id="products">
+  <div class="lp-container">
+    <div class="lp-section-head lp-reveal">
+      <span class="lp-eyebrow">Our Solutions</span>
+      <h2 class="lp-h2">Modular Digital Products Built for Real Businesses</h2>
+      <p class="lp-lead">Start with what you need today and add more tools as your business grows. We clearly label what is available now, what is coming soon, and what we build custom.</p>
     </div>
-    <h3 class="h6 fw-bold mb-0 mt-1">Motion-Graphics Digital Visiting Card</h3>
-    <p class="ds-hint mb-2">Call, WhatsApp, Email, Maps, .vcf contact download, QR drawer, custom colors &amp; logo at <code>/c/:slug</code>.</p>
-    <%= link_to "Try Free Live Preview →", signup_path, class: "ds-btn ds-btn-primary ds-btn-sm mt-auto" %>
-  </div>
 
-  <div class="ds-tool-card">
-    <div class="d-flex align-items-center justify-content-between">
-      <span class="ds-badge ds-badge-draft">Coming Soon • #02</span>
-      <strong class="ds-hint">₹20 / mo</strong>
+    <div class="lp-products-grid">
+      <% @products.each do |product| %>
+        <% badge_class = product[:status] == :live ? "ds-badge-active" : (product[:status] == :custom ? "ds-badge-expired" : "ds-badge-draft") %>
+        <article class="lp-prod-card lp-reveal" style="--product-accent: <%= product[:accent] %>; --product-bg-soft: <%= product[:bg_soft] %>;">
+          <div class="ds-product-card-top">
+            <div class="ds-product-icon">
+              <%= platform_product_icon(product[:icon], size: 24) %>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+              <span class="ds-badge <%= badge_class %>"><%= product[:availability_label] %></span>
+              <span class="ds-product-price <%= 'muted' unless product[:status] == :live %>"><%= product[:price_label] %></span>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="ds-product-title"><%= product[:name] %></h3>
+            <p class="ds-product-tagline"><%= product[:tagline] %></p>
+            <p class="ds-product-desc"><%= product[:description] %></p>
+          </div>
+
+          <div class="lp-prod-detail-list">
+            <div><strong>Who it's for:</strong> <%= product[:who_for] %></div>
+            <div><strong>Problem solved:</strong> <%= product[:problem] %></div>
+            <ul class="lp-prod-benefits">
+              <% product[:benefits].each do |b| %>
+                <li><%= b %></li>
+              <% end %>
+            </ul>
+            <div class="ds-hint"><strong>How to start:</strong> <%= product[:how_to_start] %></div>
+          </div>
+
+          <div class="mt-auto pt-2 d-flex gap-2 flex-wrap">
+            <% if product[:status] == :live %>
+              <%= link_to "Get Started →", (logged_in? ? visiting_cards_path : signup_path), class: "ds-btn ds-btn-primary ds-btn-sm flex-fill" %>
+              <%= link_to "Browse #{VisitingCardThemes.count} Themes", themes_path, class: "ds-btn ds-btn-sm" %>
+              <% if @sample_card %>
+                <%= link_to "Live Sample", public_card_path(@sample_card.slug), class: "ds-btn ds-btn-sm" %>
+              <% end %>
+            <% elsif product[:status] == :custom %>
+              <a href="#custom-solutions" class="ds-btn ds-btn-dark ds-btn-sm flex-fill">Request Customization →</a>
+            <% else %>
+              <a href="#custom-solutions" class="ds-btn ds-btn-sm flex-fill">Request Early Access / Custom Build</a>
+            <% end %>
+          </div>
+        </article>
+      <% end %>
     </div>
-    <h3 class="h6 fw-bold mb-0 mt-1">QR Menus</h3>
-    <p class="ds-hint mb-0">Fast mobile menus for cafes, bakeries, and restaurants hosted at <code>/m/:slug</code>.</p>
-  </div>
 
-  <div class="ds-tool-card">
-    <div class="d-flex align-items-center justify-content-between">
-      <span class="ds-badge ds-badge-draft">Coming Soon • #03</span>
-      <strong class="ds-hint">₹10–₹20</strong>
+    <!-- Live Theme Strip Preview -->
+    <div class="mt-5 lp-reveal">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+        <div>
+          <h3 class="h5 fw-bold mb-1">Preview #01 Digital Visiting Card Themes</h3>
+          <p class="ds-hint mb-0">From 3D holographic &amp; flip cards to minimal corporate stationery.</p>
+        </div>
+        <%= link_to "Explore All #{VisitingCardThemes.count} Themes →", themes_path, class: "ds-btn ds-btn-primary ds-btn-sm" %>
+      </div>
+      <div class="lp-theme-strip">
+        <% @featured_themes.each do |theme| %>
+          <%= link_to themes_path(theme: theme[:id]), class: "lp-theme-swatch-card", style: "background: linear-gradient(145deg, #{theme[:primary]}, #{theme[:accent]});" do %>
+            <span class="lp-mock-chip align-self-start"><%= theme[:badge] || "THEME" %></span>
+            <div>
+              <div class="fw-bold" style="font-size:13px;"><%= theme[:name] %></div>
+              <div style="font-size:10px;opacity:0.84;"><%= VisitingCardThemes.category_label(theme[:category]) %></div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
     </div>
-    <h3 class="h6 fw-bold mb-0 mt-1">Event Invites</h3>
-    <p class="ds-hint mb-0">Clean shareable invitations with map directions &amp; RSVP hosted at <code>/e/:slug</code>.</p>
   </div>
+</section>
 
-  <div class="ds-tool-card">
-    <div class="d-flex align-items-center justify-content-between">
-      <span class="ds-badge ds-badge-draft">Planned • #04</span>
-      <strong class="ds-hint">₹10–₹20</strong>
+<!-- 3. Real-World Use Cases & Vehicle Parking Privacy QR Workflow -->
+<section class="lp-section lp-section-alt" id="use-cases">
+  <div class="lp-container">
+    <div class="lp-section-head lp-reveal">
+      <span class="lp-eyebrow teal">Real-World Use Cases</span>
+      <h2 class="lp-h2">See What Businesses &amp; Individuals Achieve</h2>
+      <p class="lp-lead">Practical digital workflows that remove friction, protect privacy, and eliminate unnecessary printing costs.</p>
     </div>
-    <h3 class="h6 fw-bold mb-0 mt-1">Resumes &amp; Invoices</h3>
-    <p class="ds-hint mb-0">Clean, printable single-page resumes and simple invoices for students and freelancers.</p>
-  </div>
-</div>
 
-<div class="ds-trust-strip mt-4">
-  Free live preview before paying • Flat ₹20/mo for #01 Digital Visiting Card • Manual renewal only (no auto-debit)
-</div>
+    <div class="lp-usecase-grid lp-reveal">
+      <div class="lp-usecase-card">
+        <span class="ds-badge ds-badge-active mb-2">Available Now</span>
+        <h3 class="h6 fw-bold mb-2">Digital Visiting Cards</h3>
+        <ul class="lp-prod-benefits">
+          <li>Share complete contact details instantly via QR or link.</li>
+          <li>Let customers save your contact directly as a `.vcf` file.</li>
+          <li>Display services, products, hours, GST &amp; social profiles.</li>
+          <li>Share across WhatsApp, email signatures &amp; shop counters.</li>
+          <li>Update anytime without reprinting a single card.</li>
+        </ul>
+      </div>
+      <div class="lp-usecase-card">
+        <span class="ds-badge ds-badge-draft mb-2">Coming Soon • Custom Available</span>
+        <h3 class="h6 fw-bold mb-2">Product Pages &amp; Catalogues</h3>
+        <ul class="lp-prod-benefits">
+          <li>Replace messy chat photo dumps with one clean product link.</li>
+          <li>Display pricing, categories, and clear product descriptions.</li>
+          <li>Let buyers tap once to inquire directly about an item.</li>
+        </ul>
+      </div>
+      <div class="lp-usecase-card">
+        <span class="ds-badge ds-badge-draft mb-2">Coming Soon • Custom Available</span>
+        <h3 class="h6 fw-bold mb-2">Restaurant &amp; Cafe QR Menus</h3>
+        <ul class="lp-prod-benefits">
+          <li>Place scannable QR stands on every dining table or counter.</li>
+          <li>Update daily specials and item prices in seconds.</li>
+          <li>Keep menus clean, readable, and mobile-friendly.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Dedicated Highlight: Vehicle Parking Contact / Privacy QR Solution -->
+    <div class="lp-parking-showcase lp-reveal">
+      <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+          <span class="lp-eyebrow dark mb-2">Featured Custom QR Concept</span>
+          <h3 class="h4 fw-bold mb-2">Vehicle Parking Contact &amp; Privacy QR Solution</h3>
+          <p class="mb-0" style="color:#CBD5E1;max-width:680px;font-size:14px;line-height:1.55;">
+            Stop sticking your personal phone number on your windshield. A DigitalSlate QR privacy tag lets anyone contact you if a vehicle is blocked — <strong>without exposing your personal phone number publicly.</strong>
+          </p>
+        </div>
+        <a href="#custom-solutions" class="ds-btn ds-btn-teal ds-btn-sm">Request This Solution →</a>
+      </div>
+
+      <div class="lp-flow-steps">
+        <div class="lp-flow-step">
+          <div class="lp-flow-num">1</div>
+          <h4>Place QR Tag on Vehicle</h4>
+          <p>Stick a compact DigitalSlate QR tag inside your car windshield or bike visor.</p>
+        </div>
+        <div class="lp-flow-step">
+          <div class="lp-flow-num">2</div>
+          <h4>Affected Person Scans</h4>
+          <p>If another vehicle is blocked or parked incorrectly, they scan the tag with any phone camera.</p>
+        </div>
+        <div class="lp-flow-step">
+          <div class="lp-flow-num">3</div>
+          <h4>Private Alert Sent</h4>
+          <p>They trigger a quick message or masked contact request — no personal number shown on screen.</p>
+        </div>
+        <div class="lp-flow-step">
+          <div class="lp-flow-num">4</div>
+          <h4>Safe, Fast Resolution</h4>
+          <p>The owner responds and moves the vehicle promptly while keeping personal contact data private.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. How It Works & Why Choose DigitalSlate -->
+<section class="lp-section" id="how-it-works">
+  <div class="lp-container">
+    <div class="lp-section-head lp-reveal">
+      <span class="lp-eyebrow">How It Works</span>
+      <h2 class="lp-h2">Go Live in Three Simple Steps</h2>
+      <p class="lp-lead">No coding, no complicated builders, and free live preview before you pay.</p>
+    </div>
+
+    <div class="lp-steps-3 lp-reveal">
+        <div class="lp-step-box">
+        <span class="lp-step-index">Step 1</span>
+        <h3 class="mb-2">Choose Your Tool &amp; Theme</h3>
+        <p class="ds-hint mb-0">Select Digital Visiting Cards today and pick from <%= VisitingCardThemes.count %>+ 3D, animated, professional, or classic themes.</p>
+      </div>
+      <div class="lp-step-box">
+        <span class="lp-step-index">Step 2</span>
+        <h3 class="mb-2">Add Details &amp; Preview Free</h3>
+        <p class="ds-hint mb-0">Upload and adjust your logo, pick a 2D/3D avatar, add services and social links, and toggle features live.</p>
+      </div>
+      <div class="lp-step-box">
+        <span class="lp-step-index">Step 3</span>
+        <h3 class="mb-2">Publish &amp; Share Anywhere</h3>
+        <p class="ds-hint mb-0">Activate for flat ₹20/mo (manual renewal, zero auto-debit) and share your link or QR code everywhere.</p>
+      </div>
+    </div>
+
+    <div class="lp-section-head lp-reveal mt-5 pt-3" id="why-us">
+      <span class="lp-eyebrow teal">Why DigitalSlate</span>
+      <h2 class="lp-h2">Built Around Simplicity, Honesty &amp; Control</h2>
+    </div>
+
+    <div class="lp-why-grid lp-reveal">
+      <div class="lp-why-card">
+        <h3 class="mb-2">Honest Flat Pricing</h3>
+        <p class="ds-hint mb-0">Preview everything free before paying. Manual renewals only — zero surprise auto-renewals or hidden fees.</p>
+      </div>
+      <div class="lp-why-card">
+        <h3 class="mb-2">Mobile-First &amp; Fast</h3>
+        <p class="ds-hint mb-0">Pure lightweight HTML, CSS 3D motion &amp; local assets — loads fast even on everyday smartphones.</p>
+      </div>
+      <div class="lp-why-card">
+        <h3 class="mb-2">Privacy &amp; Security First</h3>
+        <p class="ds-hint mb-0">Feature flags let you hide fields anytime without losing data, backed by encrypted passwords and safe uploads.</p>
+      </div>
+      <div class="lp-why-card">
+        <h3 class="mb-2">Customizable to Your Needs</h3>
+        <p class="ds-hint mb-0">Need something tailored? Request custom features, layouts, or completely new workflows directly from us.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. About Us, Mission & Vision -->
+<section class="lp-section lp-section-dark" id="about">
+  <div class="lp-container lp-reveal">
+    <div class="lp-section-head">
+      <span class="lp-eyebrow dark">About DigitalSlate</span>
+      <h2 class="lp-h2">Simplifying Digital Presence for Everyday Businesses</h2>
+      <p class="lp-lead">
+        DigitalSlate builds modular, practical digital tools that help local shopkeepers, freelancers, professionals, students, and families communicate clearly and look professional online — without high agency costs or bloated software.
+      </p>
+    </div>
+
+    <div class="lp-mission-grid">
+      <div class="lp-mission-card">
+        <h3 class="h5 fw-bold mb-2">Our Mission</h3>
+        <p class="mb-0" style="color:#E2E8F0;line-height:1.6;">
+          "To make useful, affordable and customizable digital solutions accessible to businesses of every size."
+        </p>
+      </div>
+      <div class="lp-mission-card">
+        <h3 class="h5 fw-bold mb-2">Our Vision</h3>
+        <p class="mb-0" style="color:#E2E8F0;line-height:1.6;">
+          A single, clean digital slate where any business or individual can launch, update, and tailor the exact digital tools they need — from visiting cards and QR menus to privacy-first contact tags.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Custom Solutions, Feature Requests & Contact Form -->
+<section class="lp-section lp-section-alt" id="custom-solutions">
+  <div class="lp-container">
+    <div class="lp-custom-grid lp-reveal">
+      <div>
+        <span class="lp-eyebrow">Custom Development &amp; Contact</span>
+        <h2 class="lp-h2">Your Idea. Your Requirements. Our Digital Solutions.</h2>
+        <p class="lp-lead mb-4">
+          DigitalSlate isn't limited to predefined templates. We customize existing tools, add new features, and discuss custom digital products matched to your scope and budget.
+        </p>
+
+        <div class="d-flex flex-column gap-3">
+          <div class="lp-why-card">
+            <h3 class="h6 fw-bold mb-1">Customize Existing Products</h3>
+            <p class="ds-hint mb-0">Request bespoke visiting card layouts, branding, team deployments, or workflow integrations.</p>
+          </div>
+          <div class="lp-why-card">
+            <h3 class="h6 fw-bold mb-1">Suggest New Features</h3>
+            <p class="ds-hint mb-0">Have an idea that would help your business? Tell us — user feedback shapes our roadmap directly.</p>
+          </div>
+          <div class="lp-why-card" id="contact">
+            <h3 class="h6 fw-bold mb-1">Careers &amp; General Contact</h3>
+            <p class="ds-hint mb-0">Use the form beside this message for project discussions, support, or <%= link_to "Careers & Collaboration", careers_path %>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-surface ds-panel-pad">
+        <h3 class="h5 fw-bold mb-1">Request Customization or Send a Message</h3>
+        <p class="ds-hint mb-3">Share your basic details and requirements — we'll review and get back to you.</p>
+
+        <%= form_with model: @enquiry, url: enquiries_path, local: true do |f| %>
+          <div class="ds-field-grid">
+            <div class="ds-field ds-field-full">
+              <%= f.label :enquiry_type, "How can we help?" %>
+              <%= f.select :enquiry_type,
+                           options_for_select(Enquiry::ENQUIRY_TYPE_LABELS.map { |k, v| [v, k] }, @enquiry.enquiry_type),
+                           {},
+                           class: "ds-input" %>
+            </div>
+            <div class="ds-field">
+              <%= f.label :name, "Your Name" %>
+              <%= f.text_field :name, class: "ds-input", required: true, placeholder: "Full name" %>
+            </div>
+            <div class="ds-field">
+              <%= f.label :contact_info, "Email or Phone / WhatsApp" %>
+              <%= f.text_field :contact_info, class: "ds-input", required: true, placeholder: "Email or phone number" %>
+            </div>
+            <div class="ds-field ds-field-full">
+              <%= f.label :business_type, "Business Type (Optional)" %>
+              <%= f.text_field :business_type, class: "ds-input", placeholder: "e.g., Cafe, Clinic, Agency, Vehicle Owner, Freelancer" %>
+            </div>
+            <div class="ds-field ds-field-full">
+              <%= f.label :message, "Requirements / Feature Idea / Message" %>
+              <%= f.text_area :message, rows: 4, class: "ds-input", required: true, minlength: 10, placeholder: "Describe the digital solution, customization, or feature you'd like..." %>
+            </div>
+          </div>
+          <%= f.submit "Submit Request", class: "ds-btn ds-btn-primary ds-btn-block" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. FAQ Section -->
+<section class="lp-section" id="faq">
+  <div class="lp-container lp-reveal">
+    <div class="lp-section-head">
+      <span class="lp-eyebrow teal">FAQ</span>
+      <h2 class="lp-h2">Frequently Asked Questions</h2>
+    </div>
+
+    <div class="lp-faq-list">
+      <details class="lp-faq-item">
+        <summary>Is DigitalSlate free to preview before paying?</summary>
+        <p>Yes. You can sign up, pick any of our <%= VisitingCardThemes.count %>+ themes, add your details, logo, avatar, and social links, and preview your card completely free before choosing to pay.</p>
+      </details>
+      <details class="lp-faq-item">
+        <summary>Are there automatic renewals or hidden charges?</summary>
+        <p>No. Our #01 Digital Visiting Card is flat ₹20/month with manual renewals only. We never auto-debit your account or hide extra fees.</p>
+      </details>
+      <details class="lp-faq-item">
+        <summary>Can I change my theme, logo, or details after creating my card?</summary>
+        <p>Yes. Edit your card anytime, switch between themes, adjust your logo shape (`Circle`, `Square`, or `Rectangle`), toggle features on or off without losing data, and updates go live immediately.</p>
+      </details>
+      <details class="lp-faq-item">
+        <summary>Are Product Pages and Restaurant Menus live today?</summary>
+        <p>Digital Visiting Cards (#01) is live today. Product Pages, Restaurant QR Menus, Business Pages, and Event Invites are labeled Coming Soon — or you can request an early custom build using the form above.</p>
+      </details>
+      <details class="lp-faq-item">
+        <summary>Can I request a custom feature like the Vehicle Privacy QR tag?</summary>
+        <p>Absolutely. Use the Request Customization form to share your idea, scope, and budget, and we'll discuss the right solution for you.</p>
+      </details>
+    </div>
+  </div>
+</section>

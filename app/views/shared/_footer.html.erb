@@ -1,6 +1,63 @@
-<footer class="ds-site-footer">
-  <div class="d-inline-flex align-items-center justify-content-center gap-2 flex-wrap">
-    <%= render "shared/logo", variant: :icon, size: 16 %>
-    <span><strong>DigitalSlate</strong> — Your clean slate for digital tools. Transparent flat pricing, zero auto-renewals.</span>
+<footer class="ds-footer-rich">
+  <div class="ds-footer-grid">
+    <div>
+      <%= link_to(logged_in? ? dashboard_path : root_path, class: "ds-footer-brand", aria: { label: "DigitalSlate Home" }) do %>
+        <%= render "shared/logo", variant: :icon, size: 42, css_class: "ds-footer-logo-icon" %>
+        <span class="ds-footer-wordmark">DigitalSlate</span>
+      <% end %>
+      <p class="ds-footer-desc">
+        Simple, affordable, and customizable digital solutions for everyday businesses — starting with Digital Visiting Cards and growing with your ideas.
+      </p>
+      <div class="ds-footer-socials" aria-label="Connect with DigitalSlate">
+        <% %w[linkedin instagram x youtube whatsapp].each do |platform| %>
+          <% info = SocialPlatforms.find(platform) %>
+          <% next unless info %>
+          <a href="<%= root_path(anchor: 'custom-solutions') %>"
+             class="ds-footer-social-btn"
+             title="<%= info[:label] %> (official link coming soon — contact us)"
+             aria-label="<%= info[:label] %>">
+            <%= social_platform_icon(platform: platform, size: 16) %>
+          </a>
+        <% end %>
+      </div>
+    </div>
+
+    <div>
+      <h4 class="ds-footer-heading">Products</h4>
+      <ul class="ds-footer-links">
+        <li><%= link_to "Digital Visiting Cards (#01)", (logged_in? ? visiting_cards_path : themes_path) %></li>
+        <li><%= link_to "Browse #{VisitingCardThemes.count} Card Themes", themes_path %></li>
+        <li><%= link_to "Product Pages (Soon)", root_path(anchor: "products") %></li>
+        <li><%= link_to "Restaurant Menus (Soon)", root_path(anchor: "products") %></li>
+        <li><%= link_to "Custom Solutions", root_path(anchor: "custom-solutions") %></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="ds-footer-heading">Company</h4>
+      <ul class="ds-footer-links">
+        <li><%= link_to "About Us", root_path(anchor: "about") %></li>
+        <li><%= link_to "Use Cases", root_path(anchor: "use-cases") %></li>
+        <li><%= link_to "How It Works", root_path(anchor: "how-it-works") %></li>
+        <li><%= link_to "Careers", careers_path %></li>
+        <li><%= link_to "FAQ", root_path(anchor: "faq") %></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="ds-footer-heading">Support &amp; Legal</h4>
+      <ul class="ds-footer-links">
+        <li><%= link_to "Contact Us", root_path(anchor: "custom-solutions") %></li>
+        <li><%= link_to "Request Customization", root_path(anchor: "custom-solutions") %></li>
+        <li><%= link_to "Privacy Policy", privacy_path %></li>
+        <li><%= link_to "Terms & Conditions", terms_path %></li>
+        <li><span style="font-size:12px;color:#64748B;">Official contact email: configure via app settings</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="ds-footer-bottom">
+    <span>&copy; <%= Time.current.year %> DigitalSlate. All rights reserved.</span>
+    <span>Transparent flat pricing • Free preview before payment • Zero auto-renewals</span>
   </div>
 </footer>

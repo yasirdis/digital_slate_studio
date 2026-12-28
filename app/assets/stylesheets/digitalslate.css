@@ -51,12 +51,12 @@ body.ds-body {
   position: sticky;
   top: 0;
   z-index: 50;
-  padding: 12px 20px;
+  padding: 10px 20px;
   box-shadow: var(--shadow-sm);
 }
 
 .ds-header-inner {
-  max-width: 1140px;
+  max-width: 1180px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -68,15 +68,50 @@ body.ds-body {
 .brand-lockup {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  height: 48px;
+  overflow: hidden;
+  flex-shrink: 0;
+  line-height: 0;
   text-decoration: none;
   color: var(--ds-navy);
 }
 
 .ds-logo-img {
-  height: 36px;
+  height: 112px;
   width: auto;
+  max-width: none;
+  flex-shrink: 0;
   display: block;
+  object-fit: contain;
+  margin: 0 -10px;
+  mix-blend-mode: multiply;
+}
+
+@media (max-width: 768px) {
+  .ds-header {
+    padding: 10px 16px;
+  }
+
+  .brand-lockup {
+    height: 42px;
+  }
+
+  .ds-logo-img {
+    height: 98px;
+    margin: 0 -8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-lockup {
+    height: 36px;
+  }
+
+  .ds-logo-img {
+    height: 84px;
+    margin: 0 -7px;
+  }
 }
 
 .ds-quick-nav {

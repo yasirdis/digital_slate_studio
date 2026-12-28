@@ -1,4 +1,5 @@
 <%# Reusable 105-Theme Selection Library Gallery %>
+<%= render "shared/theme_fonts" unless content_for?(:theme_fonts) %>
 <% selected_id = local_assigns.fetch(:selected_theme_id, "slate") %>
 <% mode = local_assigns.fetch(:mode, :flow) # :flow (inside /visiting_cards/new) | :standalone (/themes) | :edit (switching existing card) %>
 <% edit_card = local_assigns[:card] %>

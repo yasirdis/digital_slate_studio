@@ -1,0 +1,41 @@
+<% content_for :title, "Careers — DigitalSlate" %>
+
+<div class="ds-legal-wrap ds-surface ds-panel-pad">
+  <div class="mb-3">
+    <%= link_to "← Back to Home", root_path, class: "ds-btn ds-btn-sm" %>
+  </div>
+  <span class="ds-badge ds-badge-draft mb-2">Careers &amp; Collaboration</span>
+  <h1 class="h3 fw-bold mb-2">Build practical digital tools with us.</h1>
+  <p class="ds-hint mb-4">
+    DigitalSlate is focused on honest, affordable, mobile-first software for everyday businesses. We welcome introductions from Rails developers, UI/UX designers, motion designers, and local-business advocates.
+  </p>
+
+  <div class="ds-info-card mb-4" style="--card-accent: var(--ds-cobalt);">
+    <div class="ds-info-card-title">Current Openings</div>
+    <p class="ds-info-card-text">We don't have formal job postings listed yet, but we're always happy to hear from builders who care about clean UX and practical impact.</p>
+  </div>
+
+  <%= form_with model: @enquiry, url: enquiries_path, local: true do |f| %>
+    <%= f.hidden_field :enquiry_type, value: "contact" %>
+    <%= f.hidden_field :subject, value: "Careers / Collaboration" %>
+    <div class="ds-field-grid">
+      <div class="ds-field">
+        <%= f.label :name, "Your Name" %>
+        <%= f.text_field :name, class: "ds-input", required: true, placeholder: "Full name" %>
+      </div>
+      <div class="ds-field">
+        <%= f.label :contact_info, "Email or Phone" %>
+        <%= f.text_field :contact_info, class: "ds-input", required: true, placeholder: "How can we reach you?" %>
+      </div>
+      <div class="ds-field ds-field-full">
+        <%= f.label :business_type, "Area of Interest" %>
+        <%= f.text_field :business_type, class: "ds-input", placeholder: "e.g., Design, Rails Engineering, Sales, Content" %>
+      </div>
+      <div class="ds-field ds-field-full">
+        <%= f.label :message, "Tell us about yourself & links to your work" %>
+        <%= f.text_area :message, rows: 4, class: "ds-input", required: true, minlength: 10, placeholder: "Share a brief intro and what you'd love to build..." %>
+      </div>
+    </div>
+    <%= f.submit "Send Introduction", class: "ds-btn ds-btn-primary" %>
+  <% end %>
+</div>

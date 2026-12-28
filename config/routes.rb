@@ -3,6 +3,10 @@ Rails.application.routes.draw do
 
   scope module: :consumers do
     root "pages#home"
+    get "privacy", to: "pages#privacy", as: :privacy
+    get "terms", to: "pages#terms", as: :terms
+    get "careers", to: "pages#careers", as: :careers
+    resources :enquiries, only: %i[create]
 
     # Authentication
     get "signup", to: "registrations#new", as: :signup
