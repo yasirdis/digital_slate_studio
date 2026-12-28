@@ -12,6 +12,7 @@
         <%= link_to "Settings", settings_path, class: "ds-nav-pill #{'active' if controller_name == 'settings'}" %>
       <% else %>
         <%= link_to "Home", root_path, class: "ds-nav-pill #{'active' if controller_name == 'pages'}" %>
+        <%= link_to "Solutions", root_path(anchor: "products"), class: "ds-nav-pill #{'active' if controller_name == 'products'}" %>
         <%= link_to "Themes (#{VisitingCardThemes.count})", themes_path, class: "ds-nav-pill #{'active' if controller_name == 'visiting_cards' && action_name == 'themes'}" %>
         <%= link_to "Login", login_path, class: "ds-nav-pill #{'active' if controller_name == 'sessions'}" %>
         <%= link_to "Sign Up", signup_path, class: "ds-nav-pill #{'active' if controller_name == 'registrations'}" %>

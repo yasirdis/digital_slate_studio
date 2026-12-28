@@ -25,11 +25,11 @@
     <div>
       <h4 class="ds-footer-heading">Products</h4>
       <ul class="ds-footer-links">
-        <li><%= link_to "Digital Visiting Cards (#01)", (logged_in? ? visiting_cards_path : themes_path) %></li>
+        <li><%= link_to "Digital Visiting Cards", product_path("digital-visiting-cards") %></li>
+        <li><%= link_to "Digital Product Pages", product_path("digital-product-pages") %></li>
+        <li><%= link_to "Restaurant Digital Menus", product_path("restaurant-digital-menus") %></li>
+        <li><%= link_to "Custom Digital Solutions", product_path("custom-solutions") %></li>
         <li><%= link_to "Browse #{VisitingCardThemes.count} Card Themes", themes_path %></li>
-        <li><%= link_to "Product Pages (Soon)", root_path(anchor: "products") %></li>
-        <li><%= link_to "Restaurant Menus (Soon)", root_path(anchor: "products") %></li>
-        <li><%= link_to "Custom Solutions", root_path(anchor: "custom-solutions") %></li>
       </ul>
     </div>
 

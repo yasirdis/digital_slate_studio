@@ -94,83 +94,19 @@
   </div>
 </section>
 
-<!-- 2. Digital Products Showcase (Single Source of Truth: PlatformProducts) -->
-<section class="lp-section" id="products">
+<!-- 2. Our Solutions — 3D Animated Product Showcase -->
+<section class="lp-section pd-solutions-section" id="products">
   <div class="lp-container">
     <div class="lp-section-head lp-reveal">
       <span class="lp-eyebrow">Our Solutions</span>
-      <h2 class="lp-h2">Modular Digital Products Built for Real Businesses</h2>
-      <p class="lp-lead">Start with what you need today and add more tools as your business grows. We clearly label what is available now, what is coming soon, and what we build custom.</p>
+      <h2 class="lp-h2">Digital Products Built to Grow With You</h2>
+      <p class="lp-lead">Explore our lightweight digital tools below. Open any solution to view full features, interactive previews, pricing, and customization options.</p>
     </div>
 
-    <div class="lp-products-grid">
+    <div class="pd-showcase-grid">
       <% @products.each do |product| %>
-        <% badge_class = product[:status] == :live ? "ds-badge-active" : (product[:status] == :custom ? "ds-badge-expired" : "ds-badge-draft") %>
-        <article class="lp-prod-card lp-reveal" style="--product-accent: <%= product[:accent] %>; --product-bg-soft: <%= product[:bg_soft] %>;">
-          <div class="ds-product-card-top">
-            <div class="ds-product-icon">
-              <%= platform_product_icon(product[:icon], size: 24) %>
-            </div>
-            <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
-              <span class="ds-badge <%= badge_class %>"><%= product[:availability_label] %></span>
-              <span class="ds-product-price <%= 'muted' unless product[:status] == :live %>"><%= product[:price_label] %></span>
-            </div>
-          </div>
-
-          <div>
-            <h3 class="ds-product-title"><%= product[:name] %></h3>
-            <p class="ds-product-tagline"><%= product[:tagline] %></p>
-            <p class="ds-product-desc"><%= product[:description] %></p>
-          </div>
-
-          <div class="lp-prod-detail-list">
-            <div><strong>Who it's for:</strong> <%= product[:who_for] %></div>
-            <div><strong>Problem solved:</strong> <%= product[:problem] %></div>
-            <ul class="lp-prod-benefits">
-              <% product[:benefits].each do |b| %>
-                <li><%= b %></li>
-              <% end %>
-            </ul>
-            <div class="ds-hint"><strong>How to start:</strong> <%= product[:how_to_start] %></div>
-          </div>
-
-          <div class="mt-auto pt-2 d-flex gap-2 flex-wrap">
-            <% if product[:status] == :live %>
-              <%= link_to "Get Started →", (logged_in? ? visiting_cards_path : signup_path), class: "ds-btn ds-btn-primary ds-btn-sm flex-fill" %>
-              <%= link_to "Browse #{VisitingCardThemes.count} Themes", themes_path, class: "ds-btn ds-btn-sm" %>
-              <% if @sample_card %>
-                <%= link_to "Live Sample", public_card_path(@sample_card.slug), class: "ds-btn ds-btn-sm" %>
-              <% end %>
-            <% elsif product[:status] == :custom %>
-              <a href="#custom-solutions" class="ds-btn ds-btn-dark ds-btn-sm flex-fill">Request Customization →</a>
-            <% else %>
-              <a href="#custom-solutions" class="ds-btn ds-btn-sm flex-fill">Request Early Access / Custom Build</a>
-            <% end %>
-          </div>
-        </article>
+        <%= render "shared/products/product_card", product: product %>
       <% end %>
-    </div>
-
-    <!-- Live Theme Strip Preview -->
-    <div class="mt-5 lp-reveal">
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-        <div>
-          <h3 class="h5 fw-bold mb-1">Preview #01 Digital Visiting Card Themes</h3>
-          <p class="ds-hint mb-0">From 3D holographic &amp; flip cards to minimal corporate stationery.</p>
-        </div>
-        <%= link_to "Explore All #{VisitingCardThemes.count} Themes →", themes_path, class: "ds-btn ds-btn-primary ds-btn-sm" %>
-      </div>
-      <div class="lp-theme-strip">
-        <% @featured_themes.each do |theme| %>
-          <%= link_to themes_path(theme: theme[:id]), class: "lp-theme-swatch-card", style: "background: linear-gradient(145deg, #{theme[:primary]}, #{theme[:accent]});" do %>
-            <span class="lp-mock-chip align-self-start"><%= theme[:badge] || "THEME" %></span>
-            <div>
-              <div class="fw-bold" style="font-size:13px;"><%= theme[:name] %></div>
-              <div style="font-size:10px;opacity:0.84;"><%= VisitingCardThemes.category_label(theme[:category]) %></div>
-            </div>
-          <% end %>
-        <% end %>
-      </div>
     </div>
   </div>
 </section>
@@ -341,29 +277,31 @@
   <div class="lp-container">
     <div class="lp-custom-grid lp-reveal">
       <div>
-        <span class="lp-eyebrow">Custom Development &amp; Contact</span>
+        <span class="lp-eyebrow">Custom Solutions</span>
         <h2 class="lp-h2">Your Idea. Your Requirements. Our Digital Solutions.</h2>
         <p class="lp-lead mb-4">
-          DigitalSlate isn't limited to predefined templates. We customize existing tools, add new features, and discuss custom digital products matched to your scope and budget.
+          DigitalSlate isn't limited to fixed templates. We tailor products around how your business actually works — with clear scope and honest discussion before you commit.
         </p>
 
-        <div class="d-flex flex-column gap-3">
-          <div class="lp-why-card">
-            <h3 class="h6 fw-bold mb-1">Customize Existing Products</h3>
-            <p class="ds-hint mb-0">Request bespoke visiting card layouts, branding, team deployments, or workflow integrations.</p>
-          </div>
-          <div class="lp-why-card">
-            <h3 class="h6 fw-bold mb-1">Suggest New Features</h3>
-            <p class="ds-hint mb-0">Have an idea that would help your business? Tell us — user feedback shapes our roadmap directly.</p>
-          </div>
-          <div class="lp-why-card" id="contact">
-            <h3 class="h6 fw-bold mb-1">Careers &amp; General Contact</h3>
-            <p class="ds-hint mb-0">Use the form beside this message for project discussions, support, or <%= link_to "Careers & Collaboration", careers_path %>.</p>
-          </div>
+        <ul class="pd-check-list mb-4">
+          <li>Existing products can be customized with tailored layouts, fields, or branding.</li>
+          <li>Customers can request additional features or specialized QR workflows.</li>
+          <li>New ideas and feature suggestions are always welcome on our roadmap.</li>
+          <li>Pricing depends on the requested functionality and overall project scope.</li>
+          <li>Discuss your requirements upfront with zero obligation before proceeding.</li>
+        </ul>
+
+        <div class="d-flex flex-wrap gap-2">
+          <a href="#enquiry-form-card" class="ds-btn ds-btn-primary" data-focus-target="enquiry_name">Request Customization →</a>
+          <%= link_to "Explore Custom Solutions", product_path("custom-solutions"), class: "ds-btn" %>
         </div>
+
+        <p class="ds-hint mt-4 mb-0" id="contact">
+          Looking to collaborate or join the team? Visit <%= link_to "Careers & Collaboration", careers_path %>.
+        </p>
       </div>
 
-      <div class="ds-surface ds-panel-pad">
+      <div class="ds-surface ds-panel-pad" id="enquiry-form-card">
         <h3 class="h5 fw-bold mb-1">Request Customization or Send a Message</h3>
         <p class="ds-hint mb-3">Share your basic details and requirements — we'll review and get back to you.</p>
 

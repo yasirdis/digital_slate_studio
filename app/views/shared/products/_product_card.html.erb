@@ -1,0 +1,33 @@
+<%# Clean, spacious homepage 3D showcase product card.
+    Contains ONLY: 3D animated illustration, product name, availability status,
+    one short description, and Learn More link. %>
+<% badge_class = case product[:status]
+                 when :live then "ds-badge-active"
+                 when :custom then "pd-badge-custom"
+                 else "ds-badge-draft"
+                 end %>
+
+<article class="pd-showcase-card lp-reveal"
+         style="--pd-accent: <%= product[:accent] %>; --pd-bg-soft: <%= product[:bg_soft] %>;">
+  <div class="pd-showcase-visual">
+    <%= render "shared/products/illustration", product: product, size: "card" %>
+  </div>
+
+  <div class="pd-showcase-content">
+    <div class="pd-showcase-head">
+      <h3 class="pd-showcase-title"><%= product[:name] %></h3>
+      <span class="ds-badge <%= badge_class %> pd-showcase-badge"><%= product[:availability_label] %></span>
+    </div>
+
+    <p class="pd-showcase-desc"><%= product[:short_description] %></p>
+
+    <div class="pd-showcase-footer">
+      <%= link_to product_path(product[:slug]), class: "pd-learn-more" do %>
+        <span>Learn More</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+        </svg>
+      <% end %>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,240 @@
+<%# Reusable pure CSS 3D + optimized inline SVG product illustration.
+    Locals: product (Hash), size ("card" or "hero") %>
+<% stage_size = local_assigns.fetch(:size, "card") %>
+<% kind = product[:illustration].to_s %>
+
+<div class="pd-illus-stage pd-illus-<%= stage_size %> pd-3d-tilt"
+     style="--pd-accent: <%= product[:accent] %>; --pd-accent-2: <%= product[:accent_secondary] || product[:accent] %>;"
+     aria-hidden="true">
+  <div class="pd-illus-glow"></div>
+  <div class="pd-illus-pedestal"></div>
+
+  <div class="pd-illus-rig">
+    <% case kind %>
+    <% when "visiting_card_3d" %>
+      <!-- 3D Smartphone displaying Digital Visiting Card -->
+      <div class="pd-phone pd-phone-vc">
+        <div class="pd-phone-notch"></div>
+        <div class="pd-phone-screen pd-vc-screen">
+          <div class="pd-vc-hero">
+            <span class="pd-vc-dot"></span>
+            <div class="pd-vc-avatar">DS</div>
+            <div class="pd-vc-name-bar"></div>
+            <div class="pd-vc-sub-bar"></div>
+          </div>
+          <div class="pd-vc-body">
+            <div class="pd-vc-actions">
+              <span class="pd-vc-act primary">Call</span>
+              <span class="pd-vc-act teal">Chat</span>
+            </div>
+            <div class="pd-vc-row"></div>
+            <div class="pd-vc-row short"></div>
+            <div class="pd-vc-socials">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating QR Glass Card -->
+      <div class="pd-float pd-float-vc-qr">
+        <div class="pd-qr-grid">
+          <span></span><span></span><span class="o"></span><span></span>
+          <span></span><span class="o"></span><span></span><span></span>
+          <span class="o"></span><span></span><span></span><span class="o"></span>
+          <span></span><span></span><span class="o"></span><span></span>
+        </div>
+        <span class="pd-float-micro">SCAN</span>
+      </div>
+
+      <!-- Floating .vcf Save Chip -->
+      <div class="pd-float pd-float-vc-vcf">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>
+        </svg>
+        <span>.vcf</span>
+      </div>
+
+    <% when "product_catalogue_3d" %>
+      <!-- 3D Catalogue Frame with Floating Product Tiles -->
+      <div class="pd-cat-board">
+        <div class="pd-cat-topbar">
+          <span class="pd-cat-brand"></span>
+          <div class="pd-cat-pills">
+            <span class="active">All</span>
+            <span>New</span>
+            <span>Sale</span>
+          </div>
+        </div>
+        <div class="pd-cat-grid-bg">
+          <div class="pd-cat-slot"></div>
+          <div class="pd-cat-slot"></div>
+          <div class="pd-cat-slot"></div>
+          <div class="pd-cat-slot"></div>
+        </div>
+      </div>
+
+      <!-- Floating Product Card 1 (Ceramic Mug) -->
+      <div class="pd-float pd-prod-tile pd-prod-tile-1">
+        <div class="pd-prod-thumb pd-thumb-teal">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true" focusable="false">
+            <rect x="9" y="12" width="14" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+            <path d="M23 15h2.5a3.5 3.5 0 0 1 0 7H23" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M13 8c0 1.5 1.5 1.5 1.5 3M18 8c0 1.5 1.5 1.5 1.5 3" stroke="#CCFBF1" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="pd-prod-meta">
+          <span class="pd-meta-line"></span>
+          <span class="pd-price-pill">₹490</span>
+        </div>
+      </div>
+
+      <!-- Floating Product Card 2 (Tote / Bag) -->
+      <div class="pd-float pd-prod-tile pd-prod-tile-2">
+        <div class="pd-prod-thumb pd-thumb-cobalt">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true" focusable="false">
+            <rect x="8" y="14" width="20" height="15" rx="4" fill="#FFFFFF" fill-opacity="0.94"/>
+            <path d="M13 14v-2a5 5 0 0 1 10 0v2" stroke="#BFDBFE" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="18" cy="21" r="2.2" fill="#2563EB"/>
+          </svg>
+        </div>
+        <div class="pd-prod-meta">
+          <span class="pd-meta-line"></span>
+          <span class="pd-price-pill cobalt">₹890</span>
+        </div>
+      </div>
+
+      <!-- Floating Share Link Chip -->
+      <div class="pd-float pd-float-cat-link">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/>
+          <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/>
+        </svg>
+        <span>1 Link</span>
+      </div>
+
+    <% when "restaurant_menu_3d" %>
+      <!-- 3D Smartphone displaying Restaurant Digital Menu -->
+      <div class="pd-phone pd-phone-menu">
+        <div class="pd-phone-notch"></div>
+        <div class="pd-phone-screen pd-menu-screen">
+          <div class="pd-menu-hero">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 10h13v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-5z"/>
+              <path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"/>
+              <path d="M7 4v3M11 4v3"/>
+            </svg>
+            <div>
+              <div class="pd-menu-title-bar"></div>
+              <div class="pd-menu-sub-bar"></div>
+            </div>
+          </div>
+          <div class="pd-menu-tabs">
+            <span class="active">Mains</span>
+            <span>Drinks</span>
+            <span>Sweet</span>
+          </div>
+          <div class="pd-menu-list">
+            <div class="pd-menu-item">
+              <span class="pd-dish-dot veg"></span>
+              <span class="pd-dish-line"></span>
+              <span class="pd-dish-price">₹180</span>
+            </div>
+            <div class="pd-menu-item">
+              <span class="pd-dish-dot spice"></span>
+              <span class="pd-dish-line short"></span>
+              <span class="pd-dish-price">₹240</span>
+            </div>
+            <div class="pd-menu-item">
+              <span class="pd-dish-dot drink"></span>
+              <span class="pd-dish-line"></span>
+              <span class="pd-dish-price">₹120</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Table QR Scan Badge -->
+      <div class="pd-float pd-float-menu-qr">
+        <div class="pd-qr-grid amber">
+          <span></span><span></span><span class="o"></span><span></span>
+          <span></span><span class="o"></span><span></span><span></span>
+          <span class="o"></span><span></span><span></span><span class="o"></span>
+          <span></span><span></span><span class="o"></span><span></span>
+        </div>
+        <span class="pd-float-micro dark">QR</span>
+      </div>
+
+      <!-- Floating Food Element Chip -->
+      <div class="pd-float pd-float-menu-badge">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M4 13h16a8 8 0 0 1-16 0z"/>
+          <path d="M12 5a4 4 0 0 1 4 4H8a4 4 0 0 1 4-4z"/>
+          <path d="M7 20h10"/>
+        </svg>
+        <span>Fresh</span>
+      </div>
+
+    <% when "custom_workspace_3d" %>
+      <!-- 3D Creative Modular Workspace -->
+      <div class="pd-ws-board">
+        <div class="pd-ws-header">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="pd-ws-body">
+          <div class="pd-ws-sidebar">
+            <i></i><i></i><i></i>
+          </div>
+          <div class="pd-ws-canvas">
+            <div class="pd-ws-block hero"></div>
+            <div class="pd-ws-cols">
+              <div class="pd-ws-block"></div>
+              <div class="pd-ws-block"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Modular Toggle Widget -->
+      <div class="pd-float pd-ws-toggle-card">
+        <div class="pd-ws-switch"><span></span><i class="on"></i></div>
+        <div class="pd-ws-switch"><span></span><i></i></div>
+      </div>
+
+      <!-- Floating 3D Geometric Spark / Node -->
+      <div class="pd-float pd-ws-node">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+          <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>
+        </svg>
+      </div>
+
+      <!-- Floating Spark Chip -->
+      <div class="pd-float pd-ws-chip">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>
+        </svg>
+        <span>Custom</span>
+      </div>
+
+    <% else %>
+      <!-- Clean fallback 3D glass card for roadmap tools (Business Pages / Event Invites) -->
+      <div class="pd-ws-board pd-generic-board">
+        <div class="pd-ws-header">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="pd-generic-content">
+          <div class="pd-generic-icon">
+            <%= platform_product_icon(product[:icon], size: 28) %>
+          </div>
+          <div class="pd-vc-name-bar dark"></div>
+          <div class="pd-vc-sub-bar dark"></div>
+          <div class="pd-generic-row"></div>
+        </div>
+      </div>
+      <div class="pd-float pd-ws-chip">
+        <span><%= product[:code] %></span>
+      </div>
+    <% end %>
+  </div>
+</div>

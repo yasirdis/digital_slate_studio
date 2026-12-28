@@ -1,0 +1,254 @@
+<%# Reusable realistic interactive mockup preview for dedicated product pages.
+    Clearly labels illustrative concept previews for upcoming/custom products. %>
+<% kind = product[:key].to_s %>
+
+<div class="pd-preview-shell" data-mockup-root>
+  <% case kind %>
+  <% when "visiting_cards" %>
+    <div class="pd-preview-split">
+      <div class="pd-mockup-phone-frame">
+        <div class="pd-mockup-phone-notch"></div>
+        <div class="pd-mockup-vc-body">
+          <div class="pd-mockup-vc-banner">
+            <div class="pd-mockup-vc-avatar">DS</div>
+            <div class="pd-mockup-vc-name">Northwind Studio</div>
+            <div class="pd-mockup-vc-role">Design &amp; Consulting • Mumbai</div>
+          </div>
+          <div class="pd-mockup-vc-pad">
+            <div class="pd-mockup-btn-row">
+              <span class="pd-mockup-btn primary">Call</span>
+              <span class="pd-mockup-btn teal">WhatsApp</span>
+            </div>
+            <div class="pd-mockup-info-list">
+              <div class="pd-mockup-info-row"><strong>Services</strong><span>Branding, UI, Print</span></div>
+              <div class="pd-mockup-info-row"><strong>Hours</strong><span>Mon–Sat • 10 AM – 7 PM</span></div>
+              <div class="pd-mockup-info-row"><strong>Contact</strong><span>Save via .vcf or QR</span></div>
+            </div>
+            <div class="pd-mockup-viral">Made with <strong>DigitalSlate</strong> — <%= @price_label %></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pd-preview-aside">
+        <span class="lp-eyebrow teal mb-2">Live Product Preview</span>
+        <h3 class="h4 fw-bold mb-2">Explore Real Visiting Card Themes</h3>
+        <p class="ds-hint mb-3">
+          Preview how your card adapts across <%= VisitingCardThemes.count %>+ classic, modern, animated, and 3D themes — completely free before activating.
+        </p>
+
+        <% if local_assigns[:featured_themes].present? %>
+          <div class="pd-theme-mini-grid mb-4">
+            <% featured_themes.each do |theme| %>
+              <%= link_to themes_path(theme: theme[:id]), class: "lp-theme-swatch-card pd-theme-mini-card", style: "background: linear-gradient(145deg, #{theme[:primary]}, #{theme[:accent]});" do %>
+                <span class="lp-mock-chip align-self-start"><%= theme[:badge] || "THEME" %></span>
+                <div>
+                  <div class="fw-bold" style="font-size:13px;"><%= theme[:name] %></div>
+                  <div style="font-size:10px;opacity:0.84;"><%= VisitingCardThemes.category_label(theme[:category]) %></div>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="d-flex flex-wrap gap-2">
+          <%= link_to "Browse All #{VisitingCardThemes.count} Themes →", themes_path, class: "ds-btn ds-btn-primary" %>
+          <% if local_assigns[:sample_card].present? %>
+            <%= link_to "Open Live Sample Card", public_card_path(sample_card.slug), class: "ds-btn" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+  <% when "product_catalogues" %>
+    <div class="pd-preview-top">
+      <div>
+        <span class="ds-badge ds-badge-draft mb-2">Concept Preview • Coming Soon</span>
+        <h3 class="h5 fw-bold mb-1">Interactive Catalogue Layout Mockup</h3>
+        <p class="ds-hint mb-0">Try switching categories to preview how buyers will explore your /p/:slug link.</p>
+      </div>
+      <div class="pd-mockup-tabs" role="tablist" aria-label="Catalogue category preview">
+        <button type="button" class="pd-mockup-tab active" data-mockup-tab="all" role="tab" aria-selected="true">All Items</button>
+        <button type="button" class="pd-mockup-tab" data-mockup-tab="ceramics" role="tab" aria-selected="false">Ceramics</button>
+        <button type="button" class="pd-mockup-tab" data-mockup-tab="bags" role="tab" aria-selected="false">Everyday</button>
+      </div>
+    </div>
+
+    <div class="pd-cat-preview-grid" data-mockup-group>
+      <div class="pd-cat-preview-item" data-mockup-item="ceramics">
+        <div class="pd-cat-preview-img" style="background: linear-gradient(135deg, #CCFBF1, #0D9488);">
+          <svg viewBox="0 0 48 48" width="42" height="42" fill="none" aria-hidden="true" focusable="false">
+            <rect x="12" y="16" width="18" height="20" rx="5" fill="#FFFFFF" fill-opacity="0.94"/>
+            <path d="M30 20h3a4 4 0 0 1 0 8h-3" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="pd-cat-preview-body">
+          <span class="pd-cat-preview-cat">Ceramics</span>
+          <div class="fw-bold">Stoneware Pour Mug</div>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <span class="pd-cat-preview-price">Illustrative</span>
+            <span class="pd-cat-preview-tag">In Stock</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pd-cat-preview-item" data-mockup-item="bags">
+        <div class="pd-cat-preview-img" style="background: linear-gradient(135deg, #DBEAFE, #2563EB);">
+          <svg viewBox="0 0 48 48" width="42" height="42" fill="none" aria-hidden="true" focusable="false">
+            <rect x="10" y="18" width="28" height="20" rx="5" fill="#FFFFFF" fill-opacity="0.94"/>
+            <path d="M17 18v-3a7 7 0 0 1 14 0v3" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="pd-cat-preview-body">
+          <span class="pd-cat-preview-cat">Everyday</span>
+          <div class="fw-bold">Canvas Market Tote</div>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <span class="pd-cat-preview-price">Illustrative</span>
+            <span class="pd-cat-preview-tag">New</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pd-cat-preview-item" data-mockup-item="ceramics">
+        <div class="pd-cat-preview-img" style="background: linear-gradient(135deg, #E0E7FF, #4F46E5);">
+          <svg viewBox="0 0 48 48" width="42" height="42" fill="none" aria-hidden="true" focusable="false">
+            <path d="M14 24h20a10 10 0 0 1-20 0z" fill="#FFFFFF" fill-opacity="0.94"/>
+            <path d="M18 36h12" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="pd-cat-preview-body">
+          <span class="pd-cat-preview-cat">Ceramics</span>
+          <div class="fw-bold">Matte Serving Bowl</div>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <span class="pd-cat-preview-price">Illustrative</span>
+            <span class="pd-cat-preview-tag">Popular</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="ds-hint mt-3 mb-0">Sample layout shown for illustration. Final features and flat launch pricing will be confirmed on release.</p>
+
+  <% when "restaurant_menus" %>
+    <div class="pd-preview-top">
+      <div>
+        <span class="ds-badge ds-badge-draft mb-2">Concept Preview • Coming Soon</span>
+        <h3 class="h5 fw-bold mb-1">Interactive Table QR Menu Mockup</h3>
+        <p class="ds-hint mb-0">Switch tabs to see how diners explore categories smoothly after scanning a table QR.</p>
+      </div>
+      <div class="pd-mockup-tabs" role="tablist" aria-label="Menu category preview">
+        <button type="button" class="pd-mockup-tab active" data-mockup-tab="mains" role="tab" aria-selected="true">Mains</button>
+        <button type="button" class="pd-mockup-tab" data-mockup-tab="drinks" role="tab" aria-selected="false">Drinks</button>
+        <button type="button" class="pd-mockup-tab" data-mockup-tab="desserts" role="tab" aria-selected="false">Desserts</button>
+      </div>
+    </div>
+
+    <div class="pd-menu-preview-board">
+      <div class="pd-menu-preview-panel active" data-mockup-panel="mains">
+        <div class="pd-menu-preview-row">
+          <div>
+            <div class="fw-bold"><span class="pd-diet-dot veg"></span> Herb Grilled Paneer Bowl</div>
+            <div class="ds-hint">Served with toasted garlic rice &amp; seasonal greens</div>
+          </div>
+          <span class="pd-menu-sample-tag">Veg • Sample</span>
+        </div>
+        <div class="pd-menu-preview-row">
+          <div>
+            <div class="fw-bold"><span class="pd-diet-dot spice"></span> Roasted Tomato Flatbread</div>
+            <div class="ds-hint">Crisp hand-stretched crust, basil &amp; house spice oil</div>
+          </div>
+          <span class="pd-menu-sample-tag">Popular • Sample</span>
+        </div>
+        <div class="pd-menu-preview-row">
+          <div>
+            <div class="fw-bold"><span class="pd-diet-dot veg"></span> Classic Masala Pasta</div>
+            <div class="ds-hint">Creamy spiced tomato sauce with fresh herbs</div>
+          </div>
+          <span class="pd-menu-sample-tag">Veg • Sample</span>
+        </div>
+      </div>
+
+      <div class="pd-menu-preview-panel" data-mockup-panel="drinks">
+        <div class="pd-menu-preview-row">
+          <div>
+            <div class="fw-bold"><span class="pd-diet-dot drink"></span> Iced Cold Brew Coffee</div>
+            <div class="ds-hint">Slow-steeped house roast served over clear ice</div>
+          </div>
+          <span class="pd-menu-sample-tag">Chilled • Sample</span>
+        </div>
+        <div class="pd-menu-preview-row">
+          <div>
+            <div class="fw-bold"><span class="pd-diet-dot drink"></span> Mint Citrus Cooler</div>
+            <div class="ds-hint">Fresh lime, crushed mint leaves &amp; sparkling water</div>
+          </div>
+          <span class="pd-menu-sample-tag">Fresh • Sample</span>
+        </div>
+      </div>
+
+      <div class="pd-menu-preview-panel" data-mockup-panel="desserts">
+        <div class="pd-menu-preview-row">
+          <div>
+            <div class="fw-bold"><span class="pd-diet-dot veg"></span> Warm Walnut Brownie</div>
+            <div class="ds-hint">Dark cocoa square finished with vanilla cream</div>
+          </div>
+          <span class="pd-menu-sample-tag">Fresh • Sample</span>
+        </div>
+        <div class="pd-menu-preview-row">
+          <div>
+            <div class="fw-bold"><span class="pd-diet-dot veg"></span> Classic Cheesecake Slice</div>
+            <div class="ds-hint">Baked smooth filling with crisp biscuit base</div>
+          </div>
+          <span class="pd-menu-sample-tag">Chef Pick • Sample</span>
+        </div>
+      </div>
+    </div>
+    <p class="ds-hint mt-3 mb-0">Illustrative dish layout only. Actual menu prices, photos, and dietary tags will be fully editable once launched.</p>
+
+  <% when "custom_solutions" %>
+    <div class="pd-preview-top">
+      <div>
+        <span class="pd-badge-custom ds-badge mb-2">Example Custom Workflows</span>
+        <h3 class="h5 fw-bold mb-1">Explore Tailored Digital Concepts</h3>
+        <p class="ds-hint mb-0">Examples of custom workflows we can scope and build around your exact requirements.</p>
+      </div>
+      <div class="pd-mockup-tabs" role="tablist" aria-label="Custom concept preview">
+        <button type="button" class="pd-mockup-tab active" data-mockup-tab="parking" role="tab" aria-selected="true">Vehicle Privacy QR</button>
+        <button type="button" class="pd-mockup-tab" data-mockup-tab="teams" role="tab" aria-selected="false">Team Card Rollout</button>
+        <button type="button" class="pd-mockup-tab" data-mockup-tab="workflow" role="tab" aria-selected="false">Custom Tool</button>
+      </div>
+    </div>
+
+    <div class="pd-menu-preview-board">
+      <div class="pd-menu-preview-panel active" data-mockup-panel="parking">
+        <div class="pd-concept-grid">
+          <div class="pd-concept-step"><strong>1. Windshield QR</strong><span>Compact QR sticker replaces writing your personal mobile number on the dashboard.</span></div>
+          <div class="pd-concept-step"><strong>2. Quick Scan</strong><span>If a vehicle is blocked, anyone scans the tag using their regular phone camera.</span></div>
+          <div class="pd-concept-step"><strong>3. Private Alert</strong><span>Sends a masked contact request — owner responds without publicly exposing their number.</span></div>
+        </div>
+      </div>
+
+      <div class="pd-menu-preview-panel" data-mockup-panel="teams">
+        <div class="pd-concept-grid">
+          <div class="pd-concept-step"><strong>1. Branded Template</strong><span>Standardized colors, logo rules, and approved sections across every employee card.</span></div>
+          <div class="pd-concept-step"><strong>2. Individual Links</strong><span>Each team member shares their own /c/:slug link and scannable QR code.</span></div>
+          <div class="pd-concept-step"><strong>3. Easy Updates</strong><span>Update designations, numbers, or office addresses cleanly whenever teams change.</span></div>
+        </div>
+      </div>
+
+      <div class="pd-menu-preview-panel" data-mockup-panel="workflow">
+        <div class="pd-concept-grid">
+          <div class="pd-concept-step"><strong>1. Discovery</strong><span>Share the friction in your current workflow and the outcome you want.</span></div>
+          <div class="pd-concept-step"><strong>2. Honest Scope</strong><span>Review deliverables, options, and scope-based pricing before committing.</span></div>
+          <div class="pd-concept-step"><strong>3. Focused Build</strong><span>Receive a clean, mobile-first solution built specifically for your business.</span></div>
+        </div>
+      </div>
+    </div>
+
+  <% else %>
+    <div class="text-center py-4">
+      <span class="ds-badge ds-badge-draft mb-2">Preview Coming Soon</span>
+      <h3 class="h5 fw-bold mb-2">Interactive Preview Launching with <%= product[:name] %></h3>
+      <p class="ds-hint mx-auto mb-0" style="max-width:520px;">
+        We are crafting a clean, fast mobile preview for <%= product[:name] %>. Request early access below to hear when it is ready or discuss a custom build sooner.
+      </p>
+    </div>
+  <% end %>
+</div>

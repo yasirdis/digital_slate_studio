@@ -1,0 +1,313 @@
+<%# Cinematic 3D Animated Digital Visiting Card Showcase
+    Storyline:
+      Act 1 (connect) -> Two smartphones enter from opposite sides
+      Act 2 (scan)    -> Floating 3D QR emerges, receiver phone scans with beam
+      Act 3 (build)   -> Card materializes as each element flies in and merges
+      Act 4 (present) -> Completed card floats forward with sheen + Contact Saved toast
+    Pure CSS 3D + inline SVGs + lightweight JS state timeline. Zero WebGL/video. %>
+
+<div class="vcc-root"
+     data-vc-cinema
+     data-stage="connect"
+     role="region"
+     aria-label="Animated demonstration showing how contact details are shared with a DigitalSlate Visiting Card">
+
+  <!-- 3D Perspective Viewport -->
+  <div class="vcc-stage" data-vcc-tilt aria-hidden="true">
+    <!-- Subtle studio lighting backdrop orbs (not neon) -->
+    <div class="vcc-light-pool vcc-light-a"></div>
+    <div class="vcc-light-pool vcc-light-b"></div>
+    <div class="vcc-floor-grid"></div>
+
+    <!-- Tilted 3D Rig -->
+    <div class="vcc-rig">
+      <!-- Connection Light Arc (Act 1) -->
+      <svg class="vcc-link-arc" viewBox="0 0 360 120" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <linearGradient id="vccArcGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.1"/>
+            <stop offset="50%" stop-color="#5EEAD4" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.1"/>
+          </linearGradient>
+        </defs>
+        <path class="vcc-arc-path" d="M 38 78 Q 180 4 322 78" stroke="url(#vccArcGrad)" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+      </svg>
+
+      <!-- LEFT SMARTPHONE: Sharer displaying card-share prompt -->
+      <div class="vcc-phone vcc-phone-left">
+        <div class="vcc-phone-edge"></div>
+        <div class="vcc-phone-body">
+          <div class="vcc-dynamic-island"></div>
+          <div class="vcc-screen vcc-screen-sharer">
+            <div class="vcc-scr-top">
+              <span class="vcc-scr-time">9:41</span>
+              <span class="vcc-scr-brand">DS</span>
+            </div>
+            <div class="vcc-sharer-card">
+              <div class="vcc-sharer-mini-av">AM</div>
+              <div class="vcc-sharer-line bold"></div>
+              <div class="vcc-sharer-line short"></div>
+            </div>
+            <div class="vcc-sharer-qr-preview">
+              <div class="vcc-mini-matrix">
+                <span></span><span></span><span class="o"></span><span></span><span></span>
+                <span></span><span class="o"></span><span></span><span class="o"></span><span></span>
+                <span class="o"></span><span></span><span></span><span></span><span class="o"></span>
+                <span></span><span class="o"></span><span class="o"></span><span></span><span></span>
+                <span></span><span></span><span class="o"></span><span></span><span class="o"></span>
+              </div>
+            </div>
+            <div class="vcc-sharer-pill">Share Digital Card</div>
+          </div>
+          <div class="vcc-glass-glare"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT SMARTPHONE: Receiver scanning QR & receiving contact -->
+      <div class="vcc-phone vcc-phone-right">
+        <div class="vcc-phone-edge"></div>
+        <div class="vcc-phone-body">
+          <div class="vcc-dynamic-island"></div>
+          <div class="vcc-screen vcc-screen-receiver">
+            <div class="vcc-scr-top light">
+              <span class="vcc-scr-time">9:41</span>
+              <span class="vcc-scr-status">5G</span>
+            </div>
+
+            <!-- Viewfinder mode (Acts 1-2) -->
+            <div class="vcc-viewfinder">
+              <span class="vcc-vf-label">Point at QR</span>
+              <div class="vcc-vf-reticle">
+                <i></i><i></i><i></i><i></i>
+              </div>
+              <span class="vcc-vf-hint">Detecting card…</span>
+            </div>
+
+            <!-- Received confirmation state (Acts 3-4) -->
+            <div class="vcc-received-view">
+              <div class="vcc-rec-check">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                  <path d="m5 12 4.5 4.5L19 7"/>
+                </svg>
+              </div>
+              <div class="vcc-rec-title">Card Ready</div>
+              <div class="vcc-rec-sub">digitalslate/c/aarav</div>
+              <div class="vcc-rec-bar"></div>
+              <div class="vcc-rec-bar short"></div>
+            </div>
+          </div>
+          <div class="vcc-glass-glare"></div>
+        </div>
+      </div>
+
+      <!-- CENTER FLOATING 3D QR CODE PLATE (Act 2) -->
+      <div class="vcc-qr-slab">
+        <div class="vcc-qr-glass-frame">
+          <div class="vcc-qr-header">
+            <span class="vcc-qr-brand-dot"></span>
+            <span>DigitalSlate QR</span>
+          </div>
+
+          <!-- Realistic recognizable SVG QR code with 3 finder squares + dense data modules -->
+          <div class="vcc-qr-surface">
+            <svg class="vcc-qr-svg" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" focusable="false">
+              <rect width="21" height="21" fill="#FFFFFF"/>
+              <!-- Top-left finder -->
+              <path d="M1 1h7v7H1V1zm1 1v5h5V2H2zm1 1h3v3H3V3z" fill="#0F172A"/>
+              <!-- Top-right finder -->
+              <path d="M13 1h7v7h-7V1zm1 1v5h5V2h-5zm1 1h3v3h-3V3z" fill="#0F172A"/>
+              <!-- Bottom-left finder -->
+              <path d="M1 13h7v7H1v-7zm1 1v5h5v-5H2zm1 1h3v3H3v-3z" fill="#0F172A"/>
+              <!-- Timing patterns -->
+              <path d="M9 4h1v1H9zM11 4h1v1h-1zM4 9h1v1H4zM4 11h1v1H4z" fill="#0F172A"/>
+              <!-- Realistic data modules -->
+              <path d="M9 1h2v1H9zM10 2h1v1h-1zM9 5h3v1H9zM9 7h1v2H9zM11 7h1v1h-1zM1 9h2v1H1zM6 9h2v1H6zM10 9h3v1h-3zM14 9h2v1h-2zM18 9h2v1h-2zM2 10h2v1H2zM7 10h2v1H7zM12 10h1v2h-1zM15 10h2v1h-2zM19 10h1v2h-1zM1 11h1v1H1zM5 11h2v1H5zM9 11h2v1H9zM14 11h1v1h-1zM17 11h2v1h-2zM9 13h1v2H9zM11 13h3v1h-3zM16 13h2v1h-2zM19 13h1v2h-1zM10 14h1v2h-1zM13 14h1v1h-1zM15 14h2v2h-2zM18 14h1v1h-1zM9 16h1v1H9zM12 16h2v1h-2zM17 16h3v1h-3zM10 17h2v2h-2zM14 17h1v2h-1zM16 17h1v1h-1zM19 17h1v3h-1zM9 19h1v1H9zM12 19h2v1h-2zM16 19h2v1h-2z" fill="#0F172A"/>
+              <!-- Center brand square accent -->
+              <rect x="8.5" y="8.5" width="4" height="4" rx="0.8" fill="#2563EB"/>
+              <rect x="9.6" y="9.6" width="1.8" height="1.8" rx="0.35" fill="#FFFFFF"/>
+            </svg>
+
+            <!-- Refined scanning beam & success overlay -->
+            <div class="vcc-scan-beam"></div>
+            <div class="vcc-scan-corner tl"></div>
+            <div class="vcc-scan-corner tr"></div>
+            <div class="vcc-scan-corner bl"></div>
+            <div class="vcc-scan-corner br"></div>
+            <div class="vcc-scan-success">
+              <div class="vcc-scan-ring"></div>
+              <div class="vcc-scan-check">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                  <path d="m5 12 4.5 4.5L19 7"/>
+                </svg>
+              </div>
+              <span>Verified</span>
+            </div>
+          </div>
+
+          <div class="vcc-qr-foot">Scan to open visiting card</div>
+        </div>
+      </div>
+
+      <!-- FLOATING 3D DIGITAL VISITING CARD (Acts 3 & 4 — Progressive Assembly) -->
+      <div class="vcc-card-wrap">
+        <div class="vcc-card">
+          <div class="vcc-card-sheen"></div>
+          <div class="vcc-card-rim"></div>
+
+          <!-- Top Band: Studio Avatar + Business Logo -->
+          <div class="vcc-card-hero">
+            <div class="vcc-card-hero-mesh"></div>
+
+            <!-- 1. Profile Picture / Sleek Studio 3D Portrait Avatar -->
+            <div class="vcc-piece vcc-p-avatar">
+              <svg viewBox="0 0 64 64" width="58" height="58" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                <defs>
+                  <linearGradient id="vccBgAv" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1E3A8A"/>
+                    <stop offset="100%" stop-color="#0F172A"/>
+                  </linearGradient>
+                  <radialGradient id="vccFace" cx="42%" cy="34%" r="68%">
+                    <stop offset="0%" stop-color="#F2CEB0"/>
+                    <stop offset="68%" stop-color="#D9A882"/>
+                    <stop offset="100%" stop-color="#B8835E"/>
+                  </radialGradient>
+                  <linearGradient id="vccSuit" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#334155"/>
+                    <stop offset="100%" stop-color="#0F172A"/>
+                  </linearGradient>
+                  <linearGradient id="vccHair" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#1E293B"/>
+                    <stop offset="100%" stop-color="#090D16"/>
+                  </linearGradient>
+                </defs>
+                <rect width="64" height="64" fill="url(#vccBgAv)"/>
+                <circle cx="50" cy="14" r="18" fill="#38BDF8" opacity="0.16"/>
+                <!-- Shoulders & blazer -->
+                <path d="M8 64c2-13 11-19 24-19s22 6 24 19H8z" fill="url(#vccSuit)"/>
+                <path d="M25 46l7 14 7-14" fill="#F8FAFC"/>
+                <path d="M29.5 47h5L32 58z" fill="#0D9488"/>
+                <!-- Neck -->
+                <rect x="27.5" y="38" width="9" height="9" rx="4" fill="#C4906B"/>
+                <!-- Head -->
+                <rect x="20" y="16" width="24" height="26" rx="12" fill="url(#vccFace)"/>
+                <!-- Studio hair -->
+                <path d="M19.5 28c0-9 5.5-14 12.5-14 7.5 0 12.5 5 12.5 14-3-6.5-8-9-13.5-9-5 0-8.8 2.5-11.5 9z" fill="url(#vccHair)"/>
+                <!-- Subtle rim highlight -->
+                <path d="M24 19c3-2.5 8-3 12-1.5" stroke="#64748B" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>
+                <!-- Clean refined features -->
+                <circle cx="27.5" cy="29.5" r="1.4" fill="#0F172A"/>
+                <circle cx="36.5" cy="29.5" r="1.4" fill="#0F172A"/>
+                <path d="M28.5 35.5c2 1.6 5 1.6 7 0" stroke="#7C4D38" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+              </svg>
+            </div>
+
+            <!-- 2. Business Logo Mark -->
+            <div class="vcc-piece vcc-p-logo">
+              <div class="vcc-biz-logo-mark">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                  <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3z"/>
+                  <path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/>
+                </svg>
+              </div>
+              <span>Northwind</span>
+            </div>
+          </div>
+
+          <!-- Card Body: Identity + Direct Actions + Socials -->
+          <div class="vcc-card-body">
+            <!-- 3. Person's Name -->
+            <div class="vcc-piece vcc-p-name">Aarav Mehta</div>
+
+            <!-- 4. Designation -->
+            <div class="vcc-piece vcc-p-role">Founder &amp; Product Lead</div>
+
+            <!-- 5. Business Name -->
+            <div class="vcc-piece vcc-p-biz">
+              <span class="vcc-verified-dot"></span>
+              Northwind Studio • Mumbai
+            </div>
+
+            <!-- 6. Phone & WhatsApp Action Buttons -->
+            <div class="vcc-piece vcc-p-primary-actions">
+              <span class="vcc-act-pill call">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.66 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.46-1.23a2 2 0 0 1 2.11-.45c.84.32 1.72.54 2.62.66A2 2 0 0 1 22 16.92z"/>
+                </svg>
+                Call
+              </span>
+              <span class="vcc-act-pill wa">
+                <%= social_platform_icon(platform: "whatsapp", size: 12, css_class: "vcc-ico") %>
+                WhatsApp
+              </span>
+            </div>
+
+            <!-- 7. Email & Website Icons -->
+            <div class="vcc-piece vcc-p-contact-row">
+              <span class="vcc-mini-chip">
+                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+                hello@northwind.in
+              </span>
+              <span class="vcc-mini-chip">
+                <%= social_platform_icon(platform: "website", size: 11, css_class: "vcc-ico") %>
+                northwind.in
+              </span>
+            </div>
+
+            <!-- 8. Social Media Icons -->
+            <div class="vcc-piece vcc-p-socials">
+              <span class="vcc-soc-dot"><%= social_platform_icon(platform: "linkedin", size: 11, css_class: "vcc-ico") %></span>
+              <span class="vcc-soc-dot"><%= social_platform_icon(platform: "instagram", size: 11, css_class: "vcc-ico") %></span>
+              <span class="vcc-soc-dot"><%= social_platform_icon(platform: "x", size: 11, css_class: "vcc-ico") %></span>
+              <span class="vcc-soc-dot"><%= social_platform_icon(platform: "github", size: 11, css_class: "vcc-ico") %></span>
+            </div>
+
+            <div class="vcc-card-footer">
+              <span>Made with <strong>DigitalSlate</strong></span>
+              <span class="vcc-vcf-tag">.vcf</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINAL CONTACT-SAVED FLOATING TOAST (Act 4) -->
+      <div class="vcc-saved-toast">
+        <div class="vcc-saved-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="m5 12 4.5 4.5L19 7"/>
+          </svg>
+        </div>
+        <div>
+          <div class="vcc-saved-title">Contact Saved</div>
+          <div class="vcc-saved-sub">Aarav Mehta added to phone</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Interactive Timeline Controls -->
+  <div class="vcc-controls" role="group" aria-label="Animation steps">
+    <button type="button" class="vcc-step-btn is-active" data-vcc-go="connect" aria-pressed="true">
+      <span class="vcc-step-dot">1</span>
+      <span>Connect</span>
+    </button>
+    <button type="button" class="vcc-step-btn" data-vcc-go="scan" aria-pressed="false">
+      <span class="vcc-step-dot">2</span>
+      <span>Scan QR</span>
+    </button>
+    <button type="button" class="vcc-step-btn" data-vcc-go="build" aria-pressed="false">
+      <span class="vcc-step-dot">3</span>
+      <span>Card Builds</span>
+    </button>
+    <button type="button" class="vcc-step-btn" data-vcc-go="present" aria-pressed="false">
+      <span class="vcc-step-dot">4</span>
+      <span>Saved</span>
+    </button>
+    <button type="button" class="vcc-replay-btn" data-vcc-replay title="Replay animation" aria-label="Replay animation">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+      </svg>
+    </button>
+  </div>
+</div>

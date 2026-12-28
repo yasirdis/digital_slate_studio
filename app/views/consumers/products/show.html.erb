@@ -1,0 +1,383 @@
+<% content_for :title, (@product[:seo_title] || "#{@product[:name]} — DigitalSlate") %>
+<% content_for :meta_description, (@product[:seo_description] || @product[:short_description]) %>
+<% content_for :main_class, "ds-main-landing" %>
+
+<% badge_class = case @product[:status]
+                 when :live then "ds-badge-active"
+                 when :custom then "pd-badge-custom"
+                 else "ds-badge-draft"
+                 end %>
+
+<!-- 1. Hero Section -->
+<section class="pd-detail-hero <%= 'pd-detail-hero-cinema' if @product[:key] == 'visiting_cards' %>" style="--pd-accent: <%= @product[:accent] %>; --pd-accent-2: <%= @product[:accent_secondary] || @product[:accent] %>;">
+  <div class="lp-hero-grid-bg" aria-hidden="true"></div>
+  <div class="lp-container">
+    <nav class="pd-breadcrumb" aria-label="Breadcrumb">
+      <%= link_to "Home", root_path %>
+      <span aria-hidden="true">/</span>
+      <%= link_to "Solutions", root_path(anchor: "products") %>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page"><%= @product[:name] %></span>
+    </nav>
+
+    <div class="pd-detail-hero-grid">
+      <div>
+        <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+          <span class="lp-eyebrow dark mb-0"><%= @product[:code] %> • DigitalSlate Solution</span>
+          <span class="ds-badge <%= badge_class %> pd-hero-badge"><%= @product[:availability_label] %></span>
+        </div>
+
+        <h1 class="pd-detail-title"><%= @product[:name] %></h1>
+        <p class="pd-detail-intro"><%= @product[:hero_intro] %></p>
+
+        <div class="pd-detail-price-line">
+          <span class="pd-detail-price-pill"><%= @price_label %></span>
+          <% if @product[:status] == :live %>
+            <span class="pd-detail-price-note">Free live preview • Manual renewal • Zero auto-debit</span>
+          <% elsif @product[:status] == :custom %>
+            <span class="pd-detail-price-note">Quoted after discussing scope &amp; requirements</span>
+          <% else %>
+            <span class="pd-detail-price-note">Pricing announced at launch • Early custom builds available</span>
+          <% end %>
+        </div>
+
+        <div class="lp-hero-ctas mb-0">
+          <% if @product[:status] == :live %>
+            <%= link_to "Get Started →", (logged_in? ? visiting_cards_path : signup_path), class: "ds-btn ds-btn-teal" %>
+            <%= link_to "Browse #{VisitingCardThemes.count} Themes", themes_path, class: "ds-btn lp-btn-ghost" %>
+            <a href="#request-customization" class="ds-btn lp-btn-ghost" data-focus-target="enquiry_name">Request Customization</a>
+          <% elsif @product[:status] == :custom %>
+            <a href="#request-customization" class="ds-btn ds-btn-teal" data-focus-target="enquiry_name">Request Customization →</a>
+            <a href="#pricing" class="ds-btn lp-btn-ghost">How Pricing Works</a>
+          <% else %>
+            <a href="#request-customization" class="ds-btn ds-btn-teal" data-focus-target="enquiry_name">Request Early Access →</a>
+            <a href="#preview" class="ds-btn lp-btn-ghost">See Concept Preview</a>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="pd-detail-hero-visual">
+        <% if @product[:key] == "visiting_cards" %>
+          <%= render "shared/products/visiting_card_cinema" %>
+        <% else %>
+          <%= render "shared/products/illustration", product: @product, size: "hero" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Product Overview -->
+<section class="lp-section lp-section-alt" id="overview">
+  <div class="lp-container">
+    <div class="pd-overview-grid lp-reveal">
+      <div>
+        <span class="lp-eyebrow">Product Overview</span>
+        <h2 class="lp-h2">What It Is &amp; How It Helps</h2>
+        <p class="lp-lead mb-3"><%= @product[:overview] %></p>
+        <p class="ds-hint mb-0"><strong>Best suited for:</strong> <%= @product[:who_for] %></p>
+      </div>
+
+      <div class="pd-problem-card">
+        <div class="pd-problem-row">
+          <span class="pd-problem-label muted">The Common Challenge</span>
+          <p class="mb-0"><%= @product[:problem] %></p>
+        </div>
+        <div class="pd-problem-divider"></div>
+        <div class="pd-problem-row">
+          <span class="pd-problem-label teal">The DigitalSlate Approach</span>
+          <p class="mb-0"><%= @product[:tagline] %> — with clean mobile design, honest pricing, and zero unnecessary complexity.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Key Features -->
+<section class="lp-section" id="features">
+  <div class="lp-container">
+    <div class="lp-section-head lp-reveal">
+      <span class="lp-eyebrow">Key Features</span>
+      <h2 class="lp-h2">Everything Included in <%= @product[:name] %></h2>
+      <p class="lp-lead">
+        <%= @product[:status] == :coming_soon ? "Planned core capabilities designed to keep things fast, clear, and easy to manage." : "Thoughtfully built tools focused on real everyday business needs." %>
+      </p>
+    </div>
+
+    <div class="pd-features-grid lp-reveal">
+      <% @product[:features].each_with_index do |feature, idx| %>
+        <article class="pd-feature-card">
+          <span class="pd-feature-num"><%= format("%02d", idx + 1) %></span>
+          <h3 class="pd-feature-title"><%= feature[:title] %></h3>
+          <p class="pd-feature-desc"><%= feature[:description] %></p>
+        </article>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Benefits (Businesses & Customers) -->
+<section class="lp-section lp-section-alt" id="benefits">
+  <div class="lp-container">
+    <div class="lp-section-head lp-reveal">
+      <span class="lp-eyebrow teal">Benefits</span>
+      <h2 class="lp-h2">Value for Your Business &amp; Your Customers</h2>
+    </div>
+
+    <div class="pd-benefits-grid lp-reveal">
+      <div class="pd-benefit-col">
+        <h3 class="pd-benefit-heading">For Your Business</h3>
+        <ul class="pd-check-list">
+          <% @product[:benefits_split][:business].each do |item| %>
+            <li><%= item %></li>
+          <% end %>
+        </ul>
+      </div>
+
+      <div class="pd-benefit-col accent">
+        <h3 class="pd-benefit-heading">For Your Customers</h3>
+        <ul class="pd-check-list teal">
+          <% @product[:benefits_split][:customer].each do |item| %>
+            <li><%= item %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Use Cases -->
+<section class="lp-section" id="use-cases">
+  <div class="lp-container">
+    <div class="lp-section-head lp-reveal">
+      <span class="lp-eyebrow">Use Cases</span>
+      <h2 class="lp-h2">Practical Real-World Applications</h2>
+    </div>
+
+    <div class="pd-usecases-grid lp-reveal">
+      <% @product[:use_cases].each do |uc| %>
+        <article class="pd-usecase-card">
+          <div class="pd-usecase-icon" style="--pd-accent: <%= @product[:accent] %>; --pd-bg-soft: <%= @product[:bg_soft] %>;">
+            <%= platform_product_icon(@product[:icon], size: 20) %>
+          </div>
+          <h3 class="pd-usecase-title"><%= uc[:title] %></h3>
+          <p class="ds-hint mb-0"><%= uc[:description] %></p>
+        </article>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<!-- 6. How It Works -->
+<section class="lp-section lp-section-alt" id="how-it-works">
+  <div class="lp-container">
+    <div class="lp-section-head lp-reveal">
+      <span class="lp-eyebrow teal">How It Works</span>
+      <h2 class="lp-h2">Simple Steps from Idea to Live</h2>
+    </div>
+
+    <div class="pd-steps-grid lp-reveal">
+      <% @product[:how_it_works].each do |st| %>
+        <article class="pd-step-card">
+          <span class="pd-step-badge">Step <%= st[:step] %></span>
+          <h3 class="pd-step-title"><%= st[:title] %></h3>
+          <p class="ds-hint mb-0"><%= st[:description] %></p>
+        </article>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Product Preview -->
+<section class="lp-section" id="preview">
+  <div class="lp-container lp-reveal">
+    <div class="lp-section-head">
+      <span class="lp-eyebrow">Product Preview</span>
+      <h2 class="lp-h2">See <%= @product[:name] %> in Action</h2>
+    </div>
+
+    <%= render "shared/products/preview_mockup",
+               product: @product,
+               featured_themes: @featured_themes,
+               sample_card: @sample_card %>
+  </div>
+</section>
+
+<!-- 8. Transparent Pricing -->
+<section class="lp-section lp-section-alt" id="pricing">
+  <div class="lp-container lp-reveal">
+    <div class="lp-section-head">
+      <span class="lp-eyebrow teal">Pricing &amp; Availability</span>
+      <h2 class="lp-h2">Simple, Honest Pricing</h2>
+      <p class="lp-lead"><%= @product[:pricing_subtitle] %></p>
+    </div>
+
+    <div class="pd-pricing-card" style="--pd-accent: <%= @product[:accent] %>;">
+      <div class="pd-pricing-head">
+        <div>
+          <span class="ds-badge <%= badge_class %> mb-2"><%= @product[:availability_label] %></span>
+          <h3 class="h4 fw-bold mb-1"><%= @product[:name] %></h3>
+          <p class="ds-hint mb-0">
+            <%= @product[:route_prefix].present? ? "Hosted at #{@product[:route_prefix]}" : "Tailored deployment matched to your requirements" %>
+          </p>
+        </div>
+        <div class="pd-pricing-amount-box">
+          <div class="pd-pricing-amount"><%= @price_label %></div>
+          <% if @product[:status] == :live %>
+            <div class="pd-pricing-term">Manual monthly renewal</div>
+          <% elsif @product[:status] == :custom %>
+            <div class="pd-pricing-term">Based on scope</div>
+          <% else %>
+            <div class="pd-pricing-term">Launch pricing TBD</div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="pd-pricing-body">
+        <div class="pd-pricing-subhead">
+          <%= @product[:status] == :live ? "What's included in #{@price_label}:" : "What to expect:" %>
+        </div>
+        <ul class="pd-check-list pd-check-2col">
+          <% @product[:pricing_included].each do |item| %>
+            <li><%= item %></li>
+          <% end %>
+        </ul>
+
+        <div class="pd-pricing-note">
+          <strong>Additional customization:</strong> <%= @product[:pricing_customization_note] %>
+        </div>
+      </div>
+
+      <div class="pd-pricing-actions">
+        <% if @product[:status] == :live %>
+          <%= link_to "Start Free Preview →", (logged_in? ? visiting_cards_path : signup_path), class: "ds-btn ds-btn-primary" %>
+          <a href="#request-customization" class="ds-btn" data-focus-target="enquiry_name">Request Customization</a>
+        <% elsif @product[:status] == :custom %>
+          <a href="#request-customization" class="ds-btn ds-btn-dark" data-focus-target="enquiry_name">Discuss Your Requirements →</a>
+        <% else %>
+          <a href="#request-customization" class="ds-btn ds-btn-primary" data-focus-target="enquiry_name">Request Early Access</a>
+          <%= link_to "Explore Live Visiting Cards (₹20/mo)", product_path("digital-visiting-cards"), class: "ds-btn" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Customization & Enquiry Form -->
+<section class="lp-section" id="request-customization">
+  <div class="lp-container">
+    <div class="lp-custom-grid lp-reveal">
+      <div>
+        <span class="lp-eyebrow">Customization &amp; Contact</span>
+        <h2 class="lp-h2">Need Something Tailored?</h2>
+        <p class="lp-lead mb-4"><%= @product[:customization] %></p>
+
+        <ul class="pd-check-list">
+          <li>Existing products can be customized with extra features or layouts.</li>
+          <li>Customers can suggest new ideas directly — your feedback guides our roadmap.</li>
+          <li>Pricing depends on requested functionality and project scope.</li>
+          <li>Discuss your requirements upfront before deciding to proceed.</li>
+        </ul>
+      </div>
+
+      <div class="ds-surface ds-panel-pad">
+        <h3 class="h5 fw-bold mb-1">
+          <%= @product[:status] == :coming_soon ? "Request Early Access or Custom Build" : "Request Customization or Contact Us" %>
+        </h3>
+        <p class="ds-hint mb-3">Share your details and requirements — we'll review and follow up.</p>
+
+        <%= form_with model: @enquiry, url: enquiries_path, local: true do |f| %>
+          <%= hidden_field_tag :product_slug, @product[:slug] %>
+          <div class="ds-field-grid">
+            <div class="ds-field ds-field-full">
+              <%= f.label :enquiry_type, "How can we help?" %>
+              <%= f.select :enquiry_type,
+                           options_for_select(Enquiry::ENQUIRY_TYPE_LABELS.map { |k, v| [v, k] }, @enquiry.enquiry_type),
+                           {},
+                           class: "ds-input" %>
+            </div>
+            <div class="ds-field">
+              <%= f.label :name, "Your Name" %>
+              <%= f.text_field :name, class: "ds-input", required: true, placeholder: "Full name" %>
+            </div>
+            <div class="ds-field">
+              <%= f.label :contact_info, "Email or Phone / WhatsApp" %>
+              <%= f.text_field :contact_info, class: "ds-input", required: true, placeholder: "Email or phone number" %>
+            </div>
+            <div class="ds-field ds-field-full">
+              <%= f.label :subject, "Product / Topic" %>
+              <%= f.text_field :subject, class: "ds-input", placeholder: "e.g., Custom features for #{@product[:name]}" %>
+            </div>
+            <div class="ds-field ds-field-full">
+              <%= f.label :message, "Requirements / Feature Idea / Message" %>
+              <%= f.text_area :message, rows: 4, class: "ds-input", required: true, minlength: 10, placeholder: "Describe what you need, any custom features, or questions..." %>
+            </div>
+          </div>
+          <%= f.submit "Submit Request", class: "ds-btn ds-btn-primary ds-btn-block" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. FAQs -->
+<section class="lp-section lp-section-alt" id="faq">
+  <div class="lp-container lp-reveal">
+    <div class="lp-section-head">
+      <span class="lp-eyebrow teal">FAQ</span>
+      <h2 class="lp-h2">Common Questions About <%= @product[:name] %></h2>
+    </div>
+
+    <div class="lp-faq-list">
+      <% @product[:faqs].each do |faq| %>
+        <details class="lp-faq-item">
+          <summary><%= faq[:q] %></summary>
+          <p><%= faq[:a] %></p>
+        </details>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<!-- 11. Final CTA & Explore Other Solutions -->
+<section class="lp-section lp-section-dark">
+  <div class="lp-container lp-reveal">
+    <div class="pd-final-cta">
+      <div>
+        <span class="lp-eyebrow dark mb-2">Ready When You Are</span>
+        <h2 class="lp-h2 mb-2">
+          <%= @product[:status] == :live ? "Launch Your Digital Visiting Card Today" : "Let's Build the Right Solution for Your Business" %>
+        </h2>
+        <p class="lp-lead mb-0">
+          <%= @product[:status] == :live ? "Preview everything free, customize anytime, and pay flat #{@price_label} only when you are ready." : "Get notified on launch or share your requirements for a custom solution scoped honestly around your goals." %>
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <% if @product[:status] == :live %>
+          <%= link_to "Get Started →", (logged_in? ? visiting_cards_path : signup_path), class: "ds-btn ds-btn-teal" %>
+        <% else %>
+          <a href="#request-customization" class="ds-btn ds-btn-teal" data-focus-target="enquiry_name">Request Customization →</a>
+        <% end %>
+        <a href="#request-customization" class="ds-btn lp-btn-ghost" data-focus-target="enquiry_name">Contact Us</a>
+      </div>
+    </div>
+
+    <div class="pd-other-solutions">
+      <div class="pd-other-head">
+        <span>Explore Other Solutions</span>
+        <%= link_to "Back to All Solutions →", root_path(anchor: "products"), class: "pd-other-all-link" %>
+      </div>
+      <div class="pd-other-grid">
+        <% @other_products.each do |other| %>
+          <%= link_to product_path(other[:slug]), class: "pd-other-card" do %>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+              <strong class="text-white"><%= other[:name] %></strong>
+              <span class="pd-other-status"><%= other[:availability_label] %></span>
+            </div>
+            <p class="mb-0"><%= other[:short_description] %></p>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>

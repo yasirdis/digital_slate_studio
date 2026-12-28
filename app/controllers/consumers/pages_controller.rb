@@ -4,7 +4,7 @@ module Consumers
   class PagesController < BaseController
     def home
       @sample_card = VisitingCard.publicly_visible.order(:created_at).first
-      @products = PlatformProducts.all
+      @products = PlatformProducts.featured_home
       @featured_themes = VisitingCardThemes.featured.first(6)
       @enquiry = Enquiry.new(enquiry_type: :custom_solution)
     end

@@ -27,6 +27,9 @@ Rails.application.routes.draw do
     patch "settings/profile", to: "settings#update_profile", as: :settings_profile
     patch "settings/password", to: "settings#update_password", as: :settings_password
 
+    # Public dedicated product detail pages (/products/:slug)
+    resources :products, only: %i[show], param: :slug, constraints: { slug: /[a-z0-9-]+/ }
+
     # Public browsable theme gallery (105+ visiting card themes)
     get "themes", to: "visiting_cards#themes", as: :themes
 
