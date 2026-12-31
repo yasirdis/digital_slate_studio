@@ -41,6 +41,7 @@ Rails.application.routes.draw do
       member do
         get :preview
         get :vcard
+        patch :apply_theme
         delete :remove_logo
         delete :remove_profile_picture
         delete "social_links/:link_id/icon", action: :remove_social_link_icon, as: :remove_social_link_icon

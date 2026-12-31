@@ -1,7 +1,7 @@
 module Consumers
   class VisitingCardsController < BaseController
     before_action :require_authentication!, except: %i[themes]
-    before_action :set_visiting_card, only: %i[edit update destroy preview vcard remove_logo remove_profile_picture remove_social_link_icon renew checkout]
+    before_action :set_visiting_card, only: %i[edit update destroy preview vcard apply_theme remove_logo remove_profile_picture remove_social_link_icon renew checkout]
 
     def index
       @visiting_cards = current_user.visiting_cards.not_archived.order(updated_at: :desc)
@@ -9,6 +9,8 @@ module Consumers
     end
 
     def themes
+      @user_cards = logged_in? ? current_user.visiting_cards.not_archived.order(updated_at: :desc) : VisitingCard.none
+
       if params[:card_id].present?
         require_authentication!
         return if performed?
@@ -17,6 +19,25 @@ module Consumers
       end
 
       @selected_theme_id = valid_theme_param || @edit_card&.theme_preset || "slate"
+    end
+
+    # Switches ONLY theme presentation (preset & theme colors) on an existing card,
+    # preserving all saved details, contact info, lists, attachments, social links & flags.
+    def apply_theme
+      new_theme_id = valid_theme_param
+      unless new_theme_id
+        redirect_to themes_path(card_id: @visiting_card.id), alert: "Please select a valid theme."
+        return
+      end
+
+      theme = VisitingCardThemes.find(new_theme_id)
+      if @visiting_card.update(theme_preset: theme[:id], primary_color: theme[:primary], accent_color: theme[:accent])
+        redirect_to edit_visiting_card_path(@visiting_card),
+                    notice: "Theme '#{theme[:name]}' applied — all your existing card details have been preserved."
+      else
+        redirect_to themes_path(card_id: @visiting_card.id),
+                    alert: @visiting_card.errors.full_messages.to_sentence
+      end
     end
 
     def new

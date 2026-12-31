@@ -1,0 +1,153 @@
+<%# Lightweight CSS 3D + inline SVG illustrations for DigitalSlate Dashboard Tool Cards.
+    Pure vector + CSS depth — zero heavy images or WebGL. %>
+<% kind = local_assigns.fetch(:kind, "visiting_cards").to_s %>
+
+<div class="db-illus db-illus-<%= kind %>" aria-hidden="true">
+  <% case kind %>
+  <% when "visiting_cards" %>
+    <!-- Soft 3D sphere backdrop + angled visiting card phone + floating QR card -->
+    <span class="db-orb db-orb-blue"></span>
+    <span class="db-orb db-orb-sky"></span>
+    <div class="db-illus-phone">
+      <div class="db-illus-phone-notch"></div>
+      <div class="db-illus-phone-screen">
+        <div class="db-illus-av">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <circle cx="12" cy="8" r="4" fill="currentColor" fill-opacity="0.22"/>
+            <path d="M5 20a7 7 0 0 1 14 0"/>
+          </svg>
+        </div>
+        <div class="db-illus-line strong"></div>
+        <div class="db-illus-line"></div>
+        <div class="db-illus-line short"></div>
+      </div>
+    </div>
+    <div class="db-illus-qr-tile">
+      <svg viewBox="0 0 21 21" width="38" height="38" shape-rendering="crispEdges" focusable="false">
+        <rect width="21" height="21" fill="#FFFFFF"/>
+        <path d="M1 1h7v7H1V1zm1 1v5h5V2H2zm1 1h3v3H3V3zM13 1h7v7h-7V1zm1 1v5h5V2h-5zm1 1h3v3h-3V3zM1 13h7v7H1v-7zm1 1v5h5v-5H2zm1 1h3v3H3v-3z" fill="#0F172A"/>
+        <path d="M9 3h2v1H9zM9 6h2v2H9zM1 9h2v1H1zM5 9h3v1H5zM10 9h3v2h-3zM15 9h2v2h-2zM18 10h2v1h-2zM2 11h2v1H2zM9 12h2v2H9zM13 12h2v2h-2zM17 12h2v1h-2zM10 15h3v1h-3zM15 15h2v2h-2zM19 14h1v3h-1zM9 18h2v2H9zM13 18h3v1h-3zM17 18h2v2h-2z" fill="#0F172A"/>
+        <rect x="8.5" y="8.5" width="4" height="4" rx="0.8" fill="#2563EB"/>
+      </svg>
+    </div>
+
+  <% when "product_catalogues" %>
+    <!-- Tilted product showcase browser + floating shopping bag -->
+    <span class="db-orb db-orb-indigo"></span>
+    <div class="db-illus-browser">
+      <div class="db-illus-browser-bar">
+        <i></i><i></i><i></i>
+      </div>
+      <div class="db-illus-browser-body">
+        <div class="db-illus-prod-main">
+          <svg viewBox="0 0 48 48" width="38" height="38" fill="none" focusable="false">
+            <rect x="12" y="16" width="24" height="20" rx="5" fill="#2563EB" fill-opacity="0.16" stroke="#2563EB" stroke-width="2.2"/>
+            <path d="M18 16v-2a6 6 0 0 1 12 0v2" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M19 26h10" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="db-illus-prod-mini-row">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+    <div class="db-illus-bag">
+      <svg viewBox="0 0 48 48" width="46" height="46" fill="none" focusable="false">
+        <defs>
+          <linearGradient id="dbBagGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#A78BFA"/>
+            <stop offset="100%" stop-color="#6D28D9"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 17v-3a8 8 0 0 1 16 0v3" stroke="#5B21B6" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M10 17h28l-2.5 23a4 4 0 0 1-4 3.5H16.5a4 4 0 0 1-4-3.5L10 17z" fill="url(#dbBagGrad)"/>
+        <path d="M15 21h18" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+  <% when "restaurant_menus" %>
+    <!-- Angled menu smartphone + cloche dish + fresh leaf accents -->
+    <span class="db-orb db-orb-warm"></span>
+    <div class="db-illus-phone menu">
+      <div class="db-illus-phone-notch"></div>
+      <div class="db-illus-phone-screen menu">
+        <div class="db-illus-menu-head">Our Menu</div>
+        <div class="db-illus-dish-circle">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none" focusable="false">
+            <circle cx="18" cy="18" r="14" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.6"/>
+            <circle cx="18" cy="18" r="9" fill="#FDE68A"/>
+            <circle cx="15" cy="15" r="2.2" fill="#DC2626"/>
+            <circle cx="21" cy="16" r="2.4" fill="#16A34A"/>
+            <circle cx="18" cy="21" r="2.5" fill="#D97706"/>
+          </svg>
+        </div>
+        <div class="db-illus-line strong"></div>
+        <div class="db-illus-line short"></div>
+      </div>
+    </div>
+    <div class="db-illus-cloche">
+      <svg viewBox="0 0 56 56" width="52" height="52" fill="none" focusable="false">
+        <defs>
+          <linearGradient id="dbCloche" x1="20%" y1="10%" x2="85%" y2="90%">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="65%" stop-color="#E2E8F0"/>
+            <stop offset="100%" stop-color="#CBD5E1"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 28c0-9 6.5-16 14-16s14 7 14 16H14z" fill="url(#dbCloche)" stroke="#CBD5E1" stroke-width="1.2"/>
+        <path d="M11 29h34l-1.5 5a3 3 0 0 1-3 2.2h-25a3 3 0 0 1-3-2.2L11 29z" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+        <rect x="14" y="36" width="28" height="8" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+        <path d="M22 14a7 7 0 0 1 12 0" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+    </div>
+    <span class="db-illus-leaf l1">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="#22C55E" focusable="false">
+        <path d="M19 4C11 4 5 10 5 18c8 0 14-6 14-14z"/>
+      </svg>
+    </span>
+    <span class="db-illus-leaf l2">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="#16A34A" focusable="false">
+        <path d="M5 4c8 0 14 6 14 14-8 0-14-6-14-14z"/>
+      </svg>
+    </span>
+
+  <% when "custom_solutions" %>
+    <!-- Interlocking cobalt & violet 3D puzzle pieces + precision gear -->
+    <span class="db-orb db-orb-violet"></span>
+    <svg class="db-illus-puzzle" viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <defs>
+        <linearGradient id="dbPzBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#60A5FA"/>
+          <stop offset="100%" stop-color="#2563EB"/>
+        </linearGradient>
+        <linearGradient id="dbPzViolet" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#C084FC"/>
+          <stop offset="100%" stop-color="#7C3AED"/>
+        </linearGradient>
+        <linearGradient id="dbGearGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#94A3B8"/>
+          <stop offset="100%" stop-color="#475569"/>
+        </linearGradient>
+      </defs>
+      <!-- Blue puzzle piece -->
+      <path d="M22 22h22v-3a8 8 0 0 1 16 0v3h14v18h3a7 7 0 0 1 0 14h-3v18H22V54a7 7 0 0 0 0-14V22z" fill="url(#dbPzBlue)"/>
+      <!-- Soft inner highlight -->
+      <path d="M27 27h14v4m0-4h27" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round"/>
+      <!-- Violet puzzle piece -->
+      <path d="M74 22h18v-3a7 7 0 0 1 14 0v3h14v42h-16v-3a6 6 0 0 0-12 0v3H74V54a7 7 0 0 0 0-14V22z" fill="url(#dbPzViolet)" opacity="0.96"/>
+      <path d="M80 27h34" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round"/>
+      <!-- Precision slate gear -->
+      <g transform="translate(88, 56)">
+        <circle cx="20" cy="20" r="14" fill="url(#dbGearGrad)"/>
+        <path d="M20 2v5M20 33v5M2 20h5M33 20h5M7.3 7.3l3.6 3.6M29.1 29.1l3.6 3.6M32.7 7.3l-3.6 3.6M10.9 29.1l-3.6 3.6" stroke="#64748B" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="20" cy="20" r="6" fill="#FFFFFF"/>
+      </g>
+    </svg>
+
+  <% else %>
+    <span class="db-orb db-orb-sky"></span>
+    <div class="db-illus-generic">
+      <%= platform_product_icon(local_assigns[:icon] || "building", size: 32) %>
+    </div>
+  <% end %>
+</div>

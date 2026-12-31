@@ -1,121 +1,228 @@
 <% content_for :title, "Dashboard — DigitalSlate Platform" %>
 
-<div class="welcome-banner">
+<%
+  all_upcoming = @coming_soon_products || []
+  featured_keys = %w[product_catalogues restaurant_menus custom_solutions]
+  featured_upcoming = featured_keys.filter_map { |k| all_upcoming.find { |p| p[:key] == k } }
+  additional_upcoming = all_upcoming.reject { |p| featured_keys.include?(p[:key]) }
+  cards_count = @visiting_cards_count.to_i
+  live_count = @live_products.size
+  active_count = @active_cards_count.to_i
+  upcoming_count = all_upcoming.size
+%>
+
+<!-- 1. Welcome Hero Banner -->
+<section class="db-hero-banner" aria-label="Welcome summary">
   <div>
-    <h1>Welcome, <%= current_user.name %></h1>
-    <p>Choose a DigitalSlate tool to launch or manage. Simple flat pricing with zero surprise auto-renewals.</p>
-  </div>
-  <div class="d-flex gap-2 flex-wrap">
-    <%= link_to "Account Settings", settings_path, class: "ds-btn" %>
-    <%= link_to (@visiting_cards_count.to_i > 0 ? "Manage Visiting Cards →" : "Get Started →"), visiting_cards_path, class: "ds-btn ds-btn-teal" %>
-  </div>
-</div>
+    <h1 class="db-hero-title">Welcome, <%= current_user.name %></h1>
+    <p class="db-hero-sub">Manage all your digital business solutions in one place. Simple flat pricing with zero surprise auto-renewals.</p>
 
-<!-- Platform Summary Strip -->
-<div class="ds-platform-stats">
-  <div class="ds-stat-tile">
-    <div class="ds-stat-value"><%= @live_products.size %></div>
-    <div class="ds-stat-label">Available Tools</div>
-  </div>
-  <div class="ds-stat-tile">
-    <div class="ds-stat-value"><%= @visiting_cards_count %></div>
-    <div class="ds-stat-label">Your Visiting Cards</div>
-  </div>
-  <div class="ds-stat-tile">
-    <div class="ds-stat-value"><%= @active_cards_count %></div>
-    <div class="ds-stat-label">Active Live Pages</div>
-  </div>
-  <div class="ds-stat-tile">
-    <div class="ds-stat-value"><%= @coming_soon_products.size %></div>
-    <div class="ds-stat-label">Upcoming Solutions</div>
-  </div>
-</div>
+    <!-- Real Existing Dashboard Stats as Crisp White Pill Chips -->
+    <div class="db-stat-pills">
+      <span class="db-stat-pill">
+        <span class="db-stat-pill-ico blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+        </span>
+        <strong><%= live_count %></strong> <%= live_count == 1 ? "Available Tool" : "Available Tools" %>
+      </span>
 
-<!-- Available Tools Section -->
-<div class="section-head">
-  <h2>Available Tools</h2>
-  <span class="ds-hint">Ready to build and publish today</span>
-</div>
+      <span class="db-stat-pill">
+        <span class="db-stat-pill-ico teal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 10h4"/><path d="M7 14h6"/>
+          </svg>
+        </span>
+        <strong><%= cards_count %></strong> <%= cards_count == 1 ? "Visiting Card" : "Visiting Cards" %>
+      </span>
 
-<div class="ds-product-grid mb-4">
-  <% @live_products.each do |product| %>
-    <% count_for_product = (product[:key] == "visiting_cards" ? @visiting_cards_count.to_i : 0) %>
-    <article class="ds-product-card is-live" style="--product-accent: <%= product[:accent] %>; --product-bg-soft: <%= product[:bg_soft] %>;">
-      <div class="ds-product-card-top">
-        <div class="ds-product-icon">
-          <%= platform_product_icon(product[:icon], size: 24) %>
-        </div>
-        <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
-          <span class="ds-badge ds-badge-active">Available • <%= product[:code] %></span>
-          <span class="ds-product-price"><%= product[:price_label] %></span>
-        </div>
+      <span class="db-stat-pill">
+        <span class="db-stat-pill-ico emerald" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="m5 12 4.5 4.5L19 7"/>
+          </svg>
+        </span>
+        <strong><%= active_count %></strong> Active Live
+      </span>
+
+      <span class="db-stat-pill">
+        <span class="db-stat-pill-ico indigo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+          </svg>
+        </span>
+        <strong><%= upcoming_count %></strong> Coming Soon
+      </span>
+    </div>
+  </div>
+
+  <!-- Lightweight CSS 3D Phone & Floating Glass Icon Tiles -->
+  <div class="db-hero-art" aria-hidden="true">
+    <svg class="db-hero-orbit" viewBox="0 0 280 150" fill="none" focusable="false">
+      <ellipse cx="140" cy="84" rx="126" ry="44" transform="rotate(-10 140 84)" stroke="rgba(255,255,255,0.65)" stroke-width="1.6"/>
+      <ellipse cx="140" cy="84" rx="102" ry="30" transform="rotate(-10 140 84)" stroke="rgba(37,99,235,0.2)" stroke-width="1.2" stroke-dasharray="5 5"/>
+    </svg>
+
+    <span class="db-hero-chip c1">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 19h2v2h-2zM19 14h2v2h-2z"/>
+      </svg>
+    </span>
+
+    <span class="db-hero-chip c2">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>
+      </svg>
+    </span>
+
+    <div class="db-hero-phone">
+      <div class="db-hero-phone-notch"></div>
+      <div class="db-hero-phone-screen">
+        <%= render "shared/logo", variant: :icon, size: 38 %>
+        <span class="db-hero-phone-word">DigitalSlate</span>
       </div>
+    </div>
 
-      <div class="ds-product-body">
-        <h3 class="ds-product-title"><%= product[:name] %></h3>
-        <p class="ds-product-tagline"><%= product[:tagline] %></p>
-        <p class="ds-product-desc"><%= product[:description] %></p>
-        <div class="lp-prod-detail-list mt-2">
-          <div><strong>Key benefits:</strong> <%= product[:benefits].first(2).join(" • ") %></div>
-          <div><strong>Use cases:</strong> <%= product[:use_cases].first(2).join(" • ") %></div>
+    <span class="db-hero-chip c3">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+        <rect x="7" y="7" width="10" height="10" rx="1.5"/>
+      </svg>
+    </span>
+
+    <span class="db-hero-chip c4">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <path d="M6 19v-6M12 19V5M18 19v-10"/>
+      </svg>
+    </span>
+  </div>
+</section>
+
+<!-- 2. Choose a DigitalSlate Tool (Available Tools + Flagship Cards) -->
+<section aria-labelledby="db-tools-heading">
+  <div class="db-section-head">
+    <div>
+      <h2 class="db-section-title" id="db-tools-heading">Choose a DigitalSlate Tool</h2>
+      <p class="db-section-sub">Available Tools ready to build today and solutions coming soon</p>
+    </div>
+    <%= link_to "Explore More →", root_path(anchor: "products"), class: "db-explore-link" %>
+  </div>
+
+  <div class="db-tools-grid">
+    <% @live_products.each do |product| %>
+      <% count_for_product = (product[:key] == "visiting_cards" ? cards_count : 0) %>
+      <article class="db-tool-card">
+        <div class="db-tool-badge-row">
+          <span class="db-status-pill live"><span class="dot"></span> Available</span>
         </div>
-      </div>
 
-      <div class="ds-product-meta">
-        <% if count_for_product > 0 %>
-          <span class="ds-hint"><strong><%= count_for_product %></strong> <%= count_for_product == 1 ? "card created" : "cards created" %></span>
+        <%= render "consumers/dashboard/tool_illustration", kind: product[:key], icon: product[:icon] %>
+
+        <h3 class="db-tool-name"><%= product[:name] %></h3>
+        <p class="db-tool-desc"><%= product[:short_description] || product[:tagline] %></p>
+
+        <div class="db-tool-meta">
+          <% if count_for_product > 0 %>
+            <span><strong><%= count_for_product %></strong> <%= count_for_product == 1 ? "card created" : "cards created" %></span>
+          <% else %>
+            <span><%= product[:price_label] %> • Free preview</span>
+          <% end %>
+          <% if product[:route_prefix].present? %>
+            <span class="db-route-tag"><%= product[:route_prefix] %></span>
+          <% end %>
+        </div>
+
+        <%= link_to (count_for_product > 0 ? "Manage →" : "Get Started →"), visiting_cards_path, class: "db-tool-cta primary" %>
+      </article>
+    <% end %>
+
+    <% featured_upcoming.each do |product| %>
+      <% is_custom = (product[:status] == :custom) %>
+      <article class="db-tool-card">
+        <div class="db-tool-badge-row">
+          <% if is_custom %>
+            <span class="db-status-pill custom"><span class="dot"></span> Enquiries Open</span>
+          <% else %>
+            <span class="db-status-pill soon">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+              </svg>
+              Coming Soon
+            </span>
+          <% end %>
+        </div>
+
+        <%= render "consumers/dashboard/tool_illustration", kind: product[:key], icon: product[:icon] %>
+
+        <h3 class="db-tool-name"><%= product[:name] %></h3>
+        <p class="db-tool-desc"><%= product[:short_description] || product[:tagline] %></p>
+
+        <div class="db-tool-meta">
+          <span><%= is_custom ? "Custom Scope" : "Launching soon" %></span>
+          <% if product[:route_prefix].present? %>
+            <span class="db-route-tag"><%= product[:route_prefix] %></span>
+          <% end %>
+        </div>
+
+        <% if is_custom %>
+          <%= link_to "Request Customization →", root_path(anchor: "custom-solutions"), class: "db-tool-cta outline" %>
         <% else %>
-          <span class="ds-hint">Free live preview before paying</span>
+          <%= link_to "Coming Soon", product_path(product[:slug]), class: "db-tool-cta soft" %>
         <% end %>
-        <span class="ds-route-pill"><%= product[:route_prefix] %></span>
+      </article>
+    <% end %>
+  </div>
+</section>
+
+<!-- 3. Additional Upcoming Solutions (Preserves all platform products) -->
+<% if additional_upcoming.any? %>
+  <section aria-labelledby="db-upcoming-heading">
+    <div class="db-section-head">
+      <div>
+        <h2 class="db-section-title" id="db-upcoming-heading">Upcoming Solutions</h2>
+        <p class="db-section-sub">Each product will launch with its own dedicated workspace</p>
       </div>
+    </div>
 
-      <div class="ds-product-actions">
-        <%= link_to (count_for_product > 0 ? "Manage Visiting Cards →" : "Get Started →"), visiting_cards_path, class: "ds-btn ds-btn-primary ds-btn-block" %>
-      </div>
-    </article>
-  <% end %>
-</div>
+    <div class="db-more-grid">
+      <% additional_upcoming.each do |product| %>
+        <article class="db-more-card" style="--product-accent: <%= product[:accent] %>; --product-bg-soft: <%= product[:bg_soft] %>;">
+          <div class="db-more-icon">
+            <%= platform_product_icon(product[:icon], size: 22) %>
+          </div>
+          <div class="db-more-body">
+            <div class="db-more-top">
+              <h3 class="db-more-title"><%= product[:name] %></h3>
+              <span class="db-status-pill soon">Coming Soon • <%= product[:code] %></span>
+            </div>
+            <p class="db-more-desc"><%= product[:description] %></p>
+            <div class="db-more-foot">
+              <% if product[:route_prefix].present? %>
+                <span class="db-route-tag"><%= product[:route_prefix] %></span>
+              <% end %>
+              <%= link_to "Learn More →", product_path(product[:slug]), class: "db-explore-link" %>
+            </div>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  </section>
+<% end %>
 
-<!-- Upcoming Platform Solutions (informational only — zero dummy actions) -->
-<div class="section-head">
-  <h2>Upcoming Solutions</h2>
-  <span class="ds-hint">Each product will launch with its own dedicated workspace</span>
-</div>
-
-<div class="ds-product-grid">
-  <% @coming_soon_products.each do |product| %>
-    <article class="ds-product-card is-upcoming" style="--product-accent: <%= product[:accent] %>; --product-bg-soft: <%= product[:bg_soft] %>;">
-      <div class="ds-product-card-top">
-        <div class="ds-product-icon">
-          <%= platform_product_icon(product[:icon], size: 22) %>
-        </div>
-        <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
-          <span class="ds-badge ds-badge-draft">Coming Soon • <%= product[:code] %></span>
-          <span class="ds-product-price muted"><%= product[:price_label] %></span>
-        </div>
-      </div>
-
-      <div class="ds-product-body">
-        <h3 class="ds-product-title"><%= product[:name] %></h3>
-        <p class="ds-product-tagline"><%= product[:tagline] %></p>
-        <p class="ds-product-desc"><%= product[:description] %></p>
-        <div class="lp-prod-detail-list mt-2">
-          <div><strong>Key benefits:</strong> <%= product[:benefits].first(2).join(" • ") %></div>
-          <div><strong>Use cases:</strong> <%= product[:use_cases].first(2).join(" • ") %></div>
-        </div>
-      </div>
-
-      <div class="ds-product-meta">
-        <span class="ds-hint">Dedicated dashboard on launch</span>
-        <% if product[:route_prefix].present? %>
-          <span class="ds-route-pill"><%= product[:route_prefix] %></span>
-        <% end %>
-      </div>
-    </article>
-  <% end %>
-</div>
-
-<div class="ds-trust-strip mt-4">
-  One account, modular digital tools • Preview free before paying • Manual renewals only (no auto-debit)
-</div>
+<!-- 4. Custom Idea Banner -->
+<section class="db-idea-banner" aria-label="Custom solution request">
+  <div class="db-idea-left">
+    <div class="db-idea-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1.2 1.3 1.4 2.3h5.2c.2-1 .7-1.8 1.4-2.3A7 7 0 0 0 12 2z"/>
+      </svg>
+    </div>
+    <div>
+      <h2 class="db-idea-title">Have a different idea?</h2>
+      <p class="db-idea-sub">Tell us what your business needs. We can customize existing products or build something new.</p>
+    </div>
+  </div>
+  <%= link_to "Request a Custom Solution →", root_path(anchor: "custom-solutions"), class: "db-btn-cobalt" %>
+</section>

@@ -1,0 +1,442 @@
+<%# Bespoke 3D Profession Showcase Card Preview (7 distinct themes + 9 engineering streams).
+    Strictly uses existing VisitingCard fields — zero hardcoded sample data, zero raw user input. %>
+<% prefix = local_assigns.fetch(:prefix, "po") %>
+<% is_editor = (prefix == "ed") %>
+<% vcf_url = local_assigns[:vcf_url] %>
+<% show_url = local_assigns.fetch(:card_url) { card.slug.present? ? public_card_url(card.slug) : "#{request.base_url}/c/your-slug" } %>
+<% qr_drawer_id = "#{prefix}-qr-drawer" %>
+<% theme_cfg = local_assigns.fetch(:theme_override) { card.theme_config } %>
+<% theme_layout = theme_cfg[:layout].to_s %>
+<% theme_classes = VisitingCardThemes.css_classes(theme_cfg) %>
+<% logo_shape = card.respond_to?(:safe_logo_shape) ? card.safe_logo_shape : VisitingCard::DEFAULT_LOGO_SHAPE %>
+<% is_engineer = (theme_layout == "showcase_engineer") %>
+<% eng_stream = is_engineer ? VisitingCardThemes.detect_engineering_stream(card) : nil %>
+<% eng_cfg = is_engineer ? VisitingCardThemes.engineering_stream_config(eng_stream) : nil %>
+
+<% display_title = card.respond_to?(:display_name) ? card.display_name.presence : card.business_name.presence %>
+<% show_prof_info = card.feature_enabled?("professional_information") && (card.designation.present? || card.professional_title.present?) %>
+<% prof_line = [card.designation, card.professional_title].compact_blank.join(" • ") %>
+<% show_rep_line = card.respond_to?(:business_card?) && card.business_card? && card.full_name.present? && !card.full_name.casecmp?(card.business_name.to_s) %>
+
+<% has_phone = card.phone.present? %>
+<% has_wa = card.whatsapp.present? %>
+<% has_email = card.email.present? %>
+<% has_maps = card.safe_maps_url.present? %>
+<% has_web = card.feature_enabled?("business_website") && card.safe_business_website.present? %>
+<% show_sec_phone = card.feature_enabled?("secondary_phone") && card.secondary_phone.present? %>
+<% show_sec_email = card.feature_enabled?("secondary_email") && card.secondary_email.present? %>
+<% show_call_row = card.feature_enabled?("call") && (is_editor || has_phone || has_wa) %>
+<% show_email_btn = card.feature_enabled?("email") && (is_editor || has_email) %>
+<% show_maps_btn = card.feature_enabled?("maps") && (is_editor || has_maps) %>
+<% phone_href = has_phone ? "tel:#{card.phone.to_s.gsub(/\s+/, '')}" : "#" %>
+<% wa_href = has_wa ? "https://wa.me/#{card.whatsapp.to_s.gsub(/\D/, '')}" : "#" %>
+<% email_href = has_email ? "mailto:#{card.email}" : "#" %>
+<% maps_href = card.safe_maps_url || "#" %>
+
+<%# Real data-driven highlight metrics — ONLY shown when real fields are populated %>
+<% show_biz_cat = card.feature_enabled?("business_category") && card.business_category.present? %>
+<% show_est_year = card.feature_enabled?("established_year") && card.established_year.present? %>
+<% show_hours = card.feature_enabled?("business_hours") && card.business_hours.present? %>
+<% services = card.services_list %>
+<% products = card.products_list %>
+<% langs = card.languages_list %>
+<% show_services = card.feature_enabled?("services") && services.any? %>
+<% show_products = card.feature_enabled?("products") && products.any? %>
+<% show_langs = card.feature_enabled?("languages") && langs.any? %>
+<% show_bio = card.feature_enabled?("bio") && card.bio.present? %>
+<% show_about = card.feature_enabled?("about_me") && card.about_me.present? %>
+<% show_biz_desc = card.feature_enabled?("business_description") && card.business_description.present? %>
+<% show_reg = card.feature_enabled?("registration_details") && (card.registration_number.present? || card.gst_number.present?) %>
+<% active_links = card.active_social_links %>
+<% use_fixed_bar = card.feature_enabled?("fixed_bottom_social_bar") %>
+<% show_socials = card.feature_enabled?("social_links") && !use_fixed_bar && active_links.any? %>
+<% fixed_social_links = active_links.first(VisitingCard::MAX_FIXED_SOCIAL_LINKS) %>
+<% show_fixed_bar = card.feature_enabled?("social_links") && use_fixed_bar && fixed_social_links.any? %>
+<% show_meta_chips = show_biz_cat || show_est_year || show_hours %>
+
+<%# Build concise real-data highlight strip only if user has populated real facts %>
+<% stat_items = [] %>
+<% stat_items << { value: card.established_year.to_s, label: "Established" } if show_est_year %>
+<% stat_items << { value: services.size.to_s.rjust(2, "0"), label: (services.size == 1 ? "Service" : "Services") } if show_services %>
+<% stat_items << { value: products.size.to_s.rjust(2, "0"), label: (products.size == 1 ? "Product" : "Products") } if show_products && stat_items.size < 2 %>
+<% stat_items << { value: langs.size.to_s.rjust(2, "0"), label: (langs.size == 1 ? "Language" : "Languages") } if show_langs && stat_items.size < 2 %>
+
+<%# Profession-specific section titles (no generic labels where profession voice fits better) %>
+<% section_labels = case theme_layout
+   when "showcase_medical"
+     { bio: "Clinical Profile", about: "Experience & Care Philosophy", biz_desc: "About the Practice", services: "Treatments & Specialities", products: "Programs & Diagnostics", langs: "Languages Spoken", email_cta: "Email Clinic", call_cta: "Call Clinic" }
+   when "showcase_teacher"
+     { bio: "Teaching Summary", about: "About My Classroom", biz_desc: "About the Academy", services: "Subjects & Courses", products: "Learning Resources", langs: "Instruction Languages", email_cta: "Email Teacher", call_cta: "Call" }
+   when "showcase_professor"
+     { bio: "Academic Abstract", about: "Research & Appointments", biz_desc: "Department / Institution", services: "Research Areas & Courses", products: "Publications & Projects", langs: "Languages", email_cta: "Academic Email", call_cta: "Call Office" }
+   when "showcase_sales"
+     { bio: "Value Proposition", about: "Track Record & Approach", biz_desc: "About the Business", services: "Solutions Offered", products: "Featured Offerings", langs: "Languages", email_cta: "Request Quote", call_cta: "Call Now" }
+   when "showcase_manager"
+     { bio: "Executive Summary", about: "Leadership Profile", biz_desc: "Organization Overview", services: "Core Mandates", products: "Key Initiatives", langs: "Languages", email_cta: "Executive Email", call_cta: "Direct Line" }
+   when "showcase_engineer"
+     { bio: "Technical Brief", about: "Engineering Background", biz_desc: "Organization / Lab", services: "Capabilities & Stack", products: "Systems & Deliverables", langs: "Languages", email_cta: "Email", call_cta: "Call" }
+   else
+     { bio: "Summary", about: "About", biz_desc: "About the Business", services: "Services", products: "Products & Solutions", langs: "Languages", email_cta: "Email Us", call_cta: "Call" }
+   end %>
+
+<%# Effective colors: respect user's custom colors, except engineer auto-stream preview uses its stream palette when on default engineer palette %>
+<% eff_primary = card.safe_primary_color %>
+<% eff_accent = card.safe_accent_color %>
+<% eff_secondary = card.safe_secondary_color %>
+<% if is_engineer && eff_primary.casecmp?(theme_cfg[:primary]) && eff_accent.casecmp?(theme_cfg[:accent]) %>
+  <% eff_primary = eng_cfg[:primary] %>
+  <% eff_accent = eng_cfg[:accent] %>
+  <% eff_secondary = eng_cfg[:secondary] %>
+<% end %>
+
+<div class="ps-scene <%= "ps-scene-#{theme_layout}" %> <%= "ps-stream-#{eng_stream}" if is_engineer %> <%= 'is-editor-embed' if is_editor %>"
+     data-ps-scene
+     data-ps-layout="<%= theme_layout %>"
+     <%= "data-eng-stream=#{eng_stream}" if is_engineer %>>
+
+  <%# Swirl / orbital decorative rings (Aero, Medical, Professor, Engineer) %>
+  <div class="ps-ring ps-ring-1" aria-hidden="true"></div>
+  <div class="ps-ring ps-ring-2" aria-hidden="true"></div>
+
+  <%# Signature protruding 3D hero SVG illustration %>
+  <div class="ps-hero-prop-anchor" aria-hidden="true">
+    <%= render "consumers/visiting_cards/showcase_artwork", layout: theme_layout, slot: :hero, stream: eng_stream, uid: prefix %>
+  </div>
+
+  <div class="preview-frame ps-shell <%= theme_classes %> vc-logo-shape-<%= logo_shape %> <%= "ps-stream-#{eng_stream}" if is_engineer %>"
+       id="<%= prefix %>-preview-card"
+       data-theme-id="<%= theme_cfg[:id] %>"
+       data-theme-effect="<%= theme_cfg[:effect] %>"
+       data-theme-layout="<%= theme_layout %>"
+       data-logo-shape="<%= logo_shape %>"
+       <%= "data-eng-stream=#{eng_stream}" if is_engineer %>
+       data-vc-tilt
+       style="--card-primary: <%= eff_primary %>; --card-accent: <%= eff_accent %>; --card-secondary: <%= eff_secondary %>;">
+
+    <%# Desktop Browser Chrome Bar (shown automatically in Desktop View) %>
+    <div class="desktop-browser-bar ps-browser-bar">
+      <div class="browser-dots">
+        <span class="browser-dot" style="background:#F87171;"></span>
+        <span class="browser-dot" style="background:#FBBF24;"></span>
+        <span class="browser-dot" style="background:#4ADE80;"></span>
+      </div>
+      <div class="browser-url ps-url-pill"><%= show_url.sub(%r{\Ahttps?://}, "") %></div>
+      <div class="ps-browser-spacer" aria-hidden="true"></div>
+    </div>
+
+    <div class="card-screen ps-screen">
+      <%# Bespoke bottom horizon / pattern SVG backdrop inside card %>
+      <%= render "consumers/visiting_cards/showcase_artwork", layout: theme_layout, slot: :backdrop, stream: eng_stream, uid: "#{prefix}-bg" %>
+
+      <%# Blueprint corner ticks for Engineer & Executive frame detail %>
+      <% if is_engineer || theme_layout == "showcase_professor" %>
+        <span class="ps-corner ps-corner-tl" aria-hidden="true"></span>
+        <span class="ps-corner ps-corner-tr" aria-hidden="true"></span>
+        <span class="ps-corner ps-corner-bl" aria-hidden="true"></span>
+        <span class="ps-corner ps-corner-br" aria-hidden="true"></span>
+      <% end %>
+
+      <%# Gold vertical spine bar for Executive Manager theme %>
+      <% if theme_layout == "showcase_manager" %>
+        <span class="ps-exec-spine" aria-hidden="true"></span>
+      <% end %>
+
+      <%# Bookmark ribbon accent for Teacher theme %>
+      <% if theme_layout == "showcase_teacher" %>
+        <span class="ps-teacher-ribbon" aria-hidden="true"></span>
+      <% end %>
+
+      <div class="ps-inner">
+        <%# Technical header spec line for Engineer (auto-detected stream) %>
+        <% if is_engineer %>
+          <div class="ps-eng-spec-bar">
+            <span class="ps-eng-spec-dot"></span>
+            <span class="ps-eng-spec-code" id="<%= prefix %>-eng-stream-code"><%= eng_cfg[:code] %></span>
+            <span class="ps-eng-spec-sep">/</span>
+            <span class="ps-eng-spec-label" id="<%= prefix %>-eng-stream-label"><%= eng_cfg[:label] %></span>
+          </div>
+        <% end %>
+
+        <%# Header Row: Identity Media + Name + Role/Designation + Tagline %>
+        <div class="ps-header card-hero">
+          <div class="ps-brand">
+            <%= render "consumers/visiting_cards/identity_media", card: card, prefix: prefix %>
+            <div class="ps-identity-copy vc-hero-copy">
+              <div class="ps-badge-row">
+                <span class="vc-theme-chip ps-chip" id="<%= prefix %>-theme-chip">
+                  <span class="vc-theme-chip-dot"></span>
+                  <span id="<%= prefix %>-theme-chip-text"><%= is_engineer ? eng_cfg[:label] : theme_cfg[:badge] %></span>
+                </span>
+              </div>
+              <h3 class="shop-name ps-name" id="<%= prefix %>-name"><%= display_title || "Business Name" %></h3>
+              <p class="shop-rep-name ps-rep <%= 'hidden' unless show_rep_line %>" id="<%= prefix %>-rep-name"><%= card.full_name %></p>
+              <p class="shop-prof-line ps-prof <%= 'hidden' unless show_prof_info %>" id="<%= prefix %>-prof-line"><%= prof_line %></p>
+              <p class="shop-tagline ps-tagline <%= 'hidden' if !is_editor && card.tagline.blank? %>" id="<%= prefix %>-tagline"><%= card.tagline %></p>
+            </div>
+          </div>
+        </div>
+
+        <%# Adaptive Body Grid: Stacked on Mobile / 2-Column Diorama on Desktop %>
+        <div class="ps-grid">
+          <%# PRIMARY COLUMN: Real-data Hero Stat + Bio/About + Services/Products + Meta %>
+          <div class="ps-col-main">
+            <% if stat_items.any? %>
+              <div class="ps-stats-strip">
+                <% stat_items.each do |st| %>
+                  <div class="ps-stat-box">
+                    <div class="ps-stat-val"><%= st[:value] %></div>
+                    <div class="ps-stat-lbl"><%= st[:label] %></div>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+
+            <% if is_editor || show_meta_chips %>
+              <div class="ds-meta-chips ps-meta-chips <%= 'hidden' unless show_meta_chips %>" id="<%= prefix %>-block-meta-chips">
+                <% if show_biz_cat || is_editor %>
+                  <span class="ds-meta-chip ps-meta-chip <%= 'hidden' unless show_biz_cat %>" id="<%= prefix %>-chip-category"><%= card.business_category %></span>
+                <% end %>
+                <% if show_est_year || is_editor %>
+                  <span class="ds-meta-chip ps-meta-chip <%= 'hidden' unless show_est_year %>" id="<%= prefix %>-chip-year">Est. <%= card.established_year %></span>
+                <% end %>
+                <% if show_hours || is_editor %>
+                  <span class="ds-meta-chip ps-meta-chip <%= 'hidden' unless show_hours %>" id="<%= prefix %>-chip-hours"><%= card.business_hours %></span>
+                <% end %>
+              </div>
+            <% end %>
+
+            <% if is_editor || show_bio %>
+              <div class="ds-info-card ps-panel ps-panel-highlight <%= 'hidden' unless show_bio %>" id="<%= prefix %>-block-bio">
+                <div class="ds-info-card-title ps-panel-title"><%= section_labels[:bio] %></div>
+                <p class="ds-info-card-text ps-panel-text" id="<%= prefix %>-text-bio"><%= card.bio %></p>
+              </div>
+            <% end %>
+
+            <% if is_editor || show_services %>
+              <div class="ds-info-card ps-panel ps-panel-services <%= 'hidden' unless show_services %>" id="<%= prefix %>-block-services">
+                <div class="ds-info-card-title ps-panel-title"><%= section_labels[:services] %></div>
+                <div class="ds-tag-list ps-pill-list" id="<%= prefix %>-list-services">
+                  <% services.each do |item| %>
+                    <span class="ds-tag-chip ps-pill-item"><%= item %></span>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+
+            <% if is_editor || show_products %>
+              <div class="ds-info-card ps-panel ps-panel-products <%= 'hidden' unless show_products %>" id="<%= prefix %>-block-products">
+                <div class="ds-info-card-title ps-panel-title"><%= section_labels[:products] %></div>
+                <div class="ds-tag-list ps-pill-list" id="<%= prefix %>-list-products">
+                  <% products.each do |item| %>
+                    <span class="ds-tag-chip accent ps-pill-item"><%= item %></span>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+
+            <% if is_editor || show_about %>
+              <div class="ds-info-card ps-panel <%= 'hidden' unless show_about %>" id="<%= prefix %>-block-about-me">
+                <div class="ds-info-card-title ps-panel-title"><%= section_labels[:about] %></div>
+                <p class="ds-info-card-text ps-panel-text" id="<%= prefix %>-text-about-me"><%= card.about_me %></p>
+              </div>
+            <% end %>
+
+            <% if is_editor || show_biz_desc %>
+              <div class="ds-info-card ps-panel <%= 'hidden' unless show_biz_desc %>" id="<%= prefix %>-block-biz-desc">
+                <div class="ds-info-card-title ps-panel-title"><%= section_labels[:biz_desc] %></div>
+                <p class="ds-info-card-text ps-panel-text" id="<%= prefix %>-text-biz-desc"><%= card.business_description %></p>
+              </div>
+            <% end %>
+          </div>
+
+          <%# ACTION COLUMN: Tactile 3D Push Buttons, QR Drawer, Address, Languages, Socials, Reg %>
+          <div class="ps-col-side">
+            <div class="ps-actions-grid">
+              <div class="action-row ps-call-row <%= 'hidden' unless show_call_row %>" id="<%= prefix %>-block-call">
+                <a class="card-btn ps-btn ps-btn-call <%= 'hidden' if !is_editor && !has_phone %>" id="<%= prefix %>-btn-call" href="<%= phone_href %>">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/>
+                  </svg>
+                  <span><%= section_labels[:call_cta] %></span>
+                </a>
+                <a class="card-btn ps-btn ps-btn-wa <%= 'hidden' if !is_editor && !has_wa %>" id="<%= prefix %>-btn-wa" href="<%= wa_href %>" target="_blank" rel="noopener noreferrer">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .11 5.36.11 11.95c0 2.1.55 4.16 1.6 5.97L0 24l6.26-1.64a11.9 11.9 0 0 0 5.8 1.48h.01c6.59 0 11.95-5.36 11.95-11.95 0-3.19-1.24-6.19-3.5-8.41zM12.07 21.82h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.71.97.99-3.62-.23-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.87-9.91 9.87z"/>
+                  </svg>
+                  <span>WhatsApp</span>
+                </a>
+              </div>
+
+              <% if vcf_url.present? %>
+                <%= link_to vcf_url, class: "card-btn ps-btn ps-btn-glass #{'hidden' unless card.feature_enabled?('vcf')}", id: "#{prefix}-block-vcf" do %>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  <span>Save (.vcf)</span>
+                <% end %>
+              <% else %>
+                <span class="card-btn ps-btn ps-btn-glass <%= 'hidden' unless card.feature_enabled?('vcf') %>" id="<%= prefix %>-block-vcf">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  <span>Save (.vcf)</span>
+                </span>
+              <% end %>
+
+              <a class="card-btn ps-btn ps-btn-glass <%= 'hidden' unless show_maps_btn %>" id="<%= prefix %>-block-maps" href="<%= maps_href %>" target="_blank" rel="noopener noreferrer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span>Directions</span>
+              </a>
+
+              <a class="card-btn ps-btn ps-btn-glass <%= 'hidden' unless show_email_btn %>" id="<%= prefix %>-block-email" href="<%= email_href %>">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/>
+                </svg>
+                <span><%= section_labels[:email_cta] %></span>
+              </a>
+
+              <% if is_editor || has_web %>
+                <a class="card-btn ps-btn ps-btn-glass <%= 'hidden' unless has_web %>"
+                   id="<%= prefix %>-block-website"
+                   href="<%= card.safe_business_website || '#' %>"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                  </svg>
+                  <span>Website</span>
+                </a>
+              <% end %>
+
+              <% if is_editor || show_sec_phone %>
+                <a class="card-btn ps-btn ps-btn-glass ps-span-full <%= 'hidden' unless show_sec_phone %>"
+                   id="<%= prefix %>-block-secondary-phone"
+                   href="<%= card.secondary_phone.present? ? "tel:#{card.secondary_phone.to_s.gsub(/\s+/, '')}" : '#' %>">
+                  Alt Phone: <%= card.secondary_phone %>
+                </a>
+              <% end %>
+
+              <% if is_editor || show_sec_email %>
+                <a class="card-btn ps-btn ps-btn-glass ps-span-full <%= 'hidden' unless show_sec_email %>"
+                   id="<%= prefix %>-block-secondary-email"
+                   href="<%= card.secondary_email.present? ? "mailto:#{card.secondary_email}" : '#' %>">
+                  Alt Email: <%= card.secondary_email %>
+                </a>
+              <% end %>
+
+              <button type="button" class="card-btn ps-btn ps-btn-qr ps-span-full <%= 'hidden' unless card.feature_enabled?('qr') %>" id="<%= prefix %>-block-qr" data-qr-toggle="<%= qr_drawer_id %>">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><rect x="18" y="18" width="3" height="3"/>
+                </svg>
+                <span>Show QR Code</span>
+              </button>
+            </div>
+
+            <%# Inline QR Code Drawer (safe offline SVG — no third-party tracking URL) %>
+            <div class="qr-drawer ps-qr-drawer" id="<%= qr_drawer_id %>">
+              <div class="fw-bold mb-2" style="font-size:12px;">Scan to open <%= display_title || "visiting card" %></div>
+              <svg width="132" height="132" viewBox="0 0 132 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code Preview" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;padding:4px;">
+                <rect x="8" y="8" width="34" height="34" rx="4" fill="#0F172A"/>
+                <rect x="14" y="14" width="22" height="22" rx="2" fill="#FFFFFF"/>
+                <rect x="19" y="19" width="12" height="12" rx="1" fill="#0F172A"/>
+                <rect x="90" y="8" width="34" height="34" rx="4" fill="#0F172A"/>
+                <rect x="96" y="14" width="22" height="22" rx="2" fill="#FFFFFF"/>
+                <rect x="101" y="19" width="12" height="12" rx="1" fill="#0F172A"/>
+                <rect x="8" y="90" width="34" height="34" rx="4" fill="#0F172A"/>
+                <rect x="14" y="96" width="22" height="22" rx="2" fill="#FFFFFF"/>
+                <rect x="19" y="101" width="12" height="12" rx="1" fill="#0F172A"/>
+                <rect x="50" y="10" width="8" height="8" fill="#0F172A"/>
+                <rect x="64" y="10" width="8" height="8" fill="#2563EB"/>
+                <rect x="76" y="10" width="8" height="8" fill="#0F172A"/>
+                <rect x="50" y="24" width="8" height="8" fill="#0F172A"/>
+                <rect x="70" y="24" width="8" height="8" fill="#0D9488"/>
+                <rect x="10" y="50" width="8" height="8" fill="#0F172A"/>
+                <rect x="24" y="50" width="8" height="8" fill="#0F172A"/>
+                <rect x="38" y="50" width="8" height="8" fill="#2563EB"/>
+                <rect x="54" y="50" width="24" height="24" rx="4" fill="#0F172A"/>
+                <rect x="60" y="56" width="12" height="12" rx="2" fill="#0D9488"/>
+                <rect x="86" y="50" width="8" height="8" fill="#0F172A"/>
+                <rect x="100" y="50" width="8" height="8" fill="#0F172A"/>
+                <rect x="114" y="50" width="8" height="8" fill="#2563EB"/>
+                <rect x="10" y="66" width="8" height="8" fill="#0F172A"/>
+                <rect x="30" y="66" width="8" height="8" fill="#0F172A"/>
+                <rect x="92" y="66" width="8" height="8" fill="#0F172A"/>
+                <rect x="114" y="66" width="8" height="8" fill="#0F172A"/>
+                <rect x="50" y="86" width="8" height="8" fill="#2563EB"/>
+                <rect x="64" y="86" width="8" height="8" fill="#0F172A"/>
+                <rect x="82" y="86" width="8" height="8" fill="#0F172A"/>
+                <rect x="98" y="86" width="8" height="8" fill="#0D9488"/>
+                <rect x="114" y="86" width="8" height="8" fill="#0F172A"/>
+                <rect x="50" y="100" width="8" height="8" fill="#0F172A"/>
+                <rect x="70" y="100" width="8" height="8" fill="#0F172A"/>
+                <rect x="90" y="100" width="8" height="8" fill="#2563EB"/>
+                <rect x="108" y="100" width="8" height="8" fill="#0F172A"/>
+                <rect x="56" y="114" width="8" height="8" fill="#0F172A"/>
+                <rect x="76" y="114" width="8" height="8" fill="#0F172A"/>
+                <rect x="98" y="114" width="8" height="8" fill="#0F172A"/>
+                <rect x="114" y="114" width="8" height="8" fill="#0F172A"/>
+              </svg>
+              <div class="slug-link d-block mt-2"><%= show_url.sub(%r{\Ahttps?://}, "") %></div>
+              <button type="button" class="ds-btn ds-btn-sm mt-2" data-copy-text="<%= show_url %>">Copy Card Link</button>
+            </div>
+
+            <%# Address Box %>
+            <div class="address-box ps-address <%= 'hidden' if card.address.blank? %>" id="<%= prefix %>-address"><%= card.address %></div>
+
+            <%# Languages %>
+            <% if is_editor || show_langs %>
+              <div class="ds-info-card ps-panel <%= 'hidden' unless show_langs %>" id="<%= prefix %>-block-languages">
+                <div class="ds-info-card-title ps-panel-title"><%= section_labels[:langs] %></div>
+                <div class="ds-tag-list ps-lang-list" id="<%= prefix %>-list-languages">
+                  <% langs.each do |lang| %>
+                    <span class="ds-tag-chip ps-lang-chip"><%= lang %></span>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+
+            <%# Social Links (when not in fixed bottom dock) %>
+            <% if is_editor || show_socials %>
+              <div class="ds-card-social-section ps-social-section <%= 'hidden' unless show_socials %>" id="<%= prefix %>-block-social-links">
+                <%= render "consumers/visiting_cards/social_icons", links: active_links, row_id: "#{prefix}-social-row", icon_size: 17 %>
+              </div>
+            <% end %>
+
+            <%# Registration / GST Strip %>
+            <% if is_editor || show_reg %>
+              <div class="ds-reg-strip ps-reg-strip <%= 'hidden' unless show_reg %>" id="<%= prefix %>-block-registration">
+                <span class="<%= 'hidden' if card.registration_number.blank? %>" id="<%= prefix %>-text-reg">Reg: <%= card.registration_number %></span>
+                <span class="<%= 'hidden' if card.gst_number.blank? %>" id="<%= prefix %>-text-gst">GST: <%= card.gst_number %></span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <%# Optional Fixed Bottom Social Bar + Viral Footer Attribution %>
+      <div class="ds-card-bottom-dock ps-bottom-dock">
+        <% if is_editor || show_fixed_bar %>
+          <nav class="ds-fixed-social-bar <%= 'hidden' unless show_fixed_bar %>" id="<%= prefix %>-fixed-social-bar" aria-label="Social media links">
+            <%= render "consumers/visiting_cards/social_icons",
+                       links: fixed_social_links,
+                       limit: VisitingCard::MAX_FIXED_SOCIAL_LINKS,
+                       row_id: "#{prefix}-fixed-social-row",
+                       icon_size: 18 %>
+          </nav>
+        <% end %>
+
+        <div class="viral-footer ps-viral-footer <%= 'hidden' unless card.feature_enabled?('footer') %>" id="<%= prefix %>-block-footer">
+          <%= render "shared/logo", variant: :icon, size: 16 %>
+          <span>Made with <strong>DigitalSlate</strong> &mdash; ₹20/mo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if is_engineer %>
+    <%# Safe ERB-escaped static stream metadata for live editor auto-detection (no raw/html_safe) %>
+    <div id="<%= prefix %>-eng-streams-data" class="hidden" data-streams="<%= VisitingCardThemes.engineering_streams_payload.to_json %>"></div>
+  <% end %>
+</div>

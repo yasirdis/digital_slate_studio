@@ -6,6 +6,7 @@ import "social_and_details"
 import "image_adjuster"
 import "landing_motion"
 import "vc_cinema"
+import "royal_king_reveal"
 
 // DigitalSlate minimal vanilla JS — no inline onclick handlers.
 function initDigitalSlate() {
@@ -624,11 +625,14 @@ function initDigitalSlate() {
 
         const frame = document.getElementById("ed-preview-card");
         const cssCls = btn.getAttribute("data-theme-classes");
+        const nextLayout = btn.getAttribute("data-theme-layout") || "";
+        const prevLayout = frame ? (frame.getAttribute("data-theme-layout") || "") : "";
         if (frame && cssCls) {
           frame.className = "preview-frame " + cssCls;
           applyLogoShape(frame, selectedLogoShape());
           frame.style.setProperty("--card-secondary", s);
           frame.setAttribute("data-theme-id", presetId);
+          if (nextLayout) frame.setAttribute("data-theme-layout", nextLayout);
         }
         const summarySwatch = document.getElementById("studio-theme-swatch");
         const summaryName = document.getElementById("studio-theme-name");
@@ -639,6 +643,11 @@ function initDigitalSlate() {
         const chipText = document.getElementById("ed-theme-chip-text");
         if (chipText) chipText.textContent = btn.getAttribute("data-theme-badge") || "";
         updatePreview();
+        if (nextLayout.startsWith("showcase_") || prevLayout.startsWith("showcase_")) {
+          if (nextLayout !== prevLayout) {
+            showToast("Theme selected — save card to load full 3D artwork.");
+          }
+        }
       });
     });
 
@@ -670,6 +679,41 @@ function initDigitalSlate() {
       copyToClipboard(btn.getAttribute("data-copy-text") || "");
     });
   });
+
+  // Dashboard responsive sidebar drawer toggle (UI only)
+  const dbShell = document.querySelector("[data-db-shell]");
+  const dbToggle = document.querySelector("[data-db-sidebar-toggle]");
+  if (dbShell && dbToggle && !dbToggle.dataset.dsBound) {
+    dbToggle.dataset.dsBound = "true";
+    const setDrawer = function (open) {
+      dbShell.classList.toggle("is-sidebar-open", open);
+      dbToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      document.body.style.overflow = open ? "hidden" : "";
+    };
+    dbToggle.addEventListener("click", function () {
+      setDrawer(!dbShell.classList.contains("is-sidebar-open"));
+    });
+    dbShell.querySelectorAll("[data-db-sidebar-close]").forEach(function (closer) {
+      closer.addEventListener("click", function () { setDrawer(false); });
+    });
+    if (!document.body.dataset.dbEscBound) {
+      document.body.dataset.dbEscBound = "true";
+      document.addEventListener("keydown", function (e) {
+        const openShell = document.querySelector("[data-db-shell].is-sidebar-open");
+        if (e.key === "Escape" && openShell) {
+          openShell.classList.remove("is-sidebar-open");
+          document.body.style.overflow = "";
+          const tgl = document.querySelector("[data-db-sidebar-toggle]");
+          if (tgl) tgl.setAttribute("aria-expanded", "false");
+        }
+      });
+      document.addEventListener("turbo:before-cache", function () {
+        const openShell = document.querySelector("[data-db-shell].is-sidebar-open");
+        if (openShell) openShell.classList.remove("is-sidebar-open");
+        document.body.style.overflow = "";
+      });
+    }
+  }
 }
 
 document.addEventListener("DOMContentLoaded", initDigitalSlate);

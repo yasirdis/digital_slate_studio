@@ -20,18 +20,24 @@
     <%= yield :head %>
   </head>
 
-  <body class="ds-body">
-    <% unless content_for?(:hide_header) %>
-      <%= render "shared/header" %>
-    <% end %>
+  <body class="ds-body <%= 'ds-body-db' if use_authenticated_shell? %>">
+    <% if use_authenticated_shell? %>
+      <%= render layout: "shared/authenticated_shell" do %>
+        <%= yield %>
+      <% end %>
+    <% else %>
+      <% unless content_for?(:hide_header) %>
+        <%= render "shared/header" %>
+      <% end %>
 
-    <main class="<%= content_for?(:main_class) ? yield(:main_class) : 'ds-main' %>">
-      <%= render "shared/flash" %>
-      <%= yield %>
-    </main>
+      <main class="<%= content_for?(:main_class) ? yield(:main_class) : 'ds-main' %>">
+        <%= render "shared/flash" %>
+        <%= yield %>
+      </main>
 
-    <% unless content_for?(:hide_footer) %>
-      <%= render "shared/footer" %>
+      <% unless content_for?(:hide_footer) %>
+        <%= render "shared/footer" %>
+      <% end %>
     <% end %>
 
     <div class="ds-toast" id="ds-toast" role="status" aria-live="polite">

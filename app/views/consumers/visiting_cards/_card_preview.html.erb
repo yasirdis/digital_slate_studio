@@ -1,4 +1,4 @@
-<%# Shared reusable Visiting Card Preview supporting all 105 themes & dynamic user data %>
+<%# Shared reusable Visiting Card Preview supporting all 112 themes & dynamic user data %>
 <%= render "shared/theme_fonts" unless content_for?(:theme_fonts) %>
 <% prefix = local_assigns.fetch(:prefix, "po") %>
 <% is_editor = (prefix == "ed") %>
@@ -6,6 +6,28 @@
 <% show_url = local_assigns.fetch(:card_url) { card.slug.present? ? public_card_url(card.slug) : "#{request.base_url}/c/your-slug" } %>
 <% qr_drawer_id = "#{prefix}-qr-drawer" %>
 <% theme_cfg = local_assigns.fetch(:theme_override) { card.theme_config } %>
+<% if theme_cfg[:layout] == "showcase_royal_king" %>
+  <%= render "consumers/visiting_cards/royal_king_card_preview",
+             card: card,
+             prefix: prefix,
+             vcf_url: vcf_url,
+             card_url: show_url,
+             theme_override: theme_cfg %>
+<% elsif theme_cfg[:layout] == "showcase_sports" %>
+  <%= render "consumers/visiting_cards/sports_card_preview",
+             card: card,
+             prefix: prefix,
+             vcf_url: vcf_url,
+             card_url: show_url,
+             theme_override: theme_cfg %>
+<% elsif VisitingCardThemes.showcase?(theme_cfg) %>
+  <%= render "consumers/visiting_cards/showcase_card_preview",
+             card: card,
+             prefix: prefix,
+             vcf_url: vcf_url,
+             card_url: show_url,
+             theme_override: theme_cfg %>
+<% else %>
 <% theme_classes = VisitingCardThemes.css_classes(theme_cfg) %>
 <% logo_shape = card.respond_to?(:safe_logo_shape) ? card.safe_logo_shape : VisitingCard::DEFAULT_LOGO_SHAPE %>
 <% is_flip = (theme_cfg[:layout] == "flip_3d") %>
@@ -206,3 +228,4 @@
     <% end %>
   </div>
 </div>
+<% end %>

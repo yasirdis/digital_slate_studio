@@ -1,5 +1,6 @@
-<% content_for :title, "105+ Digital Visiting Card Themes — DigitalSlate" %>
+<% content_for :title, "#{VisitingCardThemes.count}+ Digital Visiting Card Themes — DigitalSlate" %>
 <%= render "consumers/visiting_cards/theme_picker",
            selected_theme_id: @selected_theme_id,
            mode: (@edit_card ? :edit : :standalone),
-           card: @edit_card %>
+           card: @edit_card,
+           user_cards: @user_cards %>

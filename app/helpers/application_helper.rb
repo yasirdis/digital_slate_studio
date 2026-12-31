@@ -27,6 +27,66 @@ module ApplicationHelper
     )
   end
 
+  AUTHENTICATED_SHELL_CONTROLLERS = %w[dashboard visiting_cards settings].freeze
+
+  # Determines whether the current view should render inside the shared
+  # authenticated dashboard shell (left sidebar + top bar).
+  # Public pages (landing, products, login, signup, /c/:slug, logged-out /themes)
+  # stay cleanly isolated on the public layout.
+  def use_authenticated_shell?
+    return false unless logged_in?
+    return false if content_for?(:force_public_layout)
+
+    content_for?(:use_app_shell) || AUTHENTICATED_SHELL_CONTROLLERS.include?(controller_name)
+  end
+
+  # Highlights the active sidebar menu item consistently across all authenticated pages.
+  def db_nav_active_key
+    case controller_name
+    when "dashboard"
+      :dashboard
+    when "settings"
+      :settings
+    when "visiting_cards"
+      action_name == "themes" ? :themes : :visiting_cards
+    else
+      nil
+    end
+  end
+
+  # Clean contextual title displayed in the shared authenticated top bar.
+  def db_workspace_title
+    return content_for(:workspace_title) if content_for?(:workspace_title)
+
+    case controller_name
+    when "dashboard"
+      "Dashboard"
+    when "settings"
+      "Account Settings"
+    when "visiting_cards"
+      case action_name
+      when "index" then "My Visiting Cards"
+      when "new", "create" then "New Visiting Card"
+      when "edit", "update" then "Card Editor"
+      when "preview" then "Card Preview"
+      when "renew" then "Renewal & Payment"
+      when "themes" then "Themes"
+      else "My Visiting Cards"
+      end
+    else
+      "DigitalSlate Workspace"
+    end
+  end
+
+  # Consistent Visiting Cards badge count in the sidebar without altering controllers.
+  def db_visiting_cards_count
+    return @visiting_cards_count.to_i if defined?(@visiting_cards_count) && !@visiting_cards_count.nil?
+    return @visiting_cards.size if defined?(@visiting_cards) && @visiting_cards.respond_to?(:size)
+    return 0 unless logged_in?
+
+    @db_sidebar_cards_count ||= current_user.visiting_cards.not_archived.count
+  end
+
   # Renders a crisp vector icon for a DigitalSlate platform product card safely.
   def platform_product_icon(icon_key, size: 22, css_class: "ds-product-svg")
     paths = PlatformProducts.icon_paths(icon_key).map do |d|

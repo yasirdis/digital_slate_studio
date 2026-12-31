@@ -1,12 +1,29 @@
-<% content_for :title, "#{@visiting_card.business_name} — Digital Visiting Card" %>
+<% content_for :title, "#{@visiting_card.display_name} — Digital Visiting Card" %>
 <% content_for :hide_header, true %>
 <% content_for :hide_footer, true %>
-<% content_for :main_class, "ds-main-public" %>
+<% theme_cfg = @visiting_card.theme_config %>
+<% is_showcase = VisitingCardThemes.showcase?(theme_cfg) %>
+<% content_for :main_class, (is_showcase ? "ds-main-public ds-main-public-showcase" : "ds-main-public") %>
+<% is_engineer = (theme_cfg[:layout] == "showcase_engineer") %>
+<% eng_stream = is_engineer ? VisitingCardThemes.detect_engineering_stream(@visiting_card) : nil %>
 
-<div class="preview-column">
-  <%= render "consumers/visiting_cards/card_preview",
-             card: @visiting_card,
-             prefix: "pub",
-             vcf_url: public_card_vcard_path(@visiting_card.slug),
-             card_url: public_card_url(@visiting_card.slug) %>
-</div>
+<% if is_showcase %>
+  <div class="ps-public-stage ps-stage-<%= theme_cfg[:layout] %> <%= "ps-stream-#{eng_stream}" if is_engineer %>">
+    <%= render "consumers/visiting_cards/showcase_artwork", layout: theme_cfg[:layout], slot: :ambience, stream: eng_stream, uid: "pub-amb" %>
+    <div class="preview-column desktop-mode-host" id="pub-wrapper" data-preview-container>
+      <%= render "consumers/visiting_cards/card_preview",
+                 card: @visiting_card,
+                 prefix: "pub",
+                 vcf_url: public_card_vcard_path(@visiting_card.slug),
+                 card_url: public_card_url(@visiting_card.slug) %>
+    </div>
+  </div>
+<% else %>
+  <div class="preview-column">
+    <%= render "consumers/visiting_cards/card_preview",
+               card: @visiting_card,
+               prefix: "pub",
+               vcf_url: public_card_vcard_path(@visiting_card.slug),
+               card_url: public_card_url(@visiting_card.slug) %>
+  </div>
+<% end %>

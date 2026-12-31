@@ -1,0 +1,1674 @@
+/* ==========================================================================
+   DigitalSlate — 7 Bespoke Profession Showcase Themes + 9 Engineering Streams
+   Reference: wireframes/new_gital cards frame/windmill_renewable_theam.html
+   Pure CSS + inline SVG artwork. Zero external assets. Respects reduced-motion.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Full-Viewport Public & Preview Atmospheric Stage
+   -------------------------------------------------------------------------- */
+.ds-main-public-showcase {
+  padding: 0 !important;
+  align-items: stretch !important;
+}
+
+.ps-public-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  padding: 46px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  perspective: 1400px;
+}
+
+.ps-preview-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 24px;
+  padding: 54px 20px 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  perspective: 1400px;
+  margin-top: 4px;
+}
+
+.ps-stage-showcase_aero {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.38) 0%, transparent 45%),
+    radial-gradient(circle at 82% 76%, rgba(13, 148, 136, 0.22) 0%, transparent 50%),
+    linear-gradient(145deg, #B8CCC2 0%, #8FA99D 52%, #5F7A6F 100%);
+}
+
+.ps-stage-showcase_medical {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.24) 0%, transparent 45%),
+    radial-gradient(circle at 85% 75%, rgba(13, 148, 136, 0.2) 0%, transparent 50%),
+    linear-gradient(145deg, #E0F2FE 0%, #F0FDFA 52%, #CCFBF1 100%);
+}
+
+.ps-stage-showcase_teacher {
+  background:
+    radial-gradient(circle at 22% 16%, rgba(251, 191, 36, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 80% 80%, rgba(15, 118, 110, 0.28) 0%, transparent 50%),
+    linear-gradient(155deg, #274C43 0%, #1E3A34 55%, #122622 100%);
+}
+
+.ps-stage-showcase_professor {
+  background:
+    radial-gradient(circle at 20% 22%, rgba(212, 175, 55, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 80% 78%, rgba(124, 45, 18, 0.28) 0%, transparent 52%),
+    linear-gradient(150deg, #5B1A2D 0%, #3E1120 55%, #230912 100%);
+}
+
+.ps-stage-showcase_sales {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(249, 115, 22, 0.28) 0%, transparent 46%),
+    radial-gradient(circle at 82% 72%, rgba(37, 99, 235, 0.36) 0%, transparent 52%),
+    linear-gradient(145deg, #0F172A 0%, #172554 54%, #1E1B4B 100%);
+}
+
+.ps-stage-showcase_manager {
+  background:
+    radial-gradient(circle at 22% 15%, rgba(201, 169, 110, 0.16) 0%, transparent 44%),
+    radial-gradient(circle at 80% 80%, rgba(51, 65, 85, 0.28) 0%, transparent 55%),
+    linear-gradient(155deg, #111827 0%, #0B1120 58%, #05080F 100%);
+}
+
+.ps-stage-showcase_engineer {
+  background-color: #0B1528;
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+    radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.2) 0%, transparent 48%),
+    linear-gradient(155deg, #0F172A 0%, #0B1528 60%, #060D1B 100%);
+  background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+}
+
+/* Stream-specific public backdrop tint for Engineer */
+.ps-stage-showcase_engineer.ps-stream-mechanical { background-color: #161412; background-image: linear-gradient(to right, rgba(245, 158, 11, 0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(245, 158, 11, 0.09) 1px, transparent 1px), radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.18) 0%, transparent 50%), linear-gradient(155deg, #1C1917 0%, #111113 100%); }
+.ps-stage-showcase_engineer.ps-stream-civil { background-color: #162233; background-image: linear-gradient(to right, rgba(234, 179, 8, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.09) 1px, transparent 1px), radial-gradient(circle at 80% 20%, rgba(234, 179, 8, 0.16) 0%, transparent 50%), linear-gradient(155deg, #1E293B 0%, #0F1D30 100%); }
+.ps-stage-showcase_engineer.ps-stream-electrical { background-color: #0B1628; background-image: linear-gradient(to right, rgba(250, 204, 21, 0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.09) 1px, transparent 1px), radial-gradient(circle at 80% 20%, rgba(250, 204, 21, 0.16) 0%, transparent 48%), linear-gradient(155deg, #0C1A30 0%, #060D1A 100%); }
+.ps-stage-showcase_engineer.ps-stream-electronics { background-color: #061611; background-image: linear-gradient(to right, rgba(52, 211, 153, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(52, 211, 153, 0.1) 1px, transparent 1px), radial-gradient(circle at 80% 20%, rgba(251, 191, 36, 0.14) 0%, transparent 48%), linear-gradient(155deg, #071A14 0%, #030C09 100%); }
+.ps-stage-showcase_engineer.ps-stream-chemical { background-color: #0C192A; background-image: linear-gradient(to right, rgba(20, 184, 166, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.09) 1px, transparent 1px), radial-gradient(circle at 80% 20%, rgba(20, 184, 166, 0.2) 0%, transparent 48%), linear-gradient(155deg, #0F1B2D 0%, #08121E 100%); }
+.ps-stage-showcase_engineer.ps-stream-automotive { background-color: #111113; background-image: linear-gradient(to right, rgba(239, 68, 68, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(239, 68, 68, 0.08) 1px, transparent 1px), radial-gradient(circle at 80% 20%, rgba(239, 68, 68, 0.2) 0%, transparent 48%), linear-gradient(155deg, #18181B 0%, #09090B 100%); }
+.ps-stage-showcase_engineer.ps-stream-aerospace { background-color: #070E22; background-image: linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(251, 146, 60, 0.06) 1px, transparent 1px), radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.22) 0%, transparent 48%), linear-gradient(155deg, #070E22 0%, #020510 100%); }
+.ps-stage-showcase_engineer.ps-stream-software { background-color: #0B1120; background-image: linear-gradient(to right, rgba(34, 211, 238, 0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(16, 185, 129, 0.07) 1px, transparent 1px), radial-gradient(circle at 80% 20%, rgba(34, 211, 238, 0.2) 0%, transparent 48%), linear-gradient(155deg, #0B1120 0%, #050914 100%); }
+
+/* --------------------------------------------------------------------------
+   2. Ambient Particles & Floating Stage Props
+   -------------------------------------------------------------------------- */
+.ps-ambience {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.ps-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.75);
+  animation: psFloatParticle 9s ease-in-out infinite alternate;
+}
+
+.pp-1 { width: 6px; height: 6px; top: 18%; left: 14%; animation-delay: 0s; }
+.pp-2 { width: 10px; height: 10px; top: 68%; left: 10%; animation-delay: 1.5s; opacity: 0.45; }
+.pp-3 { width: 5px; height: 5px; top: 28%; right: 16%; animation-delay: 2.2s; }
+.pp-4 { width: 8px; height: 8px; bottom: 20%; right: 14%; animation-delay: 0.8s; opacity: 0.55; }
+
+.ps-float-el {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.82;
+  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.18));
+  animation: psDrift 12s ease-in-out infinite;
+}
+
+.pf-1 { top: 18%; left: 10%; width: 32px; animation-duration: 11s; }
+.pf-2 { bottom: 24%; left: 16%; width: 28px; animation-duration: 14s; animation-delay: -4s; }
+.pf-3 { top: 34%; right: 11%; width: 30px; animation-duration: 13s; animation-delay: -2s; }
+.pf-4 { bottom: 16%; right: 18%; width: 24px; animation-duration: 10s; animation-delay: -6s; }
+
+@keyframes psFloatParticle {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.35; }
+  100% { transform: translateY(-26px) translateX(16px) scale(1.22); opacity: 0.88; }
+}
+
+@keyframes psDrift {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(16px, -14px) rotate(20deg); }
+  66% { transform: translate(-10px, 12px) rotate(-14deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* --------------------------------------------------------------------------
+   3. 3D Scene, Orbital Rings & Protruding Hero Prop
+   -------------------------------------------------------------------------- */
+.ps-scene {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  transform-style: preserve-3d;
+  transition: max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ps-scene.is-editor-embed {
+  padding-top: 34px;
+}
+
+.desktop-mode .ps-scene {
+  max-width: 820px;
+}
+
+.ps-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ps-ring-1 {
+  width: 440px;
+  height: 170px;
+  top: 12%;
+  left: 50%;
+  margin-left: -220px;
+  border-top-color: rgba(255, 255, 255, 0.38);
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+  transform: rotate(-14deg);
+  animation: psPulseRing 7s ease-in-out infinite alternate;
+}
+
+.ps-ring-2 {
+  width: 480px;
+  height: 200px;
+  bottom: 8%;
+  left: 50%;
+  margin-left: -240px;
+  border-right-color: rgba(209, 250, 229, 0.38);
+  border-bottom-color: rgba(255, 255, 255, 0.22);
+  transform: rotate(12deg);
+  animation: psPulseRingAlt 9s ease-in-out infinite alternate;
+}
+
+.desktop-mode .ps-ring-1 { width: 860px; margin-left: -430px; }
+.desktop-mode .ps-ring-2 { width: 900px; margin-left: -450px; }
+
+.ps-scene-showcase_sales .ps-ring,
+.ps-scene-showcase_manager .ps-ring,
+.ps-scene-showcase_teacher .ps-ring {
+  display: none;
+}
+
+.ps-scene-showcase_medical .ps-ring-1 { border-top-color: rgba(13, 148, 136, 0.28); border-bottom-color: rgba(3, 105, 161, 0.16); }
+.ps-scene-showcase_medical .ps-ring-2 { border-right-color: rgba(56, 189, 248, 0.28); border-bottom-color: rgba(13, 148, 136, 0.14); }
+.ps-scene-showcase_professor .ps-ring-1 { border-top-color: rgba(212, 175, 55, 0.34); border-bottom-color: rgba(212, 175, 55, 0.16); }
+.ps-scene-showcase_professor .ps-ring-2 { border-right-color: rgba(243, 217, 153, 0.28); border-bottom-color: rgba(176, 141, 87, 0.14); }
+.ps-scene-showcase_engineer .ps-ring-1 { border-top-color: rgba(56, 189, 248, 0.28); border-bottom-color: rgba(56, 189, 248, 0.12); }
+
+.ps-hero-prop-anchor {
+  position: absolute;
+  top: -54px;
+  right: -34px;
+  z-index: 16;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 24px rgba(15, 23, 42, 0.28));
+}
+
+.ps-scene.is-editor-embed .ps-hero-prop-anchor {
+  top: -12px;
+  right: -12px;
+  transform: scale(0.76);
+  transform-origin: top right;
+}
+
+.desktop-mode .ps-hero-prop-anchor {
+  top: -58px;
+  right: -38px;
+}
+
+.ps-hero-prop {
+  display: block;
+  width: 122px;
+  height: 122px;
+}
+
+.ps-prop-turbine {
+  width: 132px;
+  height: 192px;
+}
+
+/* Engineer stream SVG switcher */
+.ps-eng-art { display: none; }
+.ps-eng-prop-wrap[data-eng-active="software"] [data-eng-art="software"],
+.ps-eng-prop-wrap[data-eng-active="mechanical"] [data-eng-art="mechanical"],
+.ps-eng-prop-wrap[data-eng-active="civil"] [data-eng-art="civil"],
+.ps-eng-prop-wrap[data-eng-active="electrical"] [data-eng-art="electrical"],
+.ps-eng-prop-wrap[data-eng-active="electronics"] [data-eng-art="electronics"],
+.ps-eng-prop-wrap[data-eng-active="chemical"] [data-eng-art="chemical"],
+.ps-eng-prop-wrap[data-eng-active="automotive"] [data-eng-art="automotive"],
+.ps-eng-prop-wrap[data-eng-active="aerospace"] [data-eng-art="aerospace"],
+.ps-eng-prop-wrap[data-eng-active="general"] [data-eng-art="general"] {
+  display: block;
+}
+
+/* Keyframe Animations */
+.ps-anim-spin { transform-origin: 85px 82px; animation: psSpin 5.5s linear infinite; }
+.ps-anim-spin-slow { transform-origin: center; animation: psSpin 22s linear infinite; }
+.ps-anim-spin-gear-cw { transform-box: fill-box; transform-origin: center; animation: psSpin 9s linear infinite; }
+.ps-anim-spin-gear-ccw { transform-box: fill-box; transform-origin: center; animation: psSpinRev 6.4s linear infinite; }
+.ps-anim-float-gentle { animation: psBob 3.8s ease-in-out infinite alternate; }
+.ps-anim-heartbeat { animation: psBeat 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ps-anim-pulse-ring { animation: psExpand 2.6s ease-out infinite; transform-origin: center; }
+.ps-anim-twinkle { animation: psTwinkle 2.2s ease-in-out infinite alternate; }
+.ps-anim-twinkle-delay { animation: psTwinkle 2.6s ease-in-out 1s infinite alternate; }
+.ps-anim-dash { stroke-dasharray: 8 6; animation: psDash 3.5s linear infinite; }
+.ps-anim-ecg { stroke-dasharray: 220; stroke-dashoffset: 0; animation: psEcg 3.6s linear infinite; }
+.ps-anim-needle { transform-box: fill-box; transform-origin: 0% 100%; animation: psNeedle 3.2s ease-in-out infinite alternate; }
+.ps-anim-bubble { animation: psBubble 2.8s ease-in-out infinite; }
+.ps-anim-bubble-delay { animation: psBubble 3.2s ease-in-out 0.9s infinite; }
+
+@keyframes psSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes psSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes psBob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+@keyframes psBeat { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.16); } 40% { transform: scale(1); } 60% { transform: scale(1.1); } }
+@keyframes psExpand { 0% { transform: scale(0.86); opacity: 0.7; } 100% { transform: scale(1.16); opacity: 0; } }
+@keyframes psTwinkle { from { opacity: 0.45; } to { opacity: 1; } }
+@keyframes psDash { to { stroke-dashoffset: -56; } }
+@keyframes psEcg { 0% { stroke-dashoffset: 220; } 50% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -220; } }
+@keyframes psNeedle { from { transform: rotate(-36deg); } to { transform: rotate(22deg); } }
+@keyframes psBubble { 0% { transform: translateY(0); opacity: 0.9; } 100% { transform: translateY(-14px); opacity: 0.25; } }
+@keyframes psPulseRing { 0% { opacity: 0.42; transform: rotate(-14deg) scale(0.96); } 100% { opacity: 0.85; transform: rotate(-8deg) scale(1.03); } }
+@keyframes psPulseRingAlt { 0% { opacity: 0.35; transform: rotate(12deg) scale(0.97); } 100% { opacity: 0.75; transform: rotate(6deg) scale(1.03); } }
+
+/* --------------------------------------------------------------------------
+   4. Shared Dual-Mode Card Shell & Adaptive 2-Column Grid
+   -------------------------------------------------------------------------- */
+.ps-shell.preview-frame {
+  position: relative;
+  z-index: 6;
+  max-width: 100%;
+  width: 100%;
+  padding: 11px;
+  border-radius: 36px;
+  background: linear-gradient(165deg, #2D3F37 0%, #1D2B25 100%);
+  box-shadow: 0 32px 62px -14px rgba(15, 23, 42, 0.46), 0 12px 0 rgba(15, 23, 42, 0.52), inset 0 2px 3px rgba(255, 255, 255, 0.28);
+  transition: border-radius 0.35s ease, padding 0.35s ease, transform 0.16s ease-out;
+}
+
+.desktop-mode .ps-shell.preview-frame {
+  max-width: 820px;
+  padding: 10px;
+  border-radius: 24px;
+}
+
+.ps-browser-bar {
+  border-bottom: none;
+  background: transparent;
+  color: #CBD5E1;
+  padding: 6px 12px 10px;
+  justify-content: space-between;
+}
+
+.ps-url-pill {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #E2E8F0;
+  border-radius: 999px;
+  padding: 3px 14px;
+  max-width: 72%;
+  text-align: center;
+}
+
+.ps-browser-spacer { width: 38px; }
+
+.ps-screen {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  min-height: 490px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.desktop-mode .ps-screen {
+  border-radius: 16px;
+  min-height: auto;
+}
+
+.ps-backdrop-svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 55%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ps-inner {
+  position: relative;
+  z-index: 3;
+  padding: 20px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.desktop-mode .ps-inner {
+  padding: 26px 28px 20px;
+  gap: 16px;
+}
+
+/* Header inside Showcase */
+.ps-header.card-hero {
+  background: transparent !important;
+  padding: 0 !important;
+  text-align: left !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  margin: 0 !important;
+  display: block !important;
+}
+
+.ps-header.card-hero::before,
+.ps-header.card-hero::after {
+  display: none !important;
+}
+
+.ps-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 46px; /* room for protruding hero SVG prop */
+}
+
+.desktop-mode .ps-brand {
+  padding-right: 92px;
+}
+
+.ps-brand .ds-identity-media {
+  margin: 0 !important;
+  flex-shrink: 0;
+}
+
+.ps-brand .ds-avatar,
+.ps-brand .ds-profile-avatar {
+  margin: 0 !important;
+  width: 58px !important;
+  height: 58px !important;
+  flex-shrink: 0;
+}
+
+.ps-identity-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.ps-badge-row {
+  margin-bottom: 4px;
+}
+
+.ps-chip {
+  margin: 0 !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.08em;
+}
+
+.ps-name {
+  margin: 0 !important;
+  font-size: 19px !important;
+  line-height: 1.18 !important;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ps-rep,
+.ps-prof,
+.ps-tagline {
+  margin: 2px 0 0 !important;
+  font-size: 11.5px !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ps-prof { font-weight: 700; }
+
+/* Adaptive Grid: Stacked Mobile / 2-Column Desktop */
+.ps-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.desktop-mode .ps-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.ps-col-main,
+.ps-col-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Real-data Stats Strip */
+.ps-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 8px;
+}
+
+.ps-stat-box {
+  border-radius: 14px;
+  padding: 9px 11px;
+  text-align: center;
+}
+
+.ps-stat-val {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.ps-stat-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* Meta chips left-aligned in showcase */
+.ps-meta-chips {
+  justify-content: flex-start !important;
+}
+
+.ps-panel {
+  border-radius: 16px;
+  padding: 11px 13px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ps-panel-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.ps-panel-text {
+  font-size: 12.5px;
+  line-height: 1.48;
+  margin: 0;
+}
+
+/* Action Buttons Grid */
+.ps-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.ps-call-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.ps-call-row:has(> .hidden) {
+  grid-template-columns: 1fr;
+}
+
+.ps-span-full {
+  grid-column: 1 / -1;
+}
+
+.ps-btn.card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+
+.ps-btn.card-btn:hover { transform: translateY(-2px); }
+.ps-btn.card-btn:active { transform: translateY(2px); }
+
+.ps-qr-drawer {
+  text-align: center;
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.ps-address {
+  font-size: 11.5px;
+  line-height: 1.4;
+  border-radius: 12px;
+  padding: 9px 12px;
+  overflow-wrap: anywhere;
+}
+
+.ps-viral-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11px;
+  padding: 10px 14px;
+  gap: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   THEME 1: AERO RENEWABLES 3D (Faithful to windmill_renewable_theam.html)
+   ========================================================================== */
+.vc-layout-showcase_aero.ps-shell {
+  background: linear-gradient(165deg, #2D3F37 0%, #1D2B25 100%);
+}
+
+.vc-layout-showcase_aero .ps-screen {
+  background:
+    radial-gradient(circle at 80% 12%, rgba(255, 255, 255, 0.5) 0%, transparent 45%),
+    linear-gradient(180deg, #DDE7E1 0%, #8EA899 38%, #476853 76%, #233C2D 100%);
+  color: #0F1F18;
+}
+
+.vc-layout-showcase_aero .ps-name { color: #0F1F18; }
+.vc-layout-showcase_aero .ps-rep,
+.vc-layout-showcase_aero .ps-prof { color: #1E352B; }
+.vc-layout-showcase_aero .ps-tagline { color: #243E32; }
+.vc-layout-showcase_aero .ps-chip { background: rgba(255, 255, 255, 0.65); border-color: rgba(255, 255, 255, 0.85); color: #0F4C3A; }
+
+.vc-layout-showcase_aero .ps-stat-box {
+  background: rgba(255, 255, 255, 0.36);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  box-shadow: 0 10px 20px rgba(15, 31, 24, 0.14);
+}
+.vc-layout-showcase_aero .ps-stat-val { color: #0F1F18; }
+.vc-layout-showcase_aero .ps-stat-lbl { color: #1E352B; }
+
+.vc-layout-showcase_aero .ps-meta-chip {
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  color: #0F1F18;
+}
+
+.vc-layout-showcase_aero .ps-panel {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 8px 18px rgba(15, 31, 24, 0.14);
+}
+.vc-layout-showcase_aero .ps-panel-highlight {
+  background: rgba(15, 31, 24, 0.42);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.vc-layout-showcase_aero .ps-panel-highlight .ps-panel-title { color: #A7F3D0; }
+.vc-layout-showcase_aero .ps-panel-highlight .ps-panel-text { color: #F8FAFC; }
+.vc-layout-showcase_aero .ps-panel-title { color: #0F1F18; }
+.vc-layout-showcase_aero .ps-panel-text { color: #0F231A; font-weight: 500; }
+
+/* Numbered 01 / 02 / 03 frosted glass service pills */
+.vc-layout-showcase_aero .ps-pill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  counter-reset: aero-num;
+}
+.vc-layout-showcase_aero .ps-pill-list .ds-tag-chip {
+  counter-increment: aero-num;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: rgba(15, 31, 24, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+.vc-layout-showcase_aero .ps-pill-list .ds-tag-chip::before {
+  content: "0" counter(aero-num);
+  font-weight: 800;
+  font-size: 15px;
+  color: #D1FAE5;
+  min-width: 24px;
+}
+
+.vc-layout-showcase_aero .ps-lang-list .ds-tag-chip {
+  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  color: #0F1F18;
+}
+
+/* Tactile 3D push buttons */
+.vc-layout-showcase_aero .ps-btn-call {
+  background: linear-gradient(180deg, #38B86F 0%, var(--card-accent, #2D9E5F) 100%);
+  border: 1px solid #1D7042;
+  border-radius: 14px;
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 #1D7042, 0 8px 16px rgba(29, 112, 66, 0.35);
+}
+.vc-layout-showcase_aero .ps-btn-wa {
+  background: linear-gradient(180deg, #334155 0%, #1E293B 100%);
+  border: 1px solid #0F172A;
+  border-radius: 14px;
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 #0F172A, 0 8px 16px rgba(15, 23, 42, 0.35);
+}
+.vc-layout-showcase_aero .ps-btn-glass {
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 14px;
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.72);
+}
+.vc-layout-showcase_aero .ps-btn-qr {
+  background: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 14px;
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 rgba(15, 31, 24, 0.35);
+}
+.vc-layout-showcase_aero .ps-btn-call:active,
+.vc-layout-showcase_aero .ps-btn-wa:active,
+.vc-layout-showcase_aero .ps-btn-glass:active { box-shadow: 0 1px 0 rgba(15, 23, 42, 0.55); }
+
+.vc-layout-showcase_aero .ps-address {
+  background: rgba(15, 31, 24, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #F1F5F9;
+}
+.vc-layout-showcase_aero .ps-reg-strip { color: #E2E8F0; border-top-color: rgba(255, 255, 255, 0.28); }
+.vc-layout-showcase_aero .ps-viral-footer { background: rgba(15, 23, 42, 0.65); color: #E2E8F0; }
+.vc-layout-showcase_aero .ps-viral-footer strong { color: #FFFFFF; }
+.vc-layout-showcase_aero .ps-qr-drawer { background: rgba(255, 255, 255, 0.96); color: #0F172A; }
+
+/* ==========================================================================
+   THEME 2: MEDCARE CLINICAL 3D (Doctor / Healthcare)
+   ========================================================================== */
+.vc-layout-showcase_medical.ps-shell {
+  background: linear-gradient(165deg, #0E7490 0%, #0C2340 100%);
+  box-shadow: 0 28px 54px -14px rgba(12, 35, 64, 0.34), 0 8px 0 rgba(12, 35, 64, 0.22);
+}
+
+.vc-layout-showcase_medical .ps-screen {
+  background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 36%, #F8FAFC 100%);
+  color: #0C2340;
+}
+
+.vc-layout-showcase_medical .ps-header.card-hero {
+  background: linear-gradient(135deg, #FFFFFF 0%, #E0F2FE 100%) !important;
+  border: 1px solid #BAE6FD !important;
+  border-left: 5px solid var(--card-accent, #0D9488) !important;
+  border-radius: 18px;
+  padding: 14px 16px !important;
+  box-shadow: 0 8px 20px rgba(3, 105, 161, 0.08) !important;
+}
+
+.vc-layout-showcase_medical .ps-name { color: #0C2340; font-family: 'Outfit', 'Inter', sans-serif; }
+.vc-layout-showcase_medical .ps-prof { color: var(--card-accent, #0D9488); }
+.vc-layout-showcase_medical .ps-rep,
+.vc-layout-showcase_medical .ps-tagline { color: #475569; }
+.vc-layout-showcase_medical .ps-chip { background: #CCFBF1; border-color: #99F6E4; color: #0F766E; }
+
+.vc-layout-showcase_medical .ps-stat-box {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-top: 3px solid var(--card-accent, #0D9488);
+  box-shadow: 0 4px 12px rgba(12, 35, 64, 0.06);
+}
+.vc-layout-showcase_medical .ps-stat-val { color: #0369A1; }
+.vc-layout-showcase_medical .ps-stat-lbl { color: #64748B; }
+
+.vc-layout-showcase_medical .ps-meta-chip { background: #E0F2FE; border: 1px solid #BAE6FD; color: #0369A1; }
+
+.vc-layout-showcase_medical .ps-panel {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-left: 4px solid var(--card-accent, #0D9488);
+  box-shadow: 0 4px 14px rgba(12, 35, 64, 0.05);
+}
+.vc-layout-showcase_medical .ps-panel-title { color: #0369A1; }
+.vc-layout-showcase_medical .ps-panel-text { color: #334155; }
+
+.vc-layout-showcase_medical .ps-pill-list .ds-tag-chip {
+  background: #F0FDFA;
+  border: 1px solid #99F6E4;
+  color: #0F766E;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+.vc-layout-showcase_medical .ps-btn-call {
+  background: linear-gradient(135deg, var(--card-accent, #0D9488), #0F766E);
+  border: none;
+  border-radius: 999px;
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px rgba(13, 148, 136, 0.28);
+}
+.vc-layout-showcase_medical .ps-btn-wa {
+  background: linear-gradient(135deg, #0369A1, #0C4A6E);
+  border: none;
+  border-radius: 999px;
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px rgba(3, 105, 161, 0.26);
+}
+.vc-layout-showcase_medical .ps-btn-glass {
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 999px;
+  color: #0C2340;
+}
+.vc-layout-showcase_medical .ps-btn-qr {
+  background: #F0FDFA;
+  border: 1.5px dashed #0D9488;
+  border-radius: 999px;
+  color: #0F766E;
+}
+.vc-layout-showcase_medical .ps-address { background: #F1F5F9; border: 1px solid #E2E8F0; color: #334155; }
+.vc-layout-showcase_medical .ps-reg-strip { color: #64748B; border-top-color: #CBD5E1; }
+.vc-layout-showcase_medical .ps-viral-footer { background: #F0FDFA; border-top: 1px solid #CCFBF1; color: #0F766E; }
+.vc-layout-showcase_medical .ps-viral-footer strong { color: #0C2340; }
+
+/* ==========================================================================
+   THEME 3: SCHOLARLY CHALKBOARD (Teacher / Educator)
+   ========================================================================== */
+.vc-layout-showcase_teacher.ps-shell {
+  background: linear-gradient(165deg, #274C43 0%, #162B26 100%);
+  box-shadow: 0 28px 54px -14px rgba(18, 38, 34, 0.55), 0 10px 0 #0E1D1A;
+}
+
+.vc-layout-showcase_teacher .ps-screen {
+  background-color: #FFFBF2;
+  background-image:
+    linear-gradient(to right, transparent 22px, rgba(234, 88, 12, 0.22) 22px, rgba(234, 88, 12, 0.22) 23px, transparent 23px),
+    repeating-linear-gradient(to bottom, transparent 0px, transparent 25px, rgba(30, 58, 52, 0.08) 25px, rgba(30, 58, 52, 0.08) 26px);
+  color: #1E3A34;
+}
+
+.ps-teacher-ribbon {
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 18px;
+  height: 36px;
+  background: linear-gradient(180deg, #EA580C 0%, #C2410C 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  z-index: 4;
+  box-shadow: 0 4px 8px rgba(194, 65, 12, 0.35);
+}
+
+.vc-layout-showcase_teacher .ps-inner { padding-top: 26px; padding-left: 30px; }
+.vc-layout-showcase_teacher .ps-name { color: #1E3A34; font-family: 'Merriweather', Georgia, serif; font-size: 17.5px !important; }
+.vc-layout-showcase_teacher .ps-prof { color: #B45309; }
+.vc-layout-showcase_teacher .ps-rep,
+.vc-layout-showcase_teacher .ps-tagline { color: #44403C; }
+.vc-layout-showcase_teacher .ps-chip { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
+
+.vc-layout-showcase_teacher .ps-stat-box {
+  background: #FEF3C7;
+  border: 1.5px solid #F59E0B;
+  box-shadow: 3px 3px 0 rgba(30, 58, 52, 0.14);
+}
+.vc-layout-showcase_teacher .ps-stat-val { color: #1E3A34; font-family: 'Merriweather', Georgia, serif; }
+.vc-layout-showcase_teacher .ps-stat-lbl { color: #92400E; }
+
+.vc-layout-showcase_teacher .ps-meta-chip { background: #ECFDF5; border: 1.5px solid #0F766E; color: #134E4A; border-radius: 6px; }
+
+.vc-layout-showcase_teacher .ps-panel {
+  background: rgba(255, 253, 247, 0.94);
+  border: 1.5px solid #D6CCB8;
+  border-top: 4px solid #1E3A34;
+  border-radius: 10px;
+  box-shadow: 0 5px 10px rgba(30, 58, 52, 0.08);
+}
+.vc-layout-showcase_teacher .ps-panel-title { color: #B45309; }
+.vc-layout-showcase_teacher .ps-panel-text { color: #292524; }
+
+.vc-layout-showcase_teacher .ps-pill-list .ds-tag-chip {
+  background: #FEF9E7;
+  border: 1px dashed #D97706;
+  color: #78350F;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.vc-layout-showcase_teacher .ps-btn-call {
+  background: linear-gradient(180deg, #F59E0B, var(--card-accent, #D97706));
+  border: 1.5px solid #B45309;
+  border-radius: 12px;
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 #92400E;
+}
+.vc-layout-showcase_teacher .ps-btn-wa {
+  background: #1E3A34;
+  border: 1.5px solid #0F1F1B;
+  border-radius: 12px;
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 #0F1F1B;
+}
+.vc-layout-showcase_teacher .ps-btn-glass {
+  background: #FFFFFF;
+  border: 1.5px solid #C8BDA8;
+  border-radius: 12px;
+  color: #1E3A34;
+}
+.vc-layout-showcase_teacher .ps-btn-qr {
+  background: #ECFDF5;
+  border: 1.5px solid #0F766E;
+  border-radius: 12px;
+  color: #134E4A;
+}
+.vc-layout-showcase_teacher .ps-address { background: #F5EFE0; border: 1px solid #D6CCB8; color: #44403C; }
+.vc-layout-showcase_teacher .ps-reg-strip { color: #78716C; border-top-color: #D6CCB8; }
+.vc-layout-showcase_teacher .ps-viral-footer { background: #1E3A34; border-top: 2px solid #D97706; color: #FEF3C7; }
+.vc-layout-showcase_teacher .ps-viral-footer strong { color: #FFFFFF; }
+
+/* ==========================================================================
+   THEME 4: OXFORD MONOGRAPH (Professor / Researcher / Academic)
+   ========================================================================== */
+.vc-layout-showcase_professor.ps-shell {
+  background: linear-gradient(160deg, #4A1525 0%, #240912 100%);
+  box-shadow: 0 30px 60px -14px rgba(36, 9, 18, 0.62), 0 8px 0 #19050B;
+}
+
+.vc-layout-showcase_professor .ps-screen {
+  background: linear-gradient(180deg, #FCF9F2 0%, #F5EFE2 100%);
+  color: #1F1B1A;
+  border: 2px solid #B08D57;
+  box-shadow: inset 0 0 0 5px #FAF6EE, inset 0 0 0 6px rgba(176, 141, 87, 0.55);
+}
+
+.vc-layout-showcase_professor .ps-inner { padding: 24px 20px 18px; }
+.vc-layout-showcase_professor .ps-name { color: #4A1525; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px !important; font-weight: 700; letter-spacing: 0.01em; }
+.vc-layout-showcase_professor .ps-prof { color: #8A6A32; text-transform: uppercase; letter-spacing: 0.07em; font-size: 10.5px !important; }
+.vc-layout-showcase_professor .ps-rep,
+.vc-layout-showcase_professor .ps-tagline { color: #57534E; font-style: italic; }
+.vc-layout-showcase_professor .ps-chip { background: #4A1525; border-color: #B08D57; color: #F5E1B5; border-radius: 2px; }
+
+.vc-layout-showcase_professor .ps-header.card-hero {
+  border-bottom: 1px solid rgba(176, 141, 87, 0.55) !important;
+  padding-bottom: 14px !important;
+}
+
+.vc-layout-showcase_professor .ps-stat-box {
+  background: transparent;
+  border-top: 1px solid #B08D57;
+  border-bottom: 1px solid #B08D57;
+  border-radius: 0;
+}
+.vc-layout-showcase_professor .ps-stat-val { color: #4A1525; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; }
+.vc-layout-showcase_professor .ps-stat-lbl { color: #8A6A32; }
+
+.vc-layout-showcase_professor .ps-meta-chip { background: #EFE7D6; border: 1px solid rgba(176, 141, 87, 0.5); color: #4A1525; border-radius: 2px; }
+
+.vc-layout-showcase_professor .ps-panel {
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(176, 141, 87, 0.42);
+  border-radius: 2px;
+}
+.vc-layout-showcase_professor .ps-panel-title { color: #4A1525; border-bottom: 1px solid rgba(176, 141, 87, 0.35); padding-bottom: 4px; letter-spacing: 0.12em; }
+.vc-layout-showcase_professor .ps-panel-text { color: #292524; }
+
+/* Roman numeral academic course / research list */
+.vc-layout-showcase_professor .ps-pill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  counter-reset: prof-roman;
+}
+.vc-layout-showcase_professor .ps-pill-list .ds-tag-chip {
+  counter-increment: prof-roman;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border: none;
+  border-bottom: 1px dotted rgba(176, 141, 87, 0.55);
+  border-radius: 0;
+  background: transparent;
+  color: #292524;
+  padding: 4px 2px;
+}
+.vc-layout-showcase_professor .ps-pill-list .ds-tag-chip::before {
+  content: counter(prof-roman, upper-roman) ".";
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  color: #8A6A32;
+  min-width: 22px;
+}
+
+.vc-layout-showcase_professor .ps-btn-call {
+  background: #4A1525;
+  border: 1px solid #4A1525;
+  border-radius: 3px;
+  color: #FAF6EE;
+}
+.vc-layout-showcase_professor .ps-btn-wa {
+  background: #8A6A32;
+  border: 1px solid #7A5B2A;
+  border-radius: 3px;
+  color: #FFFFFF;
+}
+.vc-layout-showcase_professor .ps-btn-glass {
+  background: transparent;
+  border: 1px solid #B08D57;
+  border-radius: 3px;
+  color: #4A1525;
+}
+.vc-layout-showcase_professor .ps-btn-qr {
+  background: rgba(74, 21, 37, 0.06);
+  border: 1px solid #4A1525;
+  border-radius: 3px;
+  color: #4A1525;
+}
+.vc-layout-showcase_professor .ps-address { background: transparent; border: 1px solid rgba(176, 141, 87, 0.45); border-radius: 2px; color: #57534E; }
+.vc-layout-showcase_professor .ps-reg-strip { color: #78716C; border-top-color: #B08D57; }
+.vc-layout-showcase_professor .ps-viral-footer { background: #4A1525; border-top: 1px solid #B08D57; color: #F5E1B5; }
+.vc-layout-showcase_professor .ps-viral-footer strong { color: #FFFFFF; }
+
+/* ==========================================================================
+   THEME 5: APEX CLOSER DYNAMIC (Salesperson / Growth)
+   ========================================================================== */
+.vc-layout-showcase_sales.ps-shell {
+  background: linear-gradient(155deg, #2563EB 0%, #0F172A 68%);
+  box-shadow: 0 32px 60px -14px rgba(15, 23, 42, 0.65), 0 8px 0 #1E3A8A;
+}
+
+.vc-layout-showcase_sales .ps-screen {
+  background:
+    linear-gradient(128deg, #1E3A8A 0%, #172554 34%, #0F172A 34.5%, #0B1120 100%);
+  color: #F8FAFC;
+}
+
+.vc-layout-showcase_sales .ps-name { color: #FFFFFF; font-family: 'Syne', 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.02em; }
+.vc-layout-showcase_sales .ps-prof { color: #FB923C; }
+.vc-layout-showcase_sales .ps-rep,
+.vc-layout-showcase_sales .ps-tagline { color: #CBD5E1; }
+.vc-layout-showcase_sales .ps-chip { background: var(--card-accent, #F97316); border-color: #FDBA74; color: #FFFFFF; font-weight: 800; }
+
+.vc-layout-showcase_sales .ps-stat-box {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(15, 23, 42, 0.85));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-bottom: 3px solid var(--card-accent, #F97316);
+}
+.vc-layout-showcase_sales .ps-stat-val { color: #FFFFFF; font-family: 'Syne', sans-serif; }
+.vc-layout-showcase_sales .ps-stat-lbl { color: #93C5FD; }
+
+.vc-layout-showcase_sales .ps-meta-chip { background: rgba(249, 115, 22, 0.16); border: 1px solid rgba(249, 115, 22, 0.45); color: #FDBA74; }
+
+.vc-layout-showcase_sales .ps-panel {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.vc-layout-showcase_sales .ps-panel-highlight {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(37, 99, 235, 0.2));
+  border-color: rgba(249, 115, 22, 0.42);
+}
+.vc-layout-showcase_sales .ps-panel-title { color: #FB923C; }
+.vc-layout-showcase_sales .ps-panel-text { color: #E2E8F0; }
+
+.vc-layout-showcase_sales .ps-pill-list .ds-tag-chip {
+  background: rgba(37, 99, 235, 0.22);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  color: #FFFFFF;
+  border-radius: 6px;
+  font-weight: 700;
+  transform: skewX(-6deg);
+}
+
+.vc-layout-showcase_sales .ps-btn-call {
+  background: linear-gradient(135deg, #FB923C 0%, var(--card-accent, #F97316) 100%);
+  border: 1px solid #C2410C;
+  border-radius: 10px;
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 #9A3412, 0 10px 20px rgba(249, 115, 22, 0.35);
+}
+.vc-layout-showcase_sales .ps-btn-wa {
+  background: linear-gradient(135deg, #10B981, #059669);
+  border: 1px solid #047857;
+  border-radius: 10px;
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 #065F46;
+}
+.vc-layout-showcase_sales .ps-btn-glass {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  color: #F8FAFC;
+}
+.vc-layout-showcase_sales .ps-btn-qr {
+  background: rgba(37, 99, 235, 0.24);
+  border: 1px solid #3B82F6;
+  border-radius: 10px;
+  color: #FFFFFF;
+}
+.vc-layout-showcase_sales .ps-address { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #CBD5E1; }
+.vc-layout-showcase_sales .ps-reg-strip { color: #94A3B8; border-top-color: rgba(255, 255, 255, 0.16); }
+.vc-layout-showcase_sales .ps-viral-footer { background: #070C17; color: #CBD5E1; }
+.vc-layout-showcase_sales .ps-viral-footer strong { color: #FFFFFF; }
+.vc-layout-showcase_sales .ps-qr-drawer { background: #FFFFFF; color: #0F172A; }
+
+/* ==========================================================================
+   THEME 6: BOARDROOM EXECUTIVE (Manager / Director / VP)
+   ========================================================================== */
+.vc-layout-showcase_manager.ps-shell {
+  background: linear-gradient(165deg, #273244 0%, #0B1120 100%);
+  box-shadow: 0 34px 66px -14px rgba(0, 0, 0, 0.7), 0 8px 0 #05080F;
+}
+
+.vc-layout-showcase_manager .ps-screen {
+  background: linear-gradient(175deg, #131B2E 0%, #0B1120 65%, #070B14 100%);
+  color: #F8FAFC;
+}
+
+.ps-exec-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+  background: linear-gradient(180deg, #F5E1B5 0%, #C9A96E 50%, #8A6A32 100%);
+  z-index: 4;
+}
+
+.vc-layout-showcase_manager .ps-inner { padding-left: 24px; }
+.vc-layout-showcase_manager .ps-name { color: #FFFFFF; font-family: 'Playfair Display', Georgia, serif; letter-spacing: 0.01em; }
+.vc-layout-showcase_manager .ps-prof { color: #C9A96E; letter-spacing: 0.05em; text-transform: uppercase; font-size: 10.5px !important; }
+.vc-layout-showcase_manager .ps-rep,
+.vc-layout-showcase_manager .ps-tagline { color: #94A3B8; }
+.vc-layout-showcase_manager .ps-chip { background: transparent; border: 1px solid #C9A96E; color: #E8CF9C; border-radius: 2px; }
+
+.vc-layout-showcase_manager .ps-header.card-hero {
+  border-bottom: 1px solid rgba(201, 169, 110, 0.3) !important;
+  padding-bottom: 14px !important;
+}
+
+.vc-layout-showcase_manager .ps-stat-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(201, 169, 110, 0.32);
+  border-radius: 4px;
+}
+.vc-layout-showcase_manager .ps-stat-val { color: #E8CF9C; font-family: 'Playfair Display', Georgia, serif; }
+.vc-layout-showcase_manager .ps-stat-lbl { color: #94A3B8; }
+
+.vc-layout-showcase_manager .ps-meta-chip { background: transparent; border: 1px solid rgba(148, 163, 184, 0.32); color: #E2E8F0; border-radius: 3px; }
+
+.vc-layout-showcase_manager .ps-panel {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 4px;
+}
+.vc-layout-showcase_manager .ps-panel-title { color: #C9A96E; letter-spacing: 0.14em; }
+.vc-layout-showcase_manager .ps-panel-text { color: #E2E8F0; }
+
+.vc-layout-showcase_manager .ps-pill-list .ds-tag-chip {
+  background: rgba(201, 169, 110, 0.08);
+  border: 1px solid rgba(201, 169, 110, 0.35);
+  color: #F5E1B5;
+  border-radius: 2px;
+}
+
+.vc-layout-showcase_manager .ps-btn-call {
+  background: linear-gradient(135deg, #D9BA82, #B08D57);
+  border: 1px solid #8A6A32;
+  border-radius: 4px;
+  color: #0B1120;
+  font-weight: 800;
+}
+.vc-layout-showcase_manager .ps-btn-wa {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(201, 169, 110, 0.55);
+  border-radius: 4px;
+  color: #F8FAFC;
+}
+.vc-layout-showcase_manager .ps-btn-glass {
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 4px;
+  color: #E2E8F0;
+}
+.vc-layout-showcase_manager .ps-btn-qr {
+  background: rgba(201, 169, 110, 0.1);
+  border: 1px solid #C9A96E;
+  border-radius: 4px;
+  color: #E8CF9C;
+}
+.vc-layout-showcase_manager .ps-address { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); color: #CBD5E1; border-radius: 4px; }
+.vc-layout-showcase_manager .ps-reg-strip { color: #94A3B8; border-top-color: rgba(201, 169, 110, 0.3); }
+.vc-layout-showcase_manager .ps-viral-footer { background: #060911; border-top: 1px solid rgba(201, 169, 110, 0.25); color: #94A3B8; }
+.vc-layout-showcase_manager .ps-viral-footer strong { color: #F5E1B5; }
+.vc-layout-showcase_manager .ps-qr-drawer { background: #FFFFFF; color: #0F172A; }
+
+/* ==========================================================================
+   THEME 7: NEXUS ENGINEER BLUEPRINT (All 9 Engineering Streams!)
+   ========================================================================== */
+.vc-layout-showcase_engineer.ps-shell {
+  background: linear-gradient(165deg, #1E293B 0%, #090F1D 100%);
+  box-shadow: 0 32px 62px -14px rgba(0, 0, 0, 0.65), 0 8px 0 #050912;
+  border-radius: 22px;
+}
+
+.vc-layout-showcase_engineer .ps-screen {
+  border-radius: 14px;
+  background-color: var(--card-primary, #0F172A);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--card-accent, #38BDF8) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--card-accent, #38BDF8) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in srgb, var(--card-accent, #38BDF8) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--card-accent, #38BDF8) 6%, transparent) 1px, transparent 1px);
+  background-size: 38px 38px, 38px 38px, 10px 10px, 10px 10px;
+  color: #F8FAFC;
+}
+
+.vc-layout-showcase_engineer .ps-backdrop-svg { color: var(--card-accent, #38BDF8); }
+
+/* Precision corner CAD crop marks */
+.ps-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--card-accent, #38BDF8);
+  border-style: solid;
+  border-width: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.78;
+}
+.ps-corner-tl { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; }
+.ps-corner-tr { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; }
+.ps-corner-bl { bottom: 42px; left: 8px; border-bottom-width: 2px; border-left-width: 2px; }
+.ps-corner-br { bottom: 42px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; }
+
+.ps-eng-spec-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--card-accent, #38BDF8) 55%, transparent);
+  background: rgba(2, 6, 23, 0.55);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--card-accent, #38BDF8);
+}
+
+.ps-eng-spec-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--card-accent, #38BDF8);
+  box-shadow: 0 0 8px var(--card-accent, #38BDF8);
+  animation: psTwinkle 1.4s ease-in-out infinite alternate;
+}
+
+.ps-eng-spec-sep { opacity: 0.5; }
+.ps-eng-spec-label { color: #E2E8F0; }
+
+.vc-layout-showcase_engineer .ps-name { color: #FFFFFF; font-family: 'Space Grotesk', 'Inter', sans-serif; }
+.vc-layout-showcase_engineer .ps-prof { color: var(--card-accent, #38BDF8); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px !important; }
+.vc-layout-showcase_engineer .ps-rep,
+.vc-layout-showcase_engineer .ps-tagline { color: #CBD5E1; }
+.vc-layout-showcase_engineer .ps-chip { background: color-mix(in srgb, var(--card-accent, #38BDF8) 18%, transparent); border-color: var(--card-accent, #38BDF8); color: #F8FAFC; border-radius: 2px; font-family: 'JetBrains Mono', monospace; }
+
+.vc-layout-showcase_engineer .ps-stat-box {
+  background: rgba(2, 6, 23, 0.52);
+  border: 1px solid color-mix(in srgb, var(--card-accent, #38BDF8) 45%, transparent);
+  border-radius: 4px;
+}
+.vc-layout-showcase_engineer .ps-stat-val { color: var(--card-accent, #38BDF8); font-family: 'JetBrains Mono', monospace; }
+.vc-layout-showcase_engineer .ps-stat-lbl { color: #CBD5E1; font-family: 'JetBrains Mono', monospace; }
+
+.vc-layout-showcase_engineer .ps-meta-chip { background: rgba(2, 6, 23, 0.55); border: 1px solid color-mix(in srgb, var(--card-accent, #38BDF8) 36%, transparent); color: #E2E8F0; border-radius: 3px; font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+
+.vc-layout-showcase_engineer .ps-panel {
+  background: rgba(2, 6, 23, 0.58);
+  border: 1px solid color-mix(in srgb, var(--card-accent, #38BDF8) 32%, transparent);
+  border-left: 3px solid var(--card-accent, #38BDF8);
+  border-radius: 4px;
+}
+.vc-layout-showcase_engineer .ps-panel-title { color: var(--card-accent, #38BDF8); font-family: 'JetBrains Mono', monospace; }
+.vc-layout-showcase_engineer .ps-panel-text { color: #E2E8F0; }
+
+.vc-layout-showcase_engineer .ps-pill-list .ds-tag-chip {
+  background: color-mix(in srgb, var(--card-accent, #38BDF8) 14%, rgba(2, 6, 23, 0.72));
+  border: 1px solid color-mix(in srgb, var(--card-accent, #38BDF8) 42%, transparent);
+  color: #F8FAFC;
+  border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+}
+
+.vc-layout-showcase_engineer .ps-btn-call {
+  background: var(--card-accent, #38BDF8);
+  border: 1px solid var(--card-accent, #38BDF8);
+  border-radius: 4px;
+  color: #090F1D;
+  font-weight: 800;
+}
+.vc-layout-showcase_engineer .ps-btn-wa {
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid var(--card-accent, #38BDF8);
+  border-radius: 4px;
+  color: #F8FAFC;
+}
+.vc-layout-showcase_engineer .ps-btn-glass {
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  color: #E2E8F0;
+}
+.vc-layout-showcase_engineer .ps-btn-qr {
+  background: color-mix(in srgb, var(--card-accent, #38BDF8) 16%, rgba(2, 6, 23, 0.65));
+  border: 1px dashed var(--card-accent, #38BDF8);
+  border-radius: 4px;
+  color: #FFFFFF;
+}
+.vc-layout-showcase_engineer .ps-address { background: rgba(2, 6, 23, 0.55); border: 1px solid rgba(255, 255, 255, 0.16); color: #CBD5E1; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
+.vc-layout-showcase_engineer .ps-reg-strip { color: #94A3B8; border-top-color: color-mix(in srgb, var(--card-accent, #38BDF8) 32%, transparent); font-family: 'JetBrains Mono', monospace; }
+.vc-layout-showcase_engineer .ps-viral-footer { background: rgba(2, 6, 23, 0.85); border-top: 1px solid color-mix(in srgb, var(--card-accent, #38BDF8) 28%, transparent); color: #CBD5E1; }
+.vc-layout-showcase_engineer .ps-viral-footer strong { color: #FFFFFF; }
+.vc-layout-showcase_engineer .ps-qr-drawer { background: #FFFFFF; color: #0F172A; }
+
+/* --------------------------------------------------------------------------
+   5. Miniature Theme Gallery Styling for the 7 Showcase Themes
+   High-specificity selectors override card_themes.css (> :not(...)) so icons
+   stay cleanly pinned instead of being pushed into normal document flow.
+   -------------------------------------------------------------------------- */
+.tg-mini-shell.has-ps-prop {
+  position: relative;
+  overflow: visible;
+}
+
+.tg-mini-shell.has-ps-prop .card-screen {
+  overflow: hidden;
+}
+
+.tg-stage:has(.tg-mini-shell.has-ps-prop) .tg-selected-ribbon {
+  top: auto;
+  bottom: 10px;
+  right: 10px;
+}
+
+.vc-theme .card-screen > .tg-mini-ps-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.vc-theme .card-screen > .tg-mini-ps-backdrop .ps-backdrop-svg {
+  height: 62%;
+  color: var(--card-accent, #38BDF8);
+}
+
+.tg-mini-shell.has-ps-prop > .tg-mini-ps-prop {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  pointer-events: none;
+  z-index: 8;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.3));
+}
+
+.tg-mini-ps-prop .ps-eng-prop-wrap {
+  width: 56px;
+  height: 56px;
+  display: block;
+}
+
+.tg-mini-ps-prop .ps-hero-prop {
+  width: 56px;
+  height: 56px;
+  display: block;
+}
+
+.tg-mini-ps-prop .ps-prop-turbine {
+  width: 48px;
+  height: 68px;
+}
+
+.tg-mini-shell.has-ps-prop .card-hero {
+  position: relative;
+  z-index: 3;
+  padding-right: 52px;
+  text-align: left;
+}
+
+.tg-mini-shell.has-ps-prop .card-hero::before,
+.tg-mini-shell.has-ps-prop .card-hero::after {
+  display: none !important;
+}
+
+.tg-mini-shell.has-ps-prop .ds-avatar {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.tg-mini-shell.has-ps-prop .tg-mini-actions,
+.tg-mini-shell.has-ps-prop .tg-mini-foot {
+  position: relative;
+  z-index: 3;
+}
+
+.tg-mini-shell.vc-layout-showcase_aero .card-hero { background: transparent; color: #0F1F18; }
+.tg-mini-shell.vc-layout-showcase_medical .card-hero { background: transparent; color: #0C2340; }
+.tg-mini-shell.vc-layout-showcase_teacher .card-hero { background: transparent; color: #1E3A34; }
+.tg-mini-shell.vc-layout-showcase_professor .card-hero { background: transparent; color: #4A1525; }
+.tg-mini-shell.vc-layout-showcase_sales .card-hero { background: transparent; color: #FFFFFF; }
+.tg-mini-shell.vc-layout-showcase_manager .card-hero { background: transparent; color: #F8FAFC; }
+.tg-mini-shell.vc-layout-showcase_engineer .card-hero { background: transparent; color: #F8FAFC; }
+
+/* Theme Gallery Modal: exact same showcase hero icons & backdrops */
+#tg-modal-frame.has-ps-prop {
+  position: relative;
+  overflow: visible;
+}
+
+#tg-modal-frame.has-ps-prop .card-hero {
+  padding-right: 92px;
+  text-align: left;
+}
+
+#tg-modal-frame.has-ps-prop .ds-avatar {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.tg-modal-ps-prop-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  overflow: visible;
+}
+
+.tg-modal-ps-prop {
+  position: absolute;
+  top: -20px;
+  right: -14px;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 22px rgba(15, 23, 42, 0.34));
+}
+
+.tg-modal-ps-prop .ps-hero-prop {
+  width: 92px;
+  height: 92px;
+}
+
+.tg-modal-ps-prop .ps-prop-turbine {
+  width: 96px;
+  height: 138px;
+}
+
+.vc-theme .card-screen > .tg-modal-ps-backdrop-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.tg-modal-ps-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.tg-modal-ps-backdrop .ps-backdrop-svg {
+  height: 55%;
+  color: var(--card-accent, #38BDF8);
+}
+
+#tg-modal-frame.has-ps-prop #tg-modal-standard-view {
+  position: relative;
+  z-index: 3;
+}
+
+@media (max-width: 560px) {
+  .tg-modal-ps-prop {
+    top: -18px;
+    right: -10px;
+    transform: scale(0.78);
+    transform-origin: top right;
+  }
+}
+
+.tg-mini-shell.vc-layout-showcase_aero .card-screen {
+  background: linear-gradient(180deg, #DDE7E1 0%, #8EA899 52%, #2F523E 100%);
+  color: #0F1F18;
+}
+.tg-mini-shell.vc-layout-showcase_aero .tg-mini-btn.accent { background: #2D9E5F; border-color: #1D7042; color: #FFF; }
+.tg-mini-shell.vc-layout-showcase_aero .tg-mini-btn { background: rgba(255,255,255,0.45); color: #0F1F18; border-color: rgba(255,255,255,0.7); }
+
+.tg-mini-shell.vc-layout-showcase_medical .card-screen {
+  background: linear-gradient(180deg, #E0F2FE 0%, #F0FDFA 55%, #FFFFFF 100%);
+  color: #0C2340;
+  border-top: 4px solid #0D9488;
+}
+.tg-mini-shell.vc-layout-showcase_medical .tg-mini-btn.accent { background: #0D9488; color: #FFF; border-radius: 999px; }
+
+.tg-mini-shell.vc-layout-showcase_teacher .card-screen {
+  background-color: #FFFBF2;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 15px, rgba(30,58,52,0.12) 15px, rgba(30,58,52,0.12) 16px);
+  color: #1E3A34;
+  border-left: 5px solid #EA580C;
+}
+.tg-mini-shell.vc-layout-showcase_teacher .tg-mini-btn.accent { background: #D97706; color: #FFF; }
+
+.tg-mini-shell.vc-layout-showcase_professor .card-screen {
+  background: linear-gradient(180deg, #FCF9F2 0%, #F3EBDC 100%);
+  color: #4A1525;
+  border: 2px solid #B08D57;
+}
+.tg-mini-shell.vc-layout-showcase_professor .tg-mini-btn.accent { background: #4A1525; color: #FAF6EE; border-radius: 2px; }
+
+.tg-mini-shell.vc-layout-showcase_sales .card-screen {
+  background: linear-gradient(132deg, #1E3A8A 0%, #172554 42%, #0F172A 42.5%, #0B1120 100%);
+  color: #FFFFFF;
+}
+.tg-mini-shell.vc-layout-showcase_sales .tg-mini-btn.accent { background: #F97316; color: #FFFFFF; }
+
+.tg-mini-shell.vc-layout-showcase_manager .card-screen {
+  background: linear-gradient(170deg, #131B2E 0%, #090E1A 100%);
+  color: #F8FAFC;
+  border-left: 5px solid #C9A96E;
+}
+.tg-mini-shell.vc-layout-showcase_manager .tg-mini-btn.accent { background: #C9A96E; color: #0B1120; border-radius: 2px; }
+
+.tg-mini-shell.vc-layout-showcase_engineer .card-screen {
+  background-color: #0F172A;
+  background-image:
+    linear-gradient(to right, rgba(56,189,248,0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56,189,248,0.16) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: #F8FAFC;
+}
+.tg-mini-shell.vc-layout-showcase_engineer .tg-mini-btn.accent { background: #38BDF8; color: #090F1D; border-radius: 2px; }
+
+/* Theme Gallery Modal preview styling for the 7 Showcase Themes */
+#tg-modal-frame.vc-layout-showcase_aero .card-screen {
+  background: linear-gradient(180deg, #DDE7E1 0%, #8EA899 52%, #2F523E 100%);
+  color: #0F1F18;
+}
+#tg-modal-frame.vc-layout-showcase_aero .card-hero { background: rgba(255,255,255,0.28); color: #0F1F18; border-bottom: 1px solid rgba(255,255,255,0.45); }
+#tg-modal-frame.vc-layout-showcase_aero .card-btn.accent { background: #2D9E5F; border-color: #1D7042; color: #FFFFFF; }
+#tg-modal-frame.vc-layout-showcase_aero .card-btn { background: rgba(15,23,42,0.52); border-color: rgba(255,255,255,0.28); color: #FFFFFF; }
+#tg-modal-frame.vc-layout-showcase_aero .viral-footer { background: rgba(15,23,42,0.65); color: #E2E8F0; }
+
+#tg-modal-frame.vc-layout-showcase_medical .card-screen {
+  background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 45%, #F8FAFC 100%);
+  color: #0C2340;
+  border-top: 5px solid #0D9488;
+}
+#tg-modal-frame.vc-layout-showcase_medical .card-hero { background: linear-gradient(135deg, #E0F2FE 0%, #CCFBF1 100%); color: #0C2340; border-bottom: 1px solid #BAE6FD; }
+#tg-modal-frame.vc-layout-showcase_medical .card-btn { border-radius: 999px; }
+
+#tg-modal-frame.vc-layout-showcase_teacher .card-screen {
+  background-color: #FFFBF2;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 23px, rgba(30,58,52,0.08) 23px, rgba(30,58,52,0.08) 24px);
+  color: #1E3A34;
+  border-left: 6px solid #EA580C;
+}
+#tg-modal-frame.vc-layout-showcase_teacher .card-hero { background: #1E3A34; color: #FFFBF2; }
+#tg-modal-frame.vc-layout-showcase_teacher .card-btn.accent { background: #D97706; border-color: #B45309; color: #FFFFFF; }
+
+#tg-modal-frame.vc-layout-showcase_professor .card-screen {
+  background: linear-gradient(180deg, #FCF9F2 0%, #F3EBDC 100%);
+  color: #1F1B1A;
+  border: 2px solid #B08D57;
+  box-shadow: inset 0 0 0 4px #FAF6EE, inset 0 0 0 5px rgba(176,141,87,0.5);
+}
+#tg-modal-frame.vc-layout-showcase_professor .card-hero { background: #4A1525; color: #FAF6EE; border-bottom: 2px solid #B08D57; }
+#tg-modal-frame.vc-layout-showcase_professor .card-btn { border-radius: 2px; border-color: #B08D57; color: #4A1525; }
+#tg-modal-frame.vc-layout-showcase_professor .card-btn.accent { background: #4A1525; color: #FAF6EE; }
+
+#tg-modal-frame.vc-layout-showcase_sales .card-screen {
+  background: linear-gradient(132deg, #1E3A8A 0%, #172554 36%, #0F172A 36.5%, #0B1120 100%);
+  color: #F8FAFC;
+}
+#tg-modal-frame.vc-layout-showcase_sales .card-hero { background: linear-gradient(135deg, #1E3A8A, #2563EB); color: #FFFFFF; }
+#tg-modal-frame.vc-layout-showcase_sales .card-btn.accent { background: #F97316; border-color: #C2410C; color: #FFFFFF; }
+#tg-modal-frame.vc-layout-showcase_sales .card-btn { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); color: #F8FAFC; }
+
+#tg-modal-frame.vc-layout-showcase_manager .card-screen {
+  background: linear-gradient(170deg, #131B2E 0%, #090E1A 100%);
+  color: #F8FAFC;
+  border-left: 6px solid #C9A96E;
+}
+#tg-modal-frame.vc-layout-showcase_manager .card-hero { background: rgba(11,17,32,0.85); color: #FFFFFF; border-bottom: 1px solid rgba(201,169,110,0.4); }
+#tg-modal-frame.vc-layout-showcase_manager .card-btn.accent { background: #C9A96E; border-color: #8A6A32; color: #0B1120; }
+#tg-modal-frame.vc-layout-showcase_manager .card-btn { border-radius: 3px; background: rgba(255,255,255,0.06); border-color: rgba(201,169,110,0.35); color: #F8FAFC; }
+
+#tg-modal-frame.vc-layout-showcase_engineer .card-screen {
+  background-color: #0F172A;
+  background-image:
+    linear-gradient(to right, rgba(56,189,248,0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56,189,248,0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: #F8FAFC;
+}
+#tg-modal-frame.vc-layout-showcase_engineer .card-hero { background: rgba(2,6,23,0.72); color: #FFFFFF; border-bottom: 1px solid rgba(56,189,248,0.45); }
+#tg-modal-frame.vc-layout-showcase_engineer .card-btn.accent { background: #38BDF8; border-color: #38BDF8; color: #090F1D; }
+#tg-modal-frame.vc-layout-showcase_engineer .card-btn { border-radius: 3px; background: rgba(2,6,23,0.58); border-color: rgba(56,189,248,0.35); color: #E2E8F0; }
+
+/* --------------------------------------------------------------------------
+   6. Responsive Rules & Reduced Motion
+   -------------------------------------------------------------------------- */
+@media (min-width: 820px) {
+  .ps-public-stage .ps-scene {
+    max-width: 820px;
+  }
+  .ps-public-stage .ps-shell.preview-frame {
+    max-width: 820px;
+    padding: 12px;
+    border-radius: 26px;
+  }
+  .ps-public-stage .ps-screen {
+    border-radius: 18px;
+    min-height: auto;
+  }
+  .ps-public-stage .ps-inner {
+    padding: 26px 28px 20px;
+    gap: 16px;
+  }
+  .ps-public-stage .ps-brand {
+    padding-right: 92px;
+  }
+  .ps-public-stage .ps-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .ps-public-stage .ps-hero-prop-anchor {
+    top: -58px;
+    right: -38px;
+  }
+  .ps-public-stage .ps-ring-1 {
+    width: 860px;
+    margin-left: -430px;
+  }
+  .ps-public-stage .ps-ring-2 {
+    width: 900px;
+    margin-left: -450px;
+  }
+}
+
+@media (max-width: 560px) {
+  .ps-public-stage {
+    padding: 40px 10px 44px;
+  }
+  .ps-preview-stage {
+    padding: 46px 10px 40px;
+    border-radius: 18px;
+  }
+  .ps-hero-prop-anchor {
+    top: -40px;
+    right: -12px;
+    transform: scale(0.76);
+    transform-origin: top right;
+  }
+  .ps-ring { display: none; }
+  .ps-brand { padding-right: 40px; }
+  .ps-actions-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 390px) {
+  .ps-call-row { grid-template-columns: 1fr; }
+  .ps-actions-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-public-stage *,
+  .ps-scene *,
+  .ps-ring,
+  .ps-particle,
+  .ps-float-el,
+  .ps-hero-prop * {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

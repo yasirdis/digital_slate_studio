@@ -1,11 +1,23 @@
-<%# Reusable 105-Theme Selection Library Gallery %>
+<%# Reusable 112-Theme Selection Library Gallery %>
 <%= render "shared/theme_fonts" unless content_for?(:theme_fonts) %>
 <% selected_id = local_assigns.fetch(:selected_theme_id, "slate") %>
 <% mode = local_assigns.fetch(:mode, :flow) # :flow (inside /visiting_cards/new) | :standalone (/themes) | :edit (switching existing card) %>
 <% edit_card = local_assigns[:card] %>
-<% sample_name = local_assigns.fetch(:sample_name) { edit_card&.business_name.presence || "Aarav Studio" } %>
-<% sample_role = local_assigns.fetch(:sample_role) { edit_card&.tagline.presence || "Design & Digital Craft" } %>
-<% sample_initials = sample_name.to_s.strip.split(/\s+/).first(2).map { |w| w[0] }.join.upcase.presence || "AS" %>
+<% has_existing_card = edit_card&.persisted? %>
+<% preview_eng_stream = has_existing_card ? VisitingCardThemes.detect_engineering_stream(edit_card) : "general" %>
+<% preview_eng_cfg = VisitingCardThemes.engineering_stream_config(preview_eng_stream) %>
+<% preview_sport_discipline = has_existing_card ? VisitingCardThemes.detect_sports_discipline(edit_card) : "general" %>
+<% preview_sport_cfg = VisitingCardThemes.sports_discipline_config(preview_sport_discipline) %>
+<% user_cards = Array(local_assigns[:user_cards]) %>
+<% sample_name = local_assigns.fetch(:sample_name) { (has_existing_card ? edit_card.display_name.presence : edit_card&.business_name.presence) || "Aarav Studio" } %>
+<% sample_role = local_assigns.fetch(:sample_role) do
+     if has_existing_card
+       [edit_card.designation, edit_card.professional_title, edit_card.tagline].compact_blank.first.presence || ""
+     else
+       edit_card&.tagline.presence || "Design & Digital Craft"
+     end
+   end %>
+<% sample_initials = has_existing_card ? edit_card.initials : (sample_name.to_s.strip.split(/\s+/).first(2).map { |w| w[0] }.join.upcase.presence || "AS") %>
 <% themes = VisitingCardThemes.all %>
 <% counts = VisitingCardThemes.category_counts %>
 <% selected_theme = VisitingCardThemes.find(selected_id) %>
@@ -29,9 +41,13 @@
       <% else %>
         <span class="ds-badge ds-badge-active"><%= themes.size %> Handcrafted Designs • ₹20/mo</span>
       <% end %>
-      <h1>Choose Your Visiting Card Theme</h1>
+      <h1><%= has_existing_card ? "Change Theme for #{edit_card.display_name}" : "Choose Your Visiting Card Theme" %></h1>
       <p>
-        Explore <%= themes.size %> distinct designs — from interactive 3D flip cards and holographic glass to clean executive and traditional layouts. Pick any theme first, then customize everything.
+        <% if has_existing_card %>
+          Switch between <%= themes.size %> designs safely — all of your existing details, contacts, bio, services, products, links &amp; images stay intact.
+        <% else %>
+          Explore <%= themes.size %> distinct designs — from interactive 3D flip cards and holographic glass to clean executive and traditional layouts. Pick any theme first, then customize everything.
+        <% end %>
       </p>
     </div>
     <% if mode == :edit && edit_card&.persisted? %>
@@ -51,7 +67,7 @@
         <input type="search"
                id="tg-search-input"
                class="tg-search-input"
-               placeholder="Search by theme name, style, or profession (e.g., 3D flip, neon, doctor, cafe, minimal)..."
+               placeholder="Search by theme name, style, or profession (e.g., renewable, doctor, teacher, professor, sales, manager, engineer)..."
                aria-label="Search themes">
         <button type="button" id="tg-search-clear" class="tg-search-clear" aria-label="Clear search">×</button>
       </div>
@@ -91,15 +107,34 @@
             <span class="tg-badge-corner"><%= theme[:badge] %></span>
           <% end %>
 
-          <div class="tg-mini-shell <%= VisitingCardThemes.css_classes(theme) %>"
+          <div class="tg-mini-shell <%= VisitingCardThemes.css_classes(theme) %> <%= 'has-ps-prop' if VisitingCardThemes.showcase?(theme) %> <%= "ps-stream-#{preview_eng_stream}" if theme[:layout] == 'showcase_engineer' %>"
                <%= "data-vc-tilt" if is_tilt %>
                style="--card-primary: <%= theme[:primary] %>; --card-accent: <%= theme[:accent] %>; --card-secondary: <%= theme[:secondary] %>;">
+            <% if VisitingCardThemes.showcase?(theme) %>
+              <div class="tg-mini-ps-prop" aria-hidden="true">
+                <%= render "consumers/visiting_cards/showcase_artwork",
+                           layout: theme[:layout],
+                           slot: :hero,
+                           stream: preview_eng_stream,
+                           sport: preview_sport_discipline,
+                           uid: "tg-#{theme[:id]}" %>
+              </div>
+            <% end %>
             <div class="card-screen">
               <span class="vc-fx-orb vc-fx-orb-1" aria-hidden="true"></span>
               <span class="vc-fx-orb vc-fx-orb-2" aria-hidden="true"></span>
               <span class="vc-fx-cube vc-fx-cube-1" aria-hidden="true"></span>
               <span class="vc-fx-cube vc-fx-cube-2" aria-hidden="true"></span>
               <span class="vc-glare-layer" aria-hidden="true"></span>
+              <% if VisitingCardThemes.showcase?(theme) %>
+                <div class="tg-mini-ps-backdrop" aria-hidden="true">
+                  <%= render "consumers/visiting_cards/showcase_artwork",
+                             layout: theme[:layout],
+                             slot: :backdrop,
+                             stream: preview_eng_stream,
+                             uid: "tg-bg-#{theme[:id]}" %>
+                </div>
+              <% end %>
 
               <div class="card-hero">
                 <div class="ds-avatar"><%= sample_initials %></div>
@@ -172,12 +207,38 @@
         <button type="button" class="ds-btn ds-btn-sm" id="tg-sticky-preview-btn">Preview Selected</button>
         <% if mode == :flow %>
           <button type="button" class="ds-btn ds-btn-teal" id="tg-continue-btn">Continue to Card Details →</button>
-        <% elsif mode == :edit && edit_card&.persisted? %>
-          <a href="<%= edit_visiting_card_path(edit_card, theme: selected_theme[:id]) %>"
-             class="ds-btn ds-btn-teal"
-             id="tg-apply-edit-link"
-             data-base-url="<%= edit_visiting_card_path(edit_card) %>">
-            Apply Theme in Editor →
+        <% elsif mode == :edit && has_existing_card %>
+          <%= form_with url: apply_theme_visiting_card_path(edit_card), method: :patch, local: true, id: "tg-apply-theme-form", class: "d-inline-flex align-items-center gap-2 flex-wrap m-0" do %>
+            <%= hidden_field_tag :theme, selected_theme[:id], id: "tg-apply-theme-input" %>
+            <%= link_to "Preview in Editor", edit_visiting_card_path(edit_card, theme: selected_theme[:id]),
+                        class: "ds-btn ds-btn-sm",
+                        id: "tg-apply-edit-link",
+                        data: { base_url: edit_visiting_card_path(edit_card) } %>
+            <button type="submit" class="ds-btn ds-btn-teal" id="tg-apply-theme-submit">
+              Apply Theme (Keep All Data) →
+            </button>
+          <% end %>
+        <% elsif mode == :standalone && logged_in? && user_cards.any? %>
+          <% default_target = user_cards.first %>
+          <%= form_with url: apply_theme_visiting_card_path(default_target), method: :patch, local: true, id: "tg-apply-theme-form", class: "d-inline-flex align-items-center gap-2 flex-wrap m-0" do %>
+            <%= hidden_field_tag :theme, selected_theme[:id], id: "tg-apply-theme-input" %>
+            <select id="tg-target-card-select" class="ds-input" aria-label="Choose existing card" style="width:auto;max-width:210px;padding:7px 10px;font-size:12px;">
+              <% user_cards.each do |uc| %>
+                <option value="<%= uc.id %>" data-apply-url="<%= apply_theme_visiting_card_path(uc) %>">
+                  <%= uc.display_name %> (<%= uc.status.capitalize %>)
+                </option>
+              <% end %>
+            </select>
+            <button type="submit" class="ds-btn ds-btn-teal" id="tg-apply-theme-submit">
+              Apply to Card →
+            </button>
+          <% end %>
+          <a href="<%= new_visiting_card_path(theme: selected_theme[:id]) %>"
+             class="ds-btn ds-btn-sm"
+             id="tg-use-theme-link"
+             data-base-url="<%= new_visiting_card_path %>"
+             data-logged-in="true">
+            + New Card
           </a>
         <% else %>
           <a href="<%= logged_in? ? new_visiting_card_path(theme: selected_theme[:id]) : signup_path %>"
@@ -196,13 +257,40 @@
   <div class="tg-modal" id="tg-preview-modal" role="dialog" aria-modal="true" aria-labelledby="tg-modal-title">
     <div class="tg-modal-dialog">
       <div class="tg-modal-stage">
-        <div class="preview-frame vc-theme" id="tg-modal-frame" data-vc-tilt>
+        <div class="preview-frame vc-theme" id="tg-modal-frame" data-vc-tilt data-eng-stream="<%= preview_eng_stream %>" data-eng-label="<%= preview_eng_cfg[:label] %>" data-sport-discipline="<%= preview_sport_discipline %>" data-sport-label="<%= preview_sport_cfg[:label] %>">
+          <%# Shared showcase hero icons (same partial as actual card; toggled per active theme in JS) %>
+          <div class="tg-modal-ps-prop-layer" id="tg-modal-ps-hero-layer" aria-hidden="true">
+            <% VisitingCardThemes::SHOWCASE_LAYOUTS.each do |ps_layout| %>
+              <div class="tg-modal-ps-prop hidden" data-modal-ps-hero="<%= ps_layout %>">
+                <%= render "consumers/visiting_cards/showcase_artwork",
+                           layout: ps_layout,
+                           slot: :hero,
+                           stream: preview_eng_stream,
+                           sport: preview_sport_discipline,
+                           uid: "tgm-#{ps_layout}" %>
+              </div>
+            <% end %>
+          </div>
+
           <div class="card-screen" id="tg-modal-screen">
             <span class="vc-fx-orb vc-fx-orb-1" aria-hidden="true"></span>
             <span class="vc-fx-orb vc-fx-orb-2" aria-hidden="true"></span>
             <span class="vc-fx-cube vc-fx-cube-1" aria-hidden="true"></span>
             <span class="vc-fx-cube vc-fx-cube-2" aria-hidden="true"></span>
             <span class="vc-glare-layer" aria-hidden="true"></span>
+
+            <%# Shared showcase backdrop SVGs (same partial as actual card; toggled per active theme in JS) %>
+            <div class="tg-modal-ps-backdrop-layer" id="tg-modal-ps-backdrop-layer" aria-hidden="true">
+              <% VisitingCardThemes::SHOWCASE_LAYOUTS.each do |ps_layout| %>
+                <div class="tg-modal-ps-backdrop hidden" data-modal-ps-backdrop="<%= ps_layout %>">
+                  <%= render "consumers/visiting_cards/showcase_artwork",
+                             layout: ps_layout,
+                             slot: :backdrop,
+                             stream: preview_eng_stream,
+                             uid: "tgm-bg-#{ps_layout}" %>
+                </div>
+              <% end %>
+            </div>
 
             <!-- Standard Layout View -->
             <div id="tg-modal-standard-view" class="d-flex flex-column justify-content-between h-100" style="min-height: 440px;">
@@ -220,14 +308,29 @@
                 </div>
                 <div class="card-body-inner">
                   <div class="vc-ticket-barcode hidden" id="tg-modal-barcode" aria-hidden="true"></div>
-                  <div class="action-row">
-                    <span class="card-btn dark">Call</span>
-                    <span class="card-btn accent">WhatsApp</span>
-                  </div>
-                  <span class="card-btn">Email Us</span>
-                  <span class="card-btn">Google Maps Directions</span>
-                  <span class="card-btn">Save Contact (.vcf)</span>
-                  <div class="address-box">Main Market Road, City Center</div>
+                  <% if has_existing_card %>
+                    <% modal_show_call = edit_card.feature_enabled?("call") && (edit_card.phone.present? || edit_card.whatsapp.present?) %>
+                    <% if modal_show_call %>
+                      <div class="action-row">
+                        <% if edit_card.phone.present? %><span class="card-btn dark">Call</span><% end %>
+                        <% if edit_card.whatsapp.present? %><span class="card-btn accent">WhatsApp</span><% end %>
+                      </div>
+                    <% end %>
+                    <% if edit_card.feature_enabled?("email") && edit_card.email.present? %><span class="card-btn">Email Us</span><% end %>
+                    <% if edit_card.feature_enabled?("maps") && edit_card.safe_maps_url.present? %><span class="card-btn">Google Maps Directions</span><% end %>
+                    <% if edit_card.feature_enabled?("vcf") %><span class="card-btn">Save Contact (.vcf)</span><% end %>
+                    <% if edit_card.address.present? %><div class="address-box"><%= edit_card.address %></div><% end %>
+                    <%= render "consumers/visiting_cards/card_details_sections", card: edit_card, prefix: "tgm" %>
+                  <% else %>
+                    <div class="action-row">
+                      <span class="card-btn dark">Call</span>
+                      <span class="card-btn accent">WhatsApp</span>
+                    </div>
+                    <span class="card-btn">Email Us</span>
+                    <span class="card-btn">Google Maps Directions</span>
+                    <span class="card-btn">Save Contact (.vcf)</span>
+                    <div class="address-box">Main Market Road, City Center</div>
+                  <% end %>
                 </div>
               </div>
               <div class="viral-footer">
@@ -255,13 +358,28 @@
                     <button type="button" class="vc-flip-toggle-btn" data-vc-flip-trigger="tg-modal-frame">↻ Flip Back</button>
                   </div>
                   <div class="card-body-inner">
-                    <div class="action-row">
-                      <span class="card-btn dark">Call</span>
-                      <span class="card-btn accent">WhatsApp</span>
-                    </div>
-                    <span class="card-btn">Email Us</span>
-                    <span class="card-btn">Google Maps Directions</span>
-                    <span class="card-btn">Save Contact (.vcf)</span>
+                    <% if has_existing_card %>
+                      <% flip_show_call = edit_card.feature_enabled?("call") && (edit_card.phone.present? || edit_card.whatsapp.present?) %>
+                      <% if flip_show_call %>
+                        <div class="action-row">
+                          <% if edit_card.phone.present? %><span class="card-btn dark">Call</span><% end %>
+                          <% if edit_card.whatsapp.present? %><span class="card-btn accent">WhatsApp</span><% end %>
+                        </div>
+                      <% end %>
+                      <% if edit_card.feature_enabled?("email") && edit_card.email.present? %><span class="card-btn">Email Us</span><% end %>
+                      <% if edit_card.feature_enabled?("maps") && edit_card.safe_maps_url.present? %><span class="card-btn">Google Maps Directions</span><% end %>
+                      <% if edit_card.feature_enabled?("vcf") %><span class="card-btn">Save Contact (.vcf)</span><% end %>
+                      <% if edit_card.address.present? %><div class="address-box"><%= edit_card.address %></div><% end %>
+                      <%= render "consumers/visiting_cards/card_details_sections", card: edit_card, prefix: "tgmf" %>
+                    <% else %>
+                      <div class="action-row">
+                        <span class="card-btn dark">Call</span>
+                        <span class="card-btn accent">WhatsApp</span>
+                      </div>
+                      <span class="card-btn">Email Us</span>
+                      <span class="card-btn">Google Maps Directions</span>
+                      <span class="card-btn">Save Contact (.vcf)</span>
+                    <% end %>
                   </div>
                 </div>
                 <div class="viral-footer">

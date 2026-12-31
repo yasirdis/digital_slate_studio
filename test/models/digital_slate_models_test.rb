@@ -207,4 +207,76 @@ class DigitalSlateModelsTest < ActiveSupport::TestCase
     assert_not svg_link.valid?
     assert svg_link.errors[:custom_icon].any?
   end
+
+  test "profession showcase themes register distinct layouts and detect all engineering streams" do
+    showcase_ids = %w[
+      aero-renewables medcare-pulse chalkboard-educator
+      oxford-professor apex-closer boardroom-exec nexus-engineer
+    ]
+    layouts = showcase_ids.map do |id|
+      assert VisitingCardThemes.valid?(id), "Expected showcase theme #{id}"
+      cfg = VisitingCardThemes.find(id)
+      assert VisitingCardThemes.showcase?(cfg), "Expected #{id} to be marked showcase"
+      assert_equal "industry_profession", cfg[:category]
+      cfg[:layout]
+    end
+    assert_equal 7, layouts.uniq.size
+    assert_not VisitingCardThemes.showcase?("slate")
+
+    stream_cases = {
+      "software" => { professional_title: "Senior Full-Stack Software Developer", designation: "Staff Engineer" },
+      "mechanical" => { professional_title: "Mechanical Engineer", services: ["SolidWorks CAD", "HVAC"] },
+      "civil" => { professional_title: "Structural Civil Engineer", tagline: "Bridges & Infrastructure" },
+      "electrical" => { professional_title: "Electrical Power Systems Engineer", business_category: "Substation Automation" },
+      "electronics" => { professional_title: "Embedded Electronics & VLSI Engineer", services: ["PCB Design"] },
+      "chemical" => { professional_title: "Chemical Process Engineer", business_category: "Petrochemical Refinery" },
+      "automotive" => { professional_title: "Automotive Powertrain Engineer", tagline: "Electric Vehicle Systems" },
+      "aerospace" => { professional_title: "Aerospace Avionics Engineer", bio: "Satellite propulsion systems" },
+      "general" => { professional_title: "Design Engineer", designation: "Lead Specialist" }
+    }
+
+    stream_cases.each do |expected, attrs|
+      card = VisitingCard.new({ business_name: "Test Eng" }.merge(attrs))
+      assert_equal expected, VisitingCardThemes.detect_engineering_stream(card), "Failed for #{expected}: #{attrs.inspect}"
+    end
+  end
+
+  test "sports broadcast theme registers cleanly and detects all sports disciplines" do
+    assert VisitingCardThemes.valid?("sports-broadcast")
+    cfg = VisitingCardThemes.find("sports-broadcast")
+    assert VisitingCardThemes.showcase?(cfg)
+    assert_equal "showcase_sports", cfg[:layout]
+    assert_equal "industry_profession", cfg[:category]
+    assert_equal 114, VisitingCardThemes.count
+
+    sport_cases = {
+      "cricket" => { designation: "Cricket Coach", tagline: "Batting & Bowling Academy" },
+      "football" => { professional_title: "Professional Footballer", designation: "Striker" },
+      "basketball" => { professional_title: "Basketball Trainer" },
+      "tennis" => { designation: "Tennis Pro", services: ["Private Lessons"] },
+      "badminton" => { business_category: "Badminton Academy" },
+      "physiotherapy" => { designation: "Sports Physiotherapist", bio: "Injury recovery and rehab" },
+      "fitness" => { business_category: "Gym Instructor", tagline: "Strength & Conditioning" },
+      "athletics" => { designation: "Track Athlete", bio: "Marathon runner" },
+      "coaching" => { designation: "Head Coach", business_category: "Sports Academy" },
+      "management" => { designation: "Sports Manager", tagline: "Tournament Event Organizer" },
+      "general" => { business_name: "Victory Arena" }
+    }
+
+    sport_cases.each do |expected, attrs|
+      card = VisitingCard.new({ business_name: "Test Sports" }.merge(attrs))
+      assert_equal expected, VisitingCardThemes.detect_sports_discipline(card), "Failed for #{expected}: #{attrs.inspect}"
+    end
+  end
+
+  test "royal king neon theme registers cleanly as showcase theme" do
+    assert VisitingCardThemes.valid?("royal-king-neon")
+    cfg = VisitingCardThemes.find("royal-king-neon")
+    assert VisitingCardThemes.showcase?(cfg)
+    assert_equal "showcase_royal_king", cfg[:layout]
+    assert_equal "industry_profession", cfg[:category]
+    assert_equal "#07150D", cfg[:primary]
+    assert_equal "#39FF14", cfg[:accent]
+    assert_equal "#8B1E32", cfg[:secondary]
+  end
 end

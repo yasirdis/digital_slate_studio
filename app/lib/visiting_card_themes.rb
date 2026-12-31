@@ -4,15 +4,15 @@
 # Themes control presentation ONLY (layout, typography, surface, motion effects,
 # decorative geometry, palette defaults). User data lives strictly on VisitingCard.
 #
-# Categories (105 unique themes total):
+# Categories (114 unique themes total):
 #   - 3d_interactive       (26 themes)
 #   - modern_professional  (21 themes — includes legacy "emerald" & "minimal")
 #   - creative_artistic    (16 themes)
-#   - industry_profession  (26 themes)
+#   - industry_profession  (35 themes — includes 9 bespoke 3D/broadcast/royal showcase themes)
 #   - simple_traditional   (16 themes — includes original legacy "slate")
 module VisitingCardThemes
   CATEGORIES = {
-    "all" => { label: "All Themes", short: "All", description: "Browse all 105 handcrafted visiting card themes." },
+    "all" => { label: "All Themes", short: "All", description: "Browse all 114 handcrafted visiting card themes." },
     "3d_interactive" => { label: "3D & Interactive", short: "3D & Interactive", description: "3D flip cards, mouse tilt, holographic foil, floating geometry & parallax." },
     "modern_professional" => { label: "Modern & Professional", short: "Modern & Pro", description: "Bento grids, executive profiles, dark mode, minimal & corporate layouts." },
     "creative_artistic" => { label: "Creative & Artistic", short: "Creative", description: "Neon pulses, aurora gradients, brutalist accents & bold display typography." },
@@ -20,11 +20,179 @@ module VisitingCardThemes
     "simple_traditional" => { label: "Simple & Traditional", short: "Simple & Classic", description: "Timeless print-inspired visiting cards, clean contact sheets & original DigitalSlate." }
   }.freeze
 
-  VALID_LAYOUTS = %w[
+  SHOWCASE_LAYOUTS = %w[
+    showcase_aero showcase_medical showcase_teacher showcase_professor
+    showcase_sales showcase_manager showcase_engineer showcase_sports
+    showcase_royal_king
+  ].freeze
+
+  # Dynamic sports disciplines detected from existing VisitingCard text fields
+  # (professional_title, designation, business_category, tagline, bio, services).
+  SPORTS_DISCIPLINES = {
+    "cricket" => {
+      label: "CRICKET",
+      keywords: %w[cricket cricketer batsman bowler wicketkeeper all-rounder ipl]
+    },
+    "football" => {
+      label: "FOOTBALL",
+      keywords: %w[football footballer soccer striker goalkeeper midfielder futsal]
+    },
+    "basketball" => {
+      label: "BASKETBALL",
+      keywords: %w[basketball hoop dunk court cager]
+    },
+    "tennis" => {
+      label: "TENNIS",
+      keywords: ["tennis", "table tennis", "ping pong", "squash", "padel", "racket sport"]
+    },
+    "badminton" => {
+      label: "BADMINTON",
+      keywords: %w[badminton shuttlecock smasher]
+    },
+    "physiotherapy" => {
+      label: "SPORTS PHYSIO",
+      keywords: ["physiotherapist", "physiotherapy", "sports physio", "rehab", "sports rehab", "injury recovery", "physical therapy", "kinesiology"]
+    },
+    "fitness" => {
+      label: "FITNESS PRO",
+      keywords: ["fitness", "gym", "strength", "conditioning", "personal trainer", "gym instructor", "crossfit", "bodybuilding", "calisthenics", "hypertrophy", "powerlifting", "zumba", "pilates"]
+    },
+    "athletics" => {
+      label: "ATHLETICS",
+      keywords: ["athletics", "athlete", "track", "marathon", "runner", "sprinter", "swimming", "swimmer", "cycling", "triathlon", "boxing", "mma", "wrestling", "martial arts", "karate", "taekwondo", "kabaddi", "hockey", "volleyball", "golf"]
+    },
+    "coaching" => {
+      label: "SPORTS COACH",
+      keywords: ["coach", "academy", "trainer", "instructor", "head coach", "sports academy", "training camp", "mentor"]
+    },
+    "management" => {
+      label: "SPORTS MGMT",
+      keywords: ["sports manager", "event organizer", "tournament", "league", "sports management", "team manager", "sports event", "agent", "promoter"]
+    },
+    "general" => {
+      label: "SPORTS PRO",
+      keywords: []
+    }
+  }.freeze
+
+  VALID_LAYOUTS = (%w[
     classic bento split_diagonal floating_glass editorial terminal
     flip_3d sidebar_stripe arch_portrait ticket_stub polaroid
     compact_horizontal spotlight_hero receipt_ledger ribbon_banner layered_stack
-  ].freeze
+  ] + SHOWCASE_LAYOUTS).freeze
+
+  # Dynamic engineering disciplines detected from existing VisitingCard text fields
+  # (professional_title, designation, business_category, tagline, bio, services).
+  ENGINEERING_STREAMS = {
+    "aerospace" => {
+      label: "Aerospace Engineering",
+      code: "AERO // MACH",
+      primary: "#070E22",
+      accent: "#38BDF8",
+      secondary: "#FB923C",
+      keywords: [
+        "aerospace", "aeronautical", "avionics", "aircraft", "aviation",
+        "propulsion", "rocket", "satellite", "spacecraft", "drone", "uav",
+        "aerodynamics", "flight test", "airframe", "astro"
+      ]
+    },
+    "automotive" => {
+      label: "Automotive Engineering",
+      code: "AUTO // DRIVE",
+      primary: "#111113",
+      accent: "#EF4444",
+      secondary: "#CBD5E1",
+      keywords: [
+        "automotive", "automobile", "powertrain", "electric vehicle", "ev engineer",
+        "chassis", "motorsport", "suspension", "vehicle dynamics", "engine design",
+        "mechatronics", "drivetrain", "adas", "hybrid vehicle"
+      ]
+    },
+    "chemical" => {
+      label: "Chemical Engineering",
+      code: "CHEM // PROC",
+      primary: "#0F1B2D",
+      accent: "#14B8A6",
+      secondary: "#38BDF8",
+      keywords: [
+        "chemical", "petrochemical", "refinery", "process engineer", "polymer",
+        "distillation", "metallurgy", "materials science", "material science",
+        "pharmaceutical", "biochemical", "reaction engineering", "catalyst", "formulation"
+      ]
+    },
+    "electronics" => {
+      label: "Electronics & Embedded",
+      code: "ECE // CHIP",
+      primary: "#071A14",
+      accent: "#34D399",
+      secondary: "#FBBF24",
+      keywords: [
+        "electronics", "embedded", "vlsi", "pcb", "iot", "firmware",
+        "microcontroller", "fpga", "semiconductor", "telecom", "telecommunication",
+        "rf engineer", "signal processing", "ece", "microchip", "hardware engineer",
+        "verilog", "asic", "sensor"
+      ]
+    },
+    "electrical" => {
+      label: "Electrical & Power",
+      code: "EEE // GRID",
+      primary: "#0C1A30",
+      accent: "#FACC15",
+      secondary: "#38BDF8",
+      keywords: [
+        "electrical", "power systems", "substation", "switchgear", "transformer",
+        "high voltage", "plc", "scada", "smart grid", "power electronics",
+        "instrumentation", "control systems", "electrification", "mep electrical", "eee"
+      ]
+    },
+    "civil" => {
+      label: "Civil & Structural",
+      code: "CIVIL // CAD",
+      primary: "#1E293B",
+      accent: "#EAB308",
+      secondary: "#38BDF8",
+      keywords: [
+        "civil", "structural", "construction", "geotechnical", "highway",
+        "bridge", "surveying", "surveyor", "infrastructure", "concrete", "bim",
+        "urban planning", "quantity surveyor", "site engineer", "water resources", "geotech"
+      ]
+    },
+    "mechanical" => {
+      label: "Mechanical Engineering",
+      code: "MECH // DYN",
+      primary: "#18181B",
+      accent: "#F59E0B",
+      secondary: "#CBD5E1",
+      keywords: [
+        "mechanical", "mech", "hvac", "thermal", "solidworks", "ansys",
+        "manufacturing", "robotics", "piping", "cnc", "thermodynamics",
+        "hydraulics", "turbine", "production engineer", "industrial engineer", "tool design"
+      ]
+    },
+    "software" => {
+      label: "Software & IT",
+      code: "DEV // SYS",
+      primary: "#0B1120",
+      accent: "#22D3EE",
+      secondary: "#10B981",
+      keywords: [
+        "software", "developer", "full-stack", "fullstack", "frontend", "front-end",
+        "backend", "back-end", "devops", "cloud", "data engineer", "machine learning",
+        "ai engineer", "cybersecurity", "programmer", "coder", "web engineer",
+        "mobile engineer", "sde", "sre", "qa engineer", "it engineer",
+        "information technology", "computer science", "systems engineer",
+        "platform engineer", "kubernetes", "ruby on rails", "python", "golang", "reactjs"
+      ]
+    },
+    "general" => {
+      label: "Engineering",
+      code: "ENG // SPEC",
+      primary: "#0F172A",
+      accent: "#38BDF8",
+      secondary: "#94A3B8",
+      keywords: []
+    }
+  }.freeze
 
   VALID_EFFECTS = %w[
     none tilt_3d holo_foil aurora_drift floating_orbs rotating_ring
@@ -696,8 +864,98 @@ module VisitingCardThemes
     },
 
     # =========================================================================
-    # D. INDUSTRY & PROFESSION-BASED THEMES (26)
+    # D. INDUSTRY & PROFESSION-BASED THEMES (33 — 7 bespoke 3D showcases + 26)
     # =========================================================================
+    {
+      id: "aero-renewables",
+      name: "Aero Renewables 3D",
+      category: "industry_profession",
+      description: "Signature 3D aero glass card with spinning wind turbine, rolling hills backdrop, drifting leaves & tactile push buttons.",
+      primary: "#0F1F18", accent: "#2D9E5F", secondary: "#0D9488",
+      layout: "showcase_aero", effect: "tilt_3d", font: "jakarta", surface: "glass_light",
+      avatar: "rounded", btn: "rounded", pattern: "none", badge: "CLEAN ENERGY", featured: true,
+      keywords: "renewable energy wind turbine solar green clean tech sustainability aero glass 3d engineer climate"
+    },
+    {
+      id: "medcare-pulse",
+      name: "MedCare Clinical 3D",
+      category: "industry_profession",
+      description: "Purpose-built healthcare card with live ECG heartbeat trace, floating medical crest, crisp clinical sheet & patient-ready actions.",
+      primary: "#0C2340", accent: "#0D9488", secondary: "#0369A1",
+      layout: "showcase_medical", effect: "tilt_3d", font: "rounded", surface: "light",
+      avatar: "circle", btn: "pill", pattern: "dots", badge: "HEALTHCARE", featured: true,
+      keywords: "doctor physician surgeon dentist nurse clinic hospital medical healthcare patient care cardiologist pediatrician"
+    },
+    {
+      id: "chalkboard-educator",
+      name: "Scholarly Chalkboard",
+      category: "industry_profession",
+      description: "Warm notebook & chalkboard desk card with animated open book, bookmark ribbon, ruled index cards & friendly educator feel.",
+      primary: "#1E3A34", accent: "#D97706", secondary: "#0F766E",
+      layout: "showcase_teacher", effect: "tilt_3d", font: "classic", surface: "cream",
+      avatar: "rounded", btn: "rounded", pattern: "dots", badge: "EDUCATOR", featured: true,
+      keywords: "teacher tutor school educator classroom instructor coach mentor education learning books"
+    },
+    {
+      id: "oxford-professor",
+      name: "Oxford Monograph",
+      category: "industry_profession",
+      description: "Distinguished academic monograph with antique ivory stock, gilt double border, laurel crest & animated research orbit.",
+      primary: "#4A1525", accent: "#B08D57", secondary: "#7C2D12",
+      layout: "showcase_professor", effect: "tilt_3d", font: "editorial", surface: "cream",
+      avatar: "circle", btn: "outline", pattern: "none", badge: "ACADEMIC", featured: true,
+      keywords: "professor researcher phd lecturer dean scientist university college academic journal monograph scholar"
+    },
+    {
+      id: "apex-closer",
+      name: "Apex Closer Dynamic",
+      category: "industry_profession",
+      description: "High-energy sales & growth card with diagonal momentum slash, rising chart bars, soaring arrow & conversion-first CTAs.",
+      primary: "#0F172A", accent: "#F97316", secondary: "#2563EB",
+      layout: "showcase_sales", effect: "tilt_3d", font: "display", surface: "dark",
+      avatar: "squircle", btn: "rounded", pattern: "diagonal", badge: "SALES PRO", featured: true,
+      keywords: "sales salesperson salesman business development bde account executive closer networking growth revenue realtor"
+    },
+    {
+      id: "boardroom-exec",
+      name: "Boardroom Executive",
+      category: "industry_profession",
+      description: "Authoritative C-suite obsidian dossier with brushed-gold vertical spine, animated geometric prism & minimal leadership polish.",
+      primary: "#0B1120", accent: "#C9A96E", secondary: "#64748B",
+      layout: "showcase_manager", effect: "tilt_3d", font: "serif_lux", surface: "dark",
+      avatar: "sharp", btn: "outline", pattern: "none", badge: "EXECUTIVE", featured: true,
+      keywords: "manager director vp ceo executive leadership operations project product management corporate boss"
+    },
+    {
+      id: "nexus-engineer",
+      name: "Nexus Engineer Blueprint",
+      category: "industry_profession",
+      description: "Adaptive CAD blueprint card that auto-tailors artwork & palette to Software, Mechanical, Civil, Electrical, Electronics, Chemical, Automotive & Aerospace.",
+      primary: "#0F172A", accent: "#38BDF8", secondary: "#F59E0B",
+      layout: "showcase_engineer", effect: "tilt_3d", font: "grotesk", surface: "dark",
+      avatar: "hex", btn: "sharp", pattern: "blueprint", badge: "ENGINEER", featured: true,
+      keywords: "engineer engineering software it mechanical civil electrical electronics embedded vlsi chemical automotive aerospace structural cad blueprint devops"
+    },
+    {
+      id: "sports-broadcast",
+      name: "Sports Broadcast Lime",
+      category: "industry_profession",
+      description: "High-energy obsidian & electric neon-lime broadcast card with pulsing live pill, split stat grid, tabbed highlights, floating 5-slot dock & adaptive sport emblems.",
+      primary: "#0E1012", accent: "#C6FF00", secondary: "#8BA330",
+      layout: "showcase_sports", effect: "none", font: "display", surface: "dark",
+      avatar: "circle", btn: "pill", pattern: "none", badge: "SPORTS PRO", featured: true,
+      keywords: "sports athlete coach cricket football basketball tennis badminton fitness gym trainer instructor academy sports manager physiotherapist event organizer broadcast"
+    },
+    {
+      id: "royal-king-neon",
+      name: "Royal King Neon",
+      category: "industry_profession",
+      description: "Luxury uranium & emerald neon card with blood-red inner border, rotating conic energy beam, particle burst & cinematic 3D Royal King playing-card reveal.",
+      primary: "#07150D", accent: "#39FF14", secondary: "#8B1E32",
+      layout: "showcase_royal_king", effect: "none", font: "jakarta", surface: "dark",
+      avatar: "circle", btn: "rounded", pattern: "grid", badge: "ROYAL NEON", featured: true,
+      keywords: "royal king neon uranium emerald luxury vip executive founder premium playing card 3d flip reveal cinematic blood red crown"
+    },
     {
       id: "dev-terminal",
       name: "Dev Terminal IDE",
@@ -1159,6 +1417,93 @@ module VisitingCardThemes
       BY_ID.key?(id.to_s)
     end
 
+    def showcase?(theme_or_id)
+      theme = theme_or_id.is_a?(Hash) ? theme_or_id : find(theme_or_id)
+      SHOWCASE_LAYOUTS.include?(theme[:layout])
+    end
+
+    def engineering_stream_config(stream_key)
+      key = stream_key.to_s.strip.downcase
+      ENGINEERING_STREAMS[key] || ENGINEERING_STREAMS["general"]
+    end
+
+    # Detects engineering specialization strictly from existing VisitingCard fields.
+    def detect_engineering_stream(card)
+      return "general" unless card
+
+      haystack = [
+        card.try(:professional_title),
+        card.try(:designation),
+        card.try(:business_category),
+        card.try(:tagline),
+        card.try(:bio),
+        Array(card.try(:services_list)).join(" ")
+      ].compact.join(" ").downcase
+
+      return "general" if haystack.blank?
+
+      ENGINEERING_STREAMS.each do |stream_key, cfg|
+        next if stream_key == "general"
+
+        return stream_key if cfg[:keywords].any? { |kw| haystack.match?(/\b#{Regexp.escape(kw)}\b/) }
+      end
+
+      "general"
+    end
+
+    def engineering_streams_payload
+      ENGINEERING_STREAMS.map do |key, cfg|
+        {
+          key: key,
+          label: cfg[:label],
+          code: cfg[:code],
+          primary: cfg[:primary],
+          accent: cfg[:accent],
+          secondary: cfg[:secondary],
+          keywords: cfg[:keywords]
+        }
+      end
+    end
+
+    def sports_discipline_config(discipline_key)
+      key = discipline_key.to_s.strip.downcase
+      SPORTS_DISCIPLINES[key] || SPORTS_DISCIPLINES["general"]
+    end
+
+    # Detects sports discipline strictly from existing VisitingCard text fields.
+    def detect_sports_discipline(card)
+      return "general" unless card
+
+      haystack = [
+        card.try(:professional_title),
+        card.try(:designation),
+        card.try(:business_category),
+        card.try(:tagline),
+        card.try(:bio),
+        Array(card.try(:services_list)).join(" ")
+      ].compact.join(" ").downcase
+
+      return "general" if haystack.blank?
+
+      SPORTS_DISCIPLINES.each do |disc_key, cfg|
+        next if disc_key == "general"
+
+        return disc_key if cfg[:keywords].any? { |kw| haystack.match?(/\b#{Regexp.escape(kw)}\b/) }
+      end
+
+      "general"
+    end
+
+    def sports_disciplines_payload
+      SPORTS_DISCIPLINES.map do |key, cfg|
+        {
+          key: key,
+          label: cfg[:label],
+          keywords: cfg[:keywords]
+        }
+      end
+    end
+
     def by_category(category)
       return ALL if category.blank? || category.to_s == "all"
 
@@ -1210,6 +1555,7 @@ module VisitingCardThemes
           pattern: t[:pattern],
           badge: t[:badge],
           legacy: t[:legacy],
+          showcase: SHOWCASE_LAYOUTS.include?(t[:layout]),
           cssClasses: css_classes(t)
         }
       end

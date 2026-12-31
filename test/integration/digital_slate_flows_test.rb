@@ -283,4 +283,278 @@ class DigitalSlateFlowsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "vc-logo-shape-rectangle"
     assert_includes response.body, "Prism Studio"
   end
+
+  test "profession showcase themes render real data without hardcoded samples or empty sections" do
+    showcase_ids = %w[
+      aero-renewables medcare-pulse chalkboard-educator
+      oxford-professor apex-closer boardroom-exec nexus-engineer
+    ]
+    post login_path, params: { identifier: @owner.email, password: "StrongPassword!1" }
+
+    showcase_ids.each do |theme_id|
+      card = @owner.visiting_cards.create!(
+        business_name: "Real Org #{theme_id}",
+        designation: (theme_id == "nexus-engineer" ? "Mechanical Engineer" : "Lead Specialist"),
+        professional_title: (theme_id == "nexus-engineer" ? "HVAC & Thermal CAD" : nil),
+        theme_preset: theme_id,
+        status: :active,
+        expires_at: 30.days.from_now
+      )
+
+      get public_card_path(card.slug)
+      assert_response :success
+      assert_includes response.body, "vc-id-#{theme_id}"
+      assert_includes response.body, "Real Org #{theme_id}"
+      assert_includes response.body, "ps-public-stage"
+      assert_not_includes response.body, "29K+"
+      assert_not_includes response.body, "Al-Noor Renewables"
+      assert_not_includes response.body, "onclick="
+      assert_includes response.body, "ps-stream-mechanical" if theme_id == "nexus-engineer"
+
+      get preview_visiting_card_path(card)
+      assert_response :success
+      assert_includes response.body, "Mobile View"
+      assert_includes response.body, "Desktop View"
+      assert_not_includes response.body, "Open Editor"
+    end
+  end
+
+  test "changing theme on an existing draft card preserves all existing fields and renders showcase previews" do
+    post login_path, params: { identifier: @owner.email, password: "StrongPassword!1" }
+
+    draft = @owner.visiting_cards.create!(
+      business_name: "CareWell Diagnostics",
+      full_name: "Dr. Meera Nair",
+      tagline: "Preventive Health & Family Care",
+      designation: "Chief Physician",
+      professional_title: "MBBS, MD (Internal Medicine)",
+      bio: "15+ years of compassionate primary care.",
+      about_me: "Dedicated to preventive medicine and patient education.",
+      business_description: "Modern diagnostic lab and outpatient clinic.",
+      business_category: "Healthcare",
+      established_year: 2015,
+      business_hours: "Mon-Sat 9am-7pm",
+      languages: "English, Hindi, Malayalam",
+      services: ["General Consultation", "Cardiac Screening"],
+      products: ["Annual Health Package"],
+      phone: "+91 98765 22222",
+      secondary_phone: "+91 98765 33333",
+      whatsapp: "919876522222",
+      email: "dr.meera@example.com",
+      secondary_email: "appointments@example.com",
+      address: "42 Park Avenue, Kochi",
+      maps_url: "https://maps.google.com/?q=Kochi",
+      business_website: "https://carewell.example",
+      registration_number: "MED-8899",
+      gst_number: "32AABCU9603R1ZM",
+      theme_preset: "slate",
+      status: :draft
+    )
+    draft.social_links.create!(link_kind: :predefined, platform: "linkedin", url: "https://linkedin.com/in/meera-nair")
+
+    # Theme picker for existing card shows real data instead of placeholder address
+    # AND includes consistent showcase hero/backdrop artwork in listing & preview modal.
+    get themes_path(card_id: draft.id)
+    assert_response :success
+    assert_includes response.body, "Change Theme for CareWell Diagnostics"
+    assert_includes response.body, "42 Park Avenue, Kochi"
+    assert_not_includes response.body, "Main Market Road, City Center"
+    assert_includes response.body, "tg-mini-ps-prop"
+    assert_includes response.body, "data-modal-ps-hero=\"showcase_medical\""
+    assert_includes response.body, "data-modal-ps-backdrop=\"showcase_medical\""
+    assert_includes response.body, "ps-prop-turbine"
+
+    # Standalone /themes when logged in lets user apply theme directly to existing card
+    get themes_path
+    assert_response :success
+    assert_includes response.body, "Apply to Card"
+    assert_includes response.body, "CareWell Diagnostics"
+
+    # Applying profession showcase theme and standard theme preserves every single field
+    %w[medcare-pulse aero-renewables chalkboard-educator oxford-professor apex-closer boardroom-exec nexus-engineer bento-noir].each do |new_theme|
+      patch apply_theme_visiting_card_path(draft), params: { theme: new_theme }
+      assert_redirected_to edit_visiting_card_path(draft)
+      draft.reload
+
+      assert_equal new_theme, draft.theme_preset
+      assert draft.draft?
+      assert_equal "CareWell Diagnostics", draft.business_name
+      assert_equal "Dr. Meera Nair", draft.full_name
+      assert_equal "Preventive Health & Family Care", draft.tagline
+      assert_equal "Chief Physician", draft.designation
+      assert_equal "MBBS, MD (Internal Medicine)", draft.professional_title
+      assert_equal "15+ years of compassionate primary care.", draft.bio
+      assert_equal "Dedicated to preventive medicine and patient education.", draft.about_me
+      assert_equal "Modern diagnostic lab and outpatient clinic.", draft.business_description
+      assert_equal "Healthcare", draft.business_category
+      assert_equal 2015, draft.established_year
+      assert_equal "Mon-Sat 9am-7pm", draft.business_hours
+      assert_equal ["General Consultation", "Cardiac Screening"], draft.services_list
+      assert_equal ["Annual Health Package"], draft.products_list
+      assert_equal "42 Park Avenue, Kochi", draft.address
+      assert_equal 1, draft.social_links.count
+
+      follow_redirect!
+      assert_response :success
+      assert_includes response.body, "vc-id-#{new_theme}"
+      assert_includes response.body, "CareWell Diagnostics"
+      assert_includes response.body, "General Consultation"
+      assert_includes response.body, "42 Park Avenue, Kochi"
+      assert_includes response.body, "15+ years of compassionate primary care."
+      assert_includes response.body, "ps-scene" if VisitingCardThemes.showcase?(new_theme)
+    end
+
+    # Invalid theme leaves card unchanged
+    patch apply_theme_visiting_card_path(draft), params: { theme: "invalid-theme" }
+    assert_redirected_to themes_path(card_id: draft.id)
+    assert_equal "bento-noir", draft.reload.theme_preset
+
+    # IDOR prevention: another user cannot change owner's card theme
+    delete logout_path
+    post login_path, params: { identifier: @other.email, password: "StrongPassword!1" }
+    patch apply_theme_visiting_card_path(draft), params: { theme: "medcare-pulse" }
+    assert_response :not_found
+    assert_equal "bento-noir", draft.reload.theme_preset
+  end
+
+  test "sports broadcast theme renders real data consistently in listing, preview, and applied card" do
+    post login_path, params: { identifier: @owner.email, password: "StrongPassword!1" }
+
+    card = @owner.visiting_cards.create!(
+      business_name: "Metro Cricket Academy",
+      full_name: "Coach Vikram Rao",
+      tagline: "High Performance Batting & Bowling",
+      designation: "Head Cricket Coach",
+      bio: "Former first-class player coaching youth squads.",
+      services: ["1-on-1 Batting Drills", "Bowling Biomechanics"],
+      products: ["Summer Camp Pass"],
+      established_year: 2018,
+      business_hours: "Mon-Sun 6am-8pm",
+      phone: "+91 98765 44444",
+      whatsapp: "919876544444",
+      email: "vikram@cricket.example",
+      address: "Stadium Road, Bengaluru",
+      maps_url: "https://maps.google.com/?q=Bengaluru",
+      theme_preset: "slate",
+      status: :draft
+    )
+
+    # Apply sports-broadcast to existing draft card — preserves every field
+    patch apply_theme_visiting_card_path(card), params: { theme: "sports-broadcast" }
+    assert_redirected_to edit_visiting_card_path(card)
+    card.reload
+    assert_equal "sports-broadcast", card.theme_preset
+    assert_equal "Metro Cricket Academy", card.business_name
+    assert_equal "Coach Vikram Rao", card.full_name
+    assert_equal "Head Cricket Coach", card.designation
+    assert_equal ["1-on-1 Batting Drills", "Bowling Biomechanics"], card.services_list
+    assert_equal "Stadium Road, Bengaluru", card.address
+
+    # Theme listing & modal include matching sports emblem & real card data
+    get themes_path(card_id: card.id)
+    assert_response :success
+    assert_includes response.body, "Sports Broadcast Lime"
+    assert_includes response.body, "data-modal-ps-hero=\"showcase_sports\""
+    assert_includes response.body, "data-sport-active=\"cricket\""
+    assert_includes response.body, "Metro Cricket Academy"
+    assert_not_includes response.body, "APEX FITNESS"
+    assert_not_includes response.body, "Arena Complex"
+
+    # Actual public & preview cards render sports broadcast layout with zero fake data
+    card.extend_validity!(days: 30)
+    [public_card_path(card.slug), preview_visiting_card_path(card)].each do |path|
+      get path
+      assert_response :success
+      assert_includes response.body, "sp-card-frame"
+      assert_includes response.body, "LIVE &bull; CRICKET"
+      assert_includes response.body, "Metro Cricket Academy"
+      assert_includes response.body, "1-on-1 Batting Drills"
+      assert_includes response.body, "Stadium Road, Bengaluru"
+      assert_includes response.body, "data-sport-active=\"cricket\""
+      assert_not_includes response.body, "APEX FITNESS"
+      assert_not_includes response.body, "4.9★"
+      assert_not_includes response.body, "onclick="
+    end
+
+    # Sparse card hides empty stat grid / empty optional tabs
+    sparse = @owner.visiting_cards.create!(
+      business_name: "Solo Runner",
+      theme_preset: "sports-broadcast",
+      status: :active,
+      expires_at: 30.days.from_now
+    )
+    get public_card_path(sparse.slug)
+    assert_response :success
+    assert_includes response.body, "Solo Runner"
+    assert_not_includes response.body, "sp-stat-grid"
+  end
+
+  test "royal king neon renders 3D King reveal, real data, and preserves draft fields" do
+    post login_path, params: { identifier: @owner.email, password: "StrongPassword!1" }
+
+    draft = @owner.visiting_cards.create!(
+      business_name: "Crown Advisory",
+      full_name: "Rohan Mehta",
+      tagline: "Strategic Ventures & Private Advisory",
+      designation: "Managing Partner",
+      bio: "Advising founders across technology and infrastructure.",
+      services: ["M&A Strategy", "Board Advisory"],
+      phone: "+91 98765 55555",
+      whatsapp: "919876555555",
+      email: "rohan@crown.example",
+      business_website: "https://crown.example",
+      address: "Nariman Point, Mumbai",
+      maps_url: "https://maps.google.com/?q=Mumbai",
+      theme_preset: "slate",
+      status: :draft
+    )
+
+    patch apply_theme_visiting_card_path(draft), params: { theme: "royal-king-neon" }
+    assert_redirected_to edit_visiting_card_path(draft)
+    draft.reload
+    assert_equal "royal-king-neon", draft.theme_preset
+    assert_equal "Crown Advisory", draft.business_name
+    assert_equal "Rohan Mehta", draft.full_name
+    assert_equal ["M&A Strategy", "Board Advisory"], draft.services_list
+    assert_equal "Nariman Point, Mumbai", draft.address
+
+    get themes_path(card_id: draft.id)
+    assert_response :success
+    assert_includes response.body, "Royal King Neon"
+    assert_includes response.body, "data-modal-ps-hero=\"showcase_royal_king\""
+    assert_includes response.body, "ps-prop-royal-king"
+    assert_not_includes response.body, "Aarav Rathore"
+
+    draft.extend_validity!(days: 30)
+    get public_card_path(draft.slug)
+    assert_response :success
+    assert_includes response.body, "rk-card-front"
+    assert_includes response.body, "rk-card-back"
+    assert_includes response.body, "rk-king-svg"
+    assert_includes response.body, "data-rk-autoplay=\"true\""
+    assert_includes response.body, "Crown Advisory"
+    assert_includes response.body, "M&amp;A Strategy"
+    assert_includes response.body, "Nariman Point, Mumbai"
+    assert_not_includes response.body, "Aarav Rathore"
+    assert_not_includes response.body, "onclick="
+
+    # Editor mode starts revealed so user can edit immediately
+    get edit_visiting_card_path(draft)
+    assert_response :success
+    assert_includes response.body, "data-rk-autoplay=\"false\""
+    assert_includes response.body, "is-revealed"
+    assert_includes response.body, "Crown Advisory"
+
+    # Sparse card hides empty meta strip
+    sparse = @owner.visiting_cards.create!(
+      business_name: "Minimal Royal",
+      theme_preset: "royal-king-neon",
+      status: :active,
+      expires_at: 30.days.from_now
+    )
+    get public_card_path(sparse.slug)
+    assert_response :success
+    assert_includes response.body, "Minimal Royal"
+    assert_not_includes response.body, "rk-meta-list"
+  end
 end

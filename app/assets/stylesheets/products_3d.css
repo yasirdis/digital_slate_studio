@@ -951,7 +951,7 @@
   font-weight: 700;
   letter-spacing: -0.028em;
   line-height: 1.15;
-  color: #FFFFFF;
+  color: #FFFFFF !important;
   margin: 0 0 16px;
 }
 

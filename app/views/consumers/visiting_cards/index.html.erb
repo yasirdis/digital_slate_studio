@@ -60,6 +60,7 @@
 
       <div class="card-actions">
         <%= link_to "Open Card Editor", edit_visiting_card_path(card), class: "ds-btn ds-btn-primary ds-btn-sm" %>
+        <%= link_to "Change Theme", themes_path(card_id: card.id), class: "ds-btn ds-btn-sm" %>
         <%= link_to "Preview Card (₹20/mo)", preview_visiting_card_path(card), class: "ds-btn ds-btn-sm" %>
         <%= link_to "Renew / Pay (₹20)", renew_visiting_card_path(card), class: "ds-btn ds-btn-teal ds-btn-sm" %>
       </div>

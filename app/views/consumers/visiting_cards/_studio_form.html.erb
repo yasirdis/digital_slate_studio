@@ -267,6 +267,15 @@
             <div>
               <div class="fw-bold" id="studio-theme-name" style="font-size:14px;"><%= active_theme[:name] %></div>
               <div class="ds-hint" id="studio-theme-cat"><%= VisitingCardThemes.category_label(active_theme[:category]) %></div>
+              <% if active_theme[:layout] == "showcase_engineer" %>
+                <div class="ds-hint mt-1" style="color:#0369A1;">
+                  Auto-adapts artwork &amp; palette for Software, Mechanical, Civil, Electrical, Electronics, Chemical, Automotive &amp; Aerospace based on your Title, Designation &amp; Services.
+                </div>
+              <% elsif active_theme[:layout] == "showcase_sports" %>
+                <div class="ds-hint mt-1" style="color:#4D7C0F;">
+                  Auto-adapts LIVE badge &amp; emblem for Cricket, Football, Basketball, Tennis, Badminton, Fitness, Physio, Athletics, Coaching &amp; Sports Management based on your Title, Designation &amp; Services.
+                </div>
+              <% end %>
             </div>
           </div>
           <% if card.persisted? %>
@@ -278,7 +287,7 @@
 
         <h2>Quick Theme Presets</h2>
         <div class="preset-row">
-          <% quick_ids = %w[slate emerald minimal holo-prism bento-noir dev-terminal] %>
+          <% quick_ids = %w[slate emerald minimal aero-renewables medcare-pulse chalkboard-educator oxford-professor apex-closer boardroom-exec nexus-engineer sports-broadcast royal-king-neon] %>
           <% quick_ids.each do |preset_key| %>
             <% preset = VisitingCardThemes.find(preset_key) %>
             <button type="button"

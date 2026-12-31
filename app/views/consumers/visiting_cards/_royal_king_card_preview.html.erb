@@ -1,0 +1,451 @@
+<%# Faithful DigitalSlate Royal King Neon Digital Visiting Card Preview
+    Reference: wireframes/new_gital cards frame/royal_king_neon.html
+    Uses ONLY existing VisitingCard fields — zero hardcoded demo data, zero raw user input, zero inline onclick. %>
+<% prefix = local_assigns.fetch(:prefix, "po") %>
+<% is_editor = (prefix == "ed") %>
+<% vcf_url = local_assigns[:vcf_url] %>
+<% show_url = local_assigns.fetch(:card_url) { card.slug.present? ? public_card_url(card.slug) : "#{request.base_url}/c/your-slug" } %>
+<% qr_drawer_id = "#{prefix}-qr-drawer" %>
+<% theme_cfg = local_assigns.fetch(:theme_override) { card.theme_config } %>
+<% theme_classes = VisitingCardThemes.css_classes(theme_cfg) %>
+<% logo_shape = card.respond_to?(:safe_logo_shape) ? card.safe_logo_shape : VisitingCard::DEFAULT_LOGO_SHAPE %>
+
+<% display_title = card.respond_to?(:display_name) ? card.display_name.presence : card.business_name.presence %>
+<% show_prof_info = card.feature_enabled?("professional_information") && (card.designation.present? || card.professional_title.present?) %>
+<% prof_line = [card.designation, card.professional_title].compact_blank.join(" • ") %>
+<% show_company_line = card.respond_to?(:individual?) && card.individual? ? card.business_name.present? && !card.business_name.casecmp?(card.full_name.to_s) : (card.full_name.present? && !card.full_name.casecmp?(card.business_name.to_s)) %>
+<% secondary_identity = (card.respond_to?(:individual?) && card.individual?) ? card.business_name : card.full_name %>
+
+<% has_phone = card.phone.present? %>
+<% has_wa = card.whatsapp.present? %>
+<% has_email = card.email.present? %>
+<% has_maps = card.safe_maps_url.present? %>
+<% safe_web = card.safe_business_website %>
+<% has_web = card.feature_enabled?("business_website") && safe_web.present? %>
+<% show_sec_phone = card.feature_enabled?("secondary_phone") && card.secondary_phone.present? %>
+<% show_sec_email = card.feature_enabled?("secondary_email") && card.secondary_email.present? %>
+<% show_call_row = card.feature_enabled?("call") && (is_editor || has_phone || has_wa) %>
+<% show_email_btn = card.feature_enabled?("email") && (is_editor || has_email) %>
+<% show_maps_btn = card.feature_enabled?("maps") && (is_editor || has_maps) %>
+<% show_vcf_btn = card.feature_enabled?("vcf") %>
+<% show_qr_btn = card.feature_enabled?("qr") %>
+
+<% phone_href = has_phone ? "tel:#{card.phone.to_s.gsub(/\s+/, '')}" : "#" %>
+<% wa_href = has_wa ? "https://wa.me/#{card.whatsapp.to_s.gsub(/\D/, '')}" : "#" %>
+<% email_href = has_email ? "mailto:#{card.email}" : "#" %>
+<% maps_href = card.safe_maps_url || "#" %>
+
+<% show_biz_cat = card.feature_enabled?("business_category") && card.business_category.present? %>
+<% show_est_year = card.feature_enabled?("established_year") && card.established_year.present? %>
+<% show_hours = card.feature_enabled?("business_hours") && card.business_hours.present? %>
+<% show_meta_chips = show_biz_cat || show_est_year || show_hours %>
+<% services = card.services_list %>
+<% products = card.products_list %>
+<% langs = card.languages_list %>
+<% show_services = card.feature_enabled?("services") && services.any? %>
+<% show_products = card.feature_enabled?("products") && products.any? %>
+<% show_langs = card.feature_enabled?("languages") && langs.any? %>
+<% show_bio = card.feature_enabled?("bio") && card.bio.present? %>
+<% show_about = card.feature_enabled?("about_me") && card.about_me.present? %>
+<% show_biz_desc = card.feature_enabled?("business_description") && card.business_description.present? %>
+<% show_reg = card.feature_enabled?("registration_details") && (card.registration_number.present? || card.gst_number.present?) %>
+<% active_links = card.active_social_links %>
+<% use_fixed_bar = card.feature_enabled?("fixed_bottom_social_bar") %>
+<% show_socials = card.feature_enabled?("social_links") && !use_fixed_bar && active_links.any? %>
+<% fixed_social_links = active_links.first(VisitingCard::MAX_FIXED_SOCIAL_LINKS) %>
+<% show_fixed_bar = card.feature_enabled?("social_links") && use_fixed_bar && fixed_social_links.any? %>
+
+<% show_meta_strip = (has_phone && card.feature_enabled?("call")) || (has_email && card.feature_enabled?("email")) || has_web || card.address.present? %>
+
+<div class="rk-wrap <%= 'is-editor-embed' if is_editor %>"
+     data-rk-root
+     data-rk-autoplay="<%= is_editor ? 'false' : 'true' %>">
+
+  <%# Lightweight HTML5 Canvas for Uranium-Green & Blood-Red flip sparks %>
+  <% unless is_editor %>
+    <canvas class="rk-particle-canvas" data-rk-canvas aria-hidden="true"></canvas>
+  <% end %>
+
+  <%# Subtle Top Controls (Skip Intro / Replay Reveal) %>
+  <div class="rk-stage-controls">
+    <button type="button" class="rk-ctrl-btn <%= 'hidden' if is_editor %>" data-rk-skip>Skip Intro</button>
+    <button type="button" class="rk-ctrl-btn <%= 'hidden' unless is_editor %>" data-rk-replay>Replay Reveal</button>
+  </div>
+
+  <div class="rk-scene">
+    <div class="preview-frame rk-frame <%= theme_classes %> vc-logo-shape-<%= logo_shape %>"
+         id="<%= prefix %>-preview-card"
+         data-theme-id="<%= theme_cfg[:id] %>"
+         data-theme-effect="<%= theme_cfg[:effect] %>"
+         data-theme-layout="<%= theme_cfg[:layout] %>"
+         data-logo-shape="<%= logo_shape %>"
+         style="--card-primary: <%= card.safe_primary_color %>; --card-accent: <%= card.safe_accent_color %>; --card-secondary: <%= card.safe_secondary_color %>;">
+
+      <%# Desktop Browser Chrome Bar (shown automatically in Desktop View) %>
+      <div class="desktop-browser-bar rk-browser-bar">
+        <div class="browser-dots">
+          <span class="browser-dot" style="background:#8B1E32;"></span>
+          <span class="browser-dot" style="background:#0B8F45;"></span>
+          <span class="browser-dot" style="background:#39FF14;"></span>
+        </div>
+        <div class="browser-url rk-url-pill"><%= show_url.sub(%r{\Ahttps?://}, "") %></div>
+        <div class="rk-browser-spacer" aria-hidden="true"></div>
+      </div>
+
+      <div class="rk-card-3d <%= 'is-revealed' if is_editor %>" data-rk-card-3d>
+        <%# ===============================================================
+            FRONT FACE: LUXURY ROYAL KING PLAYING CARD
+            =============================================================== %>
+        <section class="rk-card-face rk-card-front" aria-label="Royal King Opening Card">
+          <%= render "consumers/visiting_cards/showcase_artwork",
+                     layout: "showcase_royal_king",
+                     slot: :card_front,
+                     uid: "#{prefix}-rk-front" %>
+
+          <div class="rk-king-status">
+            <span class="rk-king-status-dot" aria-hidden="true"></span>
+            <span>Identity Unlocking...</span>
+          </div>
+        </section>
+
+        <%# ===============================================================
+            BACK FACE: DIGITAL VISITING CARD
+            =============================================================== %>
+        <section class="rk-card-face rk-card-back card-screen" aria-label="Digital Visiting Card">
+          <div class="rk-card-inner">
+            <div class="rk-reveal-sweep" aria-hidden="true"></div>
+            <span class="rk-corner-tick tl" aria-hidden="true"></span>
+            <span class="rk-corner-tick tr" aria-hidden="true"></span>
+            <span class="rk-corner-tick bl" aria-hidden="true"></span>
+            <span class="rk-corner-tick br" aria-hidden="true"></span>
+
+            <div class="rk-content-grid">
+              <%# Primary Identity Column %>
+              <div class="rk-col-identity">
+                <header class="card-hero rk-profile-header">
+                  <div class="rk-avatar-ring">
+                    <div class="rk-avatar-inner">
+                      <%= render "consumers/visiting_cards/identity_media", card: card, prefix: prefix %>
+                    </div>
+                  </div>
+
+                  <div class="rk-verified-badge" id="<%= prefix %>-theme-chip">
+                    <span class="rk-diamond-dot" aria-hidden="true"></span>
+                    <span id="<%= prefix %>-theme-chip-text">Verified Digital Identity</span>
+                    <span class="rk-diamond-dot" aria-hidden="true"></span>
+                  </div>
+
+                  <h3 class="shop-name rk-full-name" id="<%= prefix %>-name"><%= display_title || "Business Name" %></h3>
+                  <p class="shop-prof-line rk-designation <%= 'hidden' unless show_prof_info %>" id="<%= prefix %>-prof-line"><%= prof_line %></p>
+                  <p class="shop-rep-name rk-company <%= 'hidden' unless show_company_line %>" id="<%= prefix %>-rep-name"><%= secondary_identity %></p>
+                  <p class="shop-tagline rk-tagline <%= 'hidden' if !is_editor && card.tagline.blank? %>" id="<%= prefix %>-tagline"><%= card.tagline %></p>
+                </header>
+
+                <div class="rk-divider" aria-hidden="true">
+                  <span class="rk-diamond-dot"></span>
+                </div>
+
+                <% if show_meta_strip %>
+                  <div class="rk-meta-list" aria-label="Contact Details">
+                    <% if has_phone && card.feature_enabled?("call") %>
+                      <div class="rk-meta-item">
+                        <svg class="rk-meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                        <span class="rk-meta-text"><%= card.phone %></span>
+                      </div>
+                    <% end %>
+                    <% if has_email && card.feature_enabled?("email") %>
+                      <div class="rk-meta-item">
+                        <svg class="rk-meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="2" y="4" width="20" height="16" rx="2"/>
+                          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                        </svg>
+                        <span class="rk-meta-text"><%= card.email %></span>
+                      </div>
+                    <% end %>
+                    <% if has_web %>
+                      <div class="rk-meta-item">
+                        <svg class="rk-meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10"/>
+                          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                          <path d="M2 12h20"/>
+                        </svg>
+                        <span class="rk-meta-text"><%= safe_web.sub(%r{\Ahttps?://}, "") %></span>
+                      </div>
+                    <% end %>
+                    <div class="rk-meta-item <%= 'hidden' if card.address.blank? %>" id="<%= prefix %>-address">
+                      <svg class="rk-meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                      </svg>
+                      <span class="rk-meta-text"><%= card.address %></span>
+                    </div>
+                  </div>
+                <% elsif is_editor %>
+                  <div class="rk-meta-list hidden" id="<%= prefix %>-address"></div>
+                <% end %>
+
+                <% if is_editor || show_meta_chips %>
+                  <div class="ds-meta-chips rk-meta-chips <%= 'hidden' unless show_meta_chips %>" id="<%= prefix %>-block-meta-chips">
+                    <% if show_biz_cat || is_editor %>
+                      <span class="ds-meta-chip rk-meta-chip <%= 'hidden' unless show_biz_cat %>" id="<%= prefix %>-chip-category"><%= card.business_category %></span>
+                    <% end %>
+                    <% if show_est_year || is_editor %>
+                      <span class="ds-meta-chip rk-meta-chip <%= 'hidden' unless show_est_year %>" id="<%= prefix %>-chip-year">Est. <%= card.established_year %></span>
+                    <% end %>
+                    <% if show_hours || is_editor %>
+                      <span class="ds-meta-chip rk-meta-chip <%= 'hidden' unless show_hours %>" id="<%= prefix %>-chip-hours"><%= card.business_hours %></span>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+
+              <%# Actions & Extended Details Column %>
+              <div class="rk-col-actions">
+                <%# Highlighted Primary Save Contact CTA %>
+                <% if is_editor || show_vcf_btn %>
+                  <div class="rk-actions-primary <%= 'hidden' unless show_vcf_btn %>" id="<%= prefix %>-block-vcf">
+                    <% if vcf_url.present? %>
+                      <%= link_to vcf_url, class: "rk-action-btn rk-cta-save card-btn" do %>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                          <polyline points="17 21 17 13 7 13 7 21"/>
+                          <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        <span>Save Contact (.vcf)</span>
+                      <% end %>
+                    <% else %>
+                      <span class="rk-action-btn rk-cta-save card-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                          <polyline points="17 21 17 13 7 13 7 21"/>
+                          <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        <span>Save Contact (.vcf)</span>
+                      </span>
+                    <% end %>
+                  </div>
+                <% end %>
+
+                <%# Secondary 2-Column Action Grid %>
+                <div class="rk-actions-grid">
+                  <div class="rk-call-pair <%= 'hidden' unless show_call_row %>" id="<%= prefix %>-block-call">
+                    <a class="rk-action-btn card-btn <%= 'hidden' if !is_editor && !has_phone %>" id="<%= prefix %>-btn-call" href="<%= phone_href %>">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                      </svg>
+                      <span>Call</span>
+                    </a>
+
+                    <a class="rk-action-btn card-btn <%= 'hidden' if !is_editor && !has_wa %>" id="<%= prefix %>-btn-wa" href="<%= wa_href %>" target="_blank" rel="noopener noreferrer">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                      </svg>
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
+
+                  <a class="rk-action-btn card-btn <%= 'hidden' unless show_email_btn %>" id="<%= prefix %>-block-email" href="<%= email_href %>">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2" y="4" width="20" height="16" rx="2"/>
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                    </svg>
+                    <span>Email</span>
+                  </a>
+
+                  <% if is_editor || has_web %>
+                    <a class="rk-action-btn card-btn <%= 'hidden' unless has_web %>" id="<%= prefix %>-block-website" href="<%= safe_web || '#' %>" target="_blank" rel="noopener noreferrer">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/>
+                        <line x1="10" y1="14" x2="21" y2="3"/>
+                      </svg>
+                      <span>Visit Website</span>
+                    </a>
+                  <% end %>
+
+                  <button type="button" class="rk-action-btn card-btn" data-copy-text="<%= show_url %>">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="18" cy="5" r="3"/>
+                      <circle cx="6" cy="12" r="3"/>
+                      <circle cx="18" cy="19" r="3"/>
+                      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                    </svg>
+                    <span>Share Card</span>
+                  </button>
+
+                  <a class="rk-action-btn card-btn <%= 'hidden' unless show_maps_btn %>" id="<%= prefix %>-block-maps" href="<%= maps_href %>" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                      <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    <span>View Location</span>
+                  </a>
+
+                  <% if is_editor || show_sec_phone %>
+                    <a class="rk-action-btn card-btn rk-span-full <%= 'hidden' unless show_sec_phone %>"
+                       id="<%= prefix %>-block-secondary-phone"
+                       href="<%= card.secondary_phone.present? ? "tel:#{card.secondary_phone.to_s.gsub(/\s+/, '')}" : '#' %>">
+                      Alt Phone: <%= card.secondary_phone %>
+                    </a>
+                  <% end %>
+
+                  <% if is_editor || show_sec_email %>
+                    <a class="rk-action-btn card-btn rk-span-full <%= 'hidden' unless show_sec_email %>"
+                       id="<%= prefix %>-block-secondary-email"
+                       href="<%= card.secondary_email.present? ? "mailto:#{card.secondary_email}" : '#' %>">
+                      Alt Email: <%= card.secondary_email %>
+                    </a>
+                  <% end %>
+
+                  <button type="button" class="rk-action-btn card-btn rk-span-full <%= 'hidden' unless show_qr_btn %>" id="<%= prefix %>-block-qr" data-qr-toggle="<%= qr_drawer_id %>">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><rect x="18" y="18" width="3" height="3"/>
+                    </svg>
+                    <span>Show QR Code</span>
+                  </button>
+                </div>
+
+                <%# Inline QR Code Drawer (Offline Safe SVG) %>
+                <div class="qr-drawer rk-qr-drawer" id="<%= qr_drawer_id %>">
+                  <div class="fw-bold mb-2" style="font-size:12px;color:#07150D;">Scan to open <%= display_title || "visiting card" %></div>
+                  <svg width="132" height="132" viewBox="0 0 132 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code Preview" style="background:#FFFFFF;border:2px solid #0B8F45;border-radius:10px;padding:4px;">
+                    <rect x="8" y="8" width="34" height="34" rx="4" fill="#07150D"/>
+                    <rect x="14" y="14" width="22" height="22" rx="2" fill="#FFFFFF"/>
+                    <rect x="19" y="19" width="12" height="12" rx="1" fill="#0B8F45"/>
+                    <rect x="90" y="8" width="34" height="34" rx="4" fill="#07150D"/>
+                    <rect x="96" y="14" width="22" height="22" rx="2" fill="#FFFFFF"/>
+                    <rect x="101" y="19" width="12" height="12" rx="1" fill="#0B8F45"/>
+                    <rect x="8" y="90" width="34" height="34" rx="4" fill="#07150D"/>
+                    <rect x="14" y="96" width="22" height="22" rx="2" fill="#FFFFFF"/>
+                    <rect x="19" y="101" width="12" height="12" rx="1" fill="#0B8F45"/>
+                    <rect x="50" y="10" width="8" height="8" fill="#07150D"/>
+                    <rect x="64" y="10" width="8" height="8" fill="#8B1E32"/>
+                    <rect x="76" y="10" width="8" height="8" fill="#07150D"/>
+                    <rect x="50" y="24" width="8" height="8" fill="#07150D"/>
+                    <rect x="70" y="24" width="8" height="8" fill="#0B8F45"/>
+                    <rect x="10" y="50" width="8" height="8" fill="#07150D"/>
+                    <rect x="24" y="50" width="8" height="8" fill="#07150D"/>
+                    <rect x="38" y="50" width="8" height="8" fill="#0B8F45"/>
+                    <rect x="54" y="50" width="24" height="24" rx="4" fill="#07150D"/>
+                    <rect x="60" y="56" width="12" height="12" rx="2" fill="#39FF14"/>
+                    <rect x="86" y="50" width="8" height="8" fill="#07150D"/>
+                    <rect x="100" y="50" width="8" height="8" fill="#07150D"/>
+                    <rect x="114" y="50" width="8" height="8" fill="#0B8F45"/>
+                    <rect x="10" y="66" width="8" height="8" fill="#07150D"/>
+                    <rect x="30" y="66" width="8" height="8" fill="#07150D"/>
+                    <rect x="92" y="66" width="8" height="8" fill="#07150D"/>
+                    <rect x="114" y="66" width="8" height="8" fill="#07150D"/>
+                    <rect x="50" y="86" width="8" height="8" fill="#0B8F45"/>
+                    <rect x="64" y="86" width="8" height="8" fill="#07150D"/>
+                    <rect x="82" y="86" width="8" height="8" fill="#07150D"/>
+                    <rect x="98" y="86" width="8" height="8" fill="#8B1E32"/>
+                    <rect x="114" y="86" width="8" height="8" fill="#07150D"/>
+                    <rect x="50" y="100" width="8" height="8" fill="#07150D"/>
+                    <rect x="70" y="100" width="8" height="8" fill="#07150D"/>
+                    <rect x="90" y="100" width="8" height="8" fill="#0B8F45"/>
+                    <rect x="108" y="100" width="8" height="8" fill="#07150D"/>
+                    <rect x="56" y="114" width="8" height="8" fill="#07150D"/>
+                    <rect x="76" y="114" width="8" height="8" fill="#07150D"/>
+                    <rect x="98" y="114" width="8" height="8" fill="#07150D"/>
+                    <rect x="114" y="114" width="8" height="8" fill="#07150D"/>
+                  </svg>
+                  <div class="slug-link d-block mt-2" style="color:#07150D;"><%= show_url.sub(%r{\Ahttps?://}, "") %></div>
+                  <button type="button" class="ds-btn ds-btn-sm mt-2" data-copy-text="<%= show_url %>">Copy Card Link</button>
+                </div>
+
+                <%# Extended Card Details (only shown when populated & enabled) %>
+                <% if is_editor || show_bio %>
+                  <div class="ds-info-card rk-info-box <%= 'hidden' unless show_bio %>" id="<%= prefix %>-block-bio">
+                    <div class="ds-info-card-title rk-info-title">Bio</div>
+                    <p class="ds-info-card-text rk-info-text" id="<%= prefix %>-text-bio"><%= card.bio %></p>
+                  </div>
+                <% end %>
+
+                <% if is_editor || show_about %>
+                  <div class="ds-info-card rk-info-box <%= 'hidden' unless show_about %>" id="<%= prefix %>-block-about-me">
+                    <div class="ds-info-card-title rk-info-title">About</div>
+                    <p class="ds-info-card-text rk-info-text" id="<%= prefix %>-text-about-me"><%= card.about_me %></p>
+                  </div>
+                <% end %>
+
+                <% if is_editor || show_biz_desc %>
+                  <div class="ds-info-card rk-info-box <%= 'hidden' unless show_biz_desc %>" id="<%= prefix %>-block-biz-desc">
+                    <div class="ds-info-card-title rk-info-title">Organization</div>
+                    <p class="ds-info-card-text rk-info-text" id="<%= prefix %>-text-biz-desc"><%= card.business_description %></p>
+                  </div>
+                <% end %>
+
+                <% if is_editor || show_services %>
+                  <div class="ds-info-card rk-info-box <%= 'hidden' unless show_services %>" id="<%= prefix %>-block-services">
+                    <div class="ds-info-card-title rk-info-title">Services</div>
+                    <div class="ds-tag-list rk-tag-list" id="<%= prefix %>-list-services">
+                      <% services.each do |item| %>
+                        <span class="ds-tag-chip"><%= item %></span>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
+
+                <% if is_editor || show_products %>
+                  <div class="ds-info-card rk-info-box <%= 'hidden' unless show_products %>" id="<%= prefix %>-block-products">
+                    <div class="ds-info-card-title rk-info-title">Products</div>
+                    <div class="ds-tag-list rk-tag-list" id="<%= prefix %>-list-products">
+                      <% products.each do |item| %>
+                        <span class="ds-tag-chip accent"><%= item %></span>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
+
+                <% if is_editor || show_langs %>
+                  <div class="ds-info-card rk-info-box <%= 'hidden' unless show_langs %>" id="<%= prefix %>-block-languages">
+                    <div class="ds-info-card-title rk-info-title">Languages</div>
+                    <div class="ds-tag-list rk-tag-list" id="<%= prefix %>-list-languages">
+                      <% langs.each do |lang| %>
+                        <span class="ds-tag-chip"><%= lang %></span>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
+
+                <% if is_editor || show_socials %>
+                  <div class="ds-card-social-section rk-social-section <%= 'hidden' unless show_socials %>" id="<%= prefix %>-block-social-links">
+                    <%= render "consumers/visiting_cards/social_icons", links: active_links, row_id: "#{prefix}-social-row", icon_size: 17 %>
+                  </div>
+                <% end %>
+
+                <% if is_editor || show_reg %>
+                  <div class="ds-reg-strip rk-reg-strip <%= 'hidden' unless show_reg %>" id="<%= prefix %>-block-registration">
+                    <span class="<%= 'hidden' if card.registration_number.blank? %>" id="<%= prefix %>-text-reg">Reg: <%= card.registration_number %></span>
+                    <span class="<%= 'hidden' if card.gst_number.blank? %>" id="<%= prefix %>-text-gst">GST: <%= card.gst_number %></span>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+
+            <%# Optional Fixed Bottom Social Bar %>
+            <% if is_editor || show_fixed_bar %>
+              <nav class="ds-fixed-social-bar rk-fixed-social-bar <%= 'hidden' unless show_fixed_bar %>" id="<%= prefix %>-fixed-social-bar" aria-label="Social media links">
+                <%= render "consumers/visiting_cards/social_icons",
+                           links: fixed_social_links,
+                           limit: VisitingCard::MAX_FIXED_SOCIAL_LINKS,
+                           row_id: "#{prefix}-fixed-social-row",
+                           icon_size: 18 %>
+              </nav>
+            <% end %>
+
+            <%# Approved DigitalSlate Viral Footer Attribution %>
+            <footer class="viral-footer rk-footer <%= 'hidden' unless card.feature_enabled?('footer') %>" id="<%= prefix %>-block-footer">
+              <span class="rk-footer-dot" aria-hidden="true"></span>
+              <%= render "shared/logo", variant: :icon, size: 15 %>
+              <span>Made with <strong>DigitalSlate</strong> &mdash; ₹20/mo</span>
+            </footer>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

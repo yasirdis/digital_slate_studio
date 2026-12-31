@@ -64,6 +64,206 @@ function initThemeLibrary() {
     });
   });
 
+  // 3b. Live Engineering Stream Auto-Detection (Studio Editor, zero DB fields needed)
+  const engDataEl = document.getElementById("ed-eng-streams-data");
+  const engStudio = document.getElementById("card-studio-form");
+  if (engDataEl && engStudio && !engStudio.dataset.vcEngStreamBound) {
+    engStudio.dataset.vcEngStreamBound = "true";
+    let streams = [];
+    try {
+      streams = JSON.parse(engDataEl.getAttribute("data-streams") || "[]");
+    } catch (e) {
+      streams = [];
+    }
+    const generalStream = streams.find(function (s) { return s.key === "general"; }) || { key: "general", label: "Engineering", code: "ENG // SPEC", primary: "#0F172A", accent: "#38BDF8", secondary: "#94A3B8" };
+    const streamKeys = streams.map(function (s) { return s.key; });
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function detectStream() {
+      const ids = [
+        "visiting_card_professional_title",
+        "visiting_card_designation",
+        "visiting_card_business_category",
+        "visiting_card_tagline",
+        "visiting_card_bio"
+      ];
+      const parts = ids.map(function (id) {
+        const el = document.getElementById(id);
+        return el ? el.value : "";
+      });
+      const srvList = document.getElementById("services-tags-list");
+      if (srvList) {
+        srvList.querySelectorAll('input[type="hidden"]').forEach(function (inp) {
+          parts.push(inp.value || "");
+        });
+      }
+      const haystack = parts.join(" ").toLowerCase();
+      if (!haystack.trim()) return generalStream;
+
+      for (let i = 0; i < streams.length; i++) {
+        const st = streams[i];
+        if (st.key === "general" || !Array.isArray(st.keywords)) continue;
+        for (let j = 0; j < st.keywords.length; j++) {
+          const rx = new RegExp("\\b" + escapeRegex(st.keywords[j]) + "\\b", "i");
+          if (rx.test(haystack)) return st;
+        }
+      }
+      return generalStream;
+    }
+
+    function syncEngStream() {
+      const frame = document.getElementById("ed-preview-card");
+      if (!frame || frame.getAttribute("data-theme-layout") !== "showcase_engineer") return;
+      const st = detectStream();
+      const scene = frame.closest("[data-ps-scene]");
+      const propWrap = scene ? scene.querySelector(".ps-eng-prop-wrap") : null;
+      const codeEl = document.getElementById("ed-eng-stream-code");
+      const labelEl = document.getElementById("ed-eng-stream-label");
+      const chipText = document.getElementById("ed-theme-chip-text");
+
+      streamKeys.forEach(function (k) {
+        frame.classList.remove("ps-stream-" + k);
+        if (scene) scene.classList.remove("ps-stream-" + k);
+      });
+      frame.classList.add("ps-stream-" + st.key);
+      frame.setAttribute("data-eng-stream", st.key);
+      if (scene) {
+        scene.classList.add("ps-stream-" + st.key);
+        scene.setAttribute("data-eng-stream", st.key);
+      }
+      if (propWrap) propWrap.setAttribute("data-eng-active", st.key);
+      if (codeEl) codeEl.textContent = st.code;
+      if (labelEl) labelEl.textContent = st.label;
+      if (chipText) chipText.textContent = st.label;
+    }
+
+    ["visiting_card_professional_title", "visiting_card_designation", "visiting_card_business_category", "visiting_card_tagline", "visiting_card_bio"].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", syncEngStream);
+        el.addEventListener("change", syncEngStream);
+      }
+    });
+    const srvContainer = document.getElementById("services-tags-list");
+    if (srvContainer && "MutationObserver" in window) {
+      new MutationObserver(syncEngStream).observe(srvContainer, { childList: true, subtree: true });
+    }
+    syncEngStream();
+  }
+
+  // 3c. Sports Broadcast Segmented Tabs & Floating Dock Quick Switch (zero inline onclick)
+  document.querySelectorAll("[data-sp-tab]").forEach(function (btn) {
+    if (btn.dataset.spTabBound) return;
+    btn.dataset.spTabBound = "true";
+    btn.addEventListener("click", function () {
+      const cardRoot = btn.closest(".sp-card-frame");
+      const tabName = btn.getAttribute("data-sp-tab");
+      if (!cardRoot || !tabName) return;
+
+      cardRoot.querySelectorAll("[data-sp-tab]").forEach(function (p) {
+        const isAct = (p.getAttribute("data-sp-tab") === tabName);
+        p.classList.toggle("active", isAct);
+        p.setAttribute("aria-selected", isAct ? "true" : "false");
+      });
+      cardRoot.querySelectorAll("[data-sp-panel]").forEach(function (panel) {
+        panel.classList.toggle("active", panel.getAttribute("data-sp-panel") === tabName);
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-sp-dock-tab]").forEach(function (btn) {
+    if (btn.dataset.spDockBound) return;
+    btn.dataset.spDockBound = "true";
+    btn.addEventListener("click", function () {
+      const scopeId = btn.getAttribute("data-sp-scope");
+      const tabName = btn.getAttribute("data-sp-dock-tab");
+      const cardRoot = scopeId ? document.getElementById(scopeId) : btn.closest(".sp-card-frame");
+      if (!cardRoot || !tabName) return;
+      const targetTab = cardRoot.querySelector('[data-sp-tab="' + tabName + '"]');
+      if (targetTab) {
+        targetTab.click();
+        targetTab.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "nearest" });
+      }
+    });
+  });
+
+  // 3d. Live Sports Discipline Auto-Detection (Studio Editor, zero DB fields needed)
+  const spDataEl = document.getElementById("ed-sports-data");
+  const spStudio = document.getElementById("card-studio-form");
+  if (spDataEl && spStudio && !spStudio.dataset.vcSportBound) {
+    spStudio.dataset.vcSportBound = "true";
+    let disciplines = [];
+    try {
+      disciplines = JSON.parse(spDataEl.getAttribute("data-disciplines") || "[]");
+    } catch (e) {
+      disciplines = [];
+    }
+    const defaultSport = disciplines.find(function (d) { return d.key === "general"; }) || { key: "general", label: "SPORTS PRO" };
+
+    function escapeSportRx(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function detectSport() {
+      const ids = [
+        "visiting_card_professional_title",
+        "visiting_card_designation",
+        "visiting_card_business_category",
+        "visiting_card_tagline",
+        "visiting_card_bio"
+      ];
+      const parts = ids.map(function (id) {
+        const el = document.getElementById(id);
+        return el ? el.value : "";
+      });
+      const srvList = document.getElementById("services-tags-list");
+      if (srvList) {
+        srvList.querySelectorAll('input[type="hidden"]').forEach(function (inp) {
+          parts.push(inp.value || "");
+        });
+      }
+      const haystack = parts.join(" ").toLowerCase();
+      if (!haystack.trim()) return defaultSport;
+
+      for (let i = 0; i < disciplines.length; i++) {
+        const d = disciplines[i];
+        if (d.key === "general" || !Array.isArray(d.keywords)) continue;
+        for (let j = 0; j < d.keywords.length; j++) {
+          const rx = new RegExp("\\b" + escapeSportRx(d.keywords[j]) + "\\b", "i");
+          if (rx.test(haystack)) return d;
+        }
+      }
+      return defaultSport;
+    }
+
+    function syncSportDiscipline() {
+      const frame = document.getElementById("ed-preview-card");
+      if (!frame || frame.getAttribute("data-theme-layout") !== "showcase_sports") return;
+      const d = detectSport();
+      const propWrap = frame.querySelector(".ps-sport-prop-wrap");
+      const chipText = document.getElementById("ed-theme-chip-text");
+      if (propWrap) propWrap.setAttribute("data-sport-active", d.key);
+      if (chipText) chipText.textContent = "LIVE • " + d.label;
+      frame.setAttribute("data-sport-discipline", d.key);
+    }
+
+    ["visiting_card_professional_title", "visiting_card_designation", "visiting_card_business_category", "visiting_card_tagline", "visiting_card_bio"].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", syncSportDiscipline);
+        el.addEventListener("change", syncSportDiscipline);
+      }
+    });
+    const spSrvContainer = document.getElementById("services-tags-list");
+    if (spSrvContainer && "MutationObserver" in window) {
+      new MutationObserver(syncSportDiscipline).observe(spSrvContainer, { childList: true, subtree: true });
+    }
+    syncSportDiscipline();
+  }
+
   // 4. Theme Picker Gallery Controller
   const root = document.getElementById("theme-library-root");
   if (!root || root.dataset.vcLibraryBound) return;
@@ -92,6 +292,9 @@ function initThemeLibrary() {
   const continueBtn = document.getElementById("tg-continue-btn");
   const useThemeLink = document.getElementById("tg-use-theme-link");
   const applyEditLink = document.getElementById("tg-apply-edit-link");
+  const applyThemeForm = document.getElementById("tg-apply-theme-form");
+  const applyThemeInput = document.getElementById("tg-apply-theme-input");
+  const targetCardSelect = document.getElementById("tg-target-card-select");
 
   // Modal elements
   const modal = document.getElementById("tg-preview-modal");
@@ -218,6 +421,9 @@ function initThemeLibrary() {
     if (applyEditLink) {
       applyEditLink.href = applyEditLink.dataset.baseUrl + "?theme=" + encodeURIComponent(id);
     }
+    if (applyThemeInput) {
+      applyThemeInput.value = id;
+    }
 
     syncThemeIntoStudio(theme);
 
@@ -237,11 +443,24 @@ function initThemeLibrary() {
     if (!theme || !modal || !modalFrame) return;
     modalThemeId = id;
 
-    modalFrame.className = "preview-frame " + theme.cssClasses;
+    const isShowcase = Boolean(theme.showcase);
+    modalFrame.className = "preview-frame " + theme.cssClasses + (isShowcase ? " has-ps-prop" : "");
     modalFrame.classList.remove("is-flipped");
     modalFrame.style.setProperty("--card-primary", theme.primary);
     modalFrame.style.setProperty("--card-accent", theme.accent);
     modalFrame.style.setProperty("--card-secondary", theme.secondary);
+
+    const engStream = modalFrame.getAttribute("data-eng-stream") || "general";
+    const engLabel = modalFrame.getAttribute("data-eng-label") || "Engineering";
+    const sportLabel = modalFrame.getAttribute("data-sport-label") || "SPORTS PRO";
+    modalFrame.classList.toggle("ps-stream-" + engStream, theme.layout === "showcase_engineer");
+
+    modalFrame.querySelectorAll("[data-modal-ps-hero]").forEach(function (el) {
+      el.classList.toggle("hidden", el.getAttribute("data-modal-ps-hero") !== theme.layout);
+    });
+    modalFrame.querySelectorAll("[data-modal-ps-backdrop]").forEach(function (el) {
+      el.classList.toggle("hidden", el.getAttribute("data-modal-ps-backdrop") !== theme.layout);
+    });
 
     const isFlip = theme.layout === "flip_3d";
     if (modalStd) modalStd.classList.toggle("hidden", isFlip);
@@ -249,7 +468,15 @@ function initThemeLibrary() {
     if (modalBarcode) modalBarcode.classList.toggle("hidden", theme.layout !== "ticket_stub");
 
     if (modalChip) modalChip.classList.toggle("hidden", !theme.badge);
-    if (modalChipText) modalChipText.textContent = theme.badge || "";
+    if (modalChipText) {
+      if (theme.layout === "showcase_engineer") {
+        modalChipText.textContent = engLabel;
+      } else if (theme.layout === "showcase_sports") {
+        modalChipText.textContent = "LIVE • " + sportLabel;
+      } else {
+        modalChipText.textContent = theme.badge || "";
+      }
+    }
     if (modalFlipChipText) modalFlipChipText.textContent = theme.badge || "3D FLIP";
 
     if (modalCat) modalCat.textContent = theme.categoryLabel;
@@ -365,11 +592,15 @@ function initThemeLibrary() {
     continueBtn.addEventListener("click", function () {
       const theme = byId[selectedId];
       const edFrame = document.getElementById("ed-preview-card");
-      const currentIsFlip = edFrame && edFrame.getAttribute("data-theme-layout") === "flip_3d";
-      const nextIsFlip = theme && theme.layout === "flip_3d";
+      const currentLayout = edFrame ? (edFrame.getAttribute("data-theme-layout") || "") : "";
+      const nextLayout = theme ? (theme.layout || "") : "";
+      const currentIsFlip = currentLayout === "flip_3d";
+      const nextIsFlip = nextLayout === "flip_3d";
+      const currentIsShowcase = currentLayout.startsWith("showcase_");
+      const nextIsShowcase = nextLayout.startsWith("showcase_");
 
-      // If crossing into/out of a 3D flip layout, load the server-rendered flip DOM cleanly.
-      if (currentIsFlip !== nextIsFlip) {
+      // Load server-rendered DOM cleanly when crossing into/out of flip or showcase layouts.
+      if (currentIsFlip !== nextIsFlip || currentIsShowcase !== nextIsShowcase || (nextIsShowcase && currentLayout !== nextLayout)) {
         window.location.href = "/visiting_cards/new?theme=" + encodeURIComponent(selectedId) + "&step=form";
         return;
       }
@@ -391,6 +622,14 @@ function initThemeLibrary() {
   if (openThemePickerBtn) openThemePickerBtn.addEventListener("click", reopenPicker);
   const tabBrowseThemesBtn = document.getElementById("tab-browse-themes-btn");
   if (tabBrowseThemesBtn) tabBrowseThemesBtn.addEventListener("click", reopenPicker);
+
+  if (targetCardSelect && applyThemeForm) {
+    targetCardSelect.addEventListener("change", function () {
+      const opt = targetCardSelect.options[targetCardSelect.selectedIndex];
+      const nextAction = opt ? opt.getAttribute("data-apply-url") : null;
+      if (nextAction) applyThemeForm.setAttribute("action", nextAction);
+    });
+  }
 
   // Sync initial selected theme colors if arriving directly with ?theme=...
   selectTheme(selectedId, false);

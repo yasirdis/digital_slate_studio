@@ -1,4 +1,8 @@
-<% content_for :title, "Preview #{@visiting_card.business_name} — DigitalSlate" %>
+<% content_for :title, "Preview #{@visiting_card.display_name} — DigitalSlate" %>
+<% theme_cfg = @visiting_card.theme_config %>
+<% is_showcase = VisitingCardThemes.showcase?(theme_cfg) %>
+<% is_engineer = (theme_cfg[:layout] == "showcase_engineer") %>
+<% eng_stream = is_engineer ? VisitingCardThemes.detect_engineering_stream(@visiting_card) : nil %>
 
 <%# Standalone Preview-Only View — intentionally contains NO "Open Editor" button %>
 <div class="editor-topbar">
@@ -7,8 +11,12 @@
   <%= link_to "Pay ₹20 / month", renew_visiting_card_path(@visiting_card), class: "ds-btn ds-btn-teal ds-btn-sm" %>
 </div>
 
-<div class="preview-column" id="po-wrapper" data-preview-container>
-  <div class="preview-toggle-bar" role="group" aria-label="Standalone preview layout toggle">
+<div class="preview-column <%= "ps-preview-stage ps-stage-#{theme_cfg[:layout]} #{is_engineer ? "ps-stream-#{eng_stream}" : ""}" if is_showcase %>" id="po-wrapper" data-preview-container>
+  <% if is_showcase %>
+    <%= render "consumers/visiting_cards/showcase_artwork", layout: theme_cfg[:layout], slot: :ambience, stream: eng_stream, uid: "po-amb" %>
+  <% end %>
+
+  <div class="preview-toggle-bar" role="group" aria-label="Standalone preview layout toggle" style="position:relative;z-index:10;">
     <button type="button" class="preview-toggle-btn active" data-mode="mobile" data-target="po-wrapper">
       Mobile View
     </button>
