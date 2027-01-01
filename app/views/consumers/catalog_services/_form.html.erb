@@ -1,0 +1,107 @@
+<%= form_with model: service, url: form_url, method: form_method, class: "cat-card-panel", local: true do |f| %>
+  <div class="row g-3">
+    <div class="col-md-7">
+      <%= f.label :name, "Service Name *", class: "form-label fw-bold small" %>
+      <%= f.text_field :name, class: "form-control", required: true, placeholder: "e.g., Full Home Deep Cleaning" %>
+    </div>
+    <div class="col-md-5">
+      <%= f.label :slug, "URL Slug (Optional)", class: "form-label fw-bold small" %>
+      <%= f.text_field :slug, class: "form-control", placeholder: "auto-generated" %>
+    </div>
+
+    <div class="col-md-4">
+      <%= f.label :category, "Service Category", class: "form-label fw-bold small" %>
+      <%= f.text_field :category, class: "form-control", placeholder: "e.g., Consulting, Maintenance" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :duration, "Service Duration (Optional)", class: "form-label fw-bold small" %>
+      <%= f.text_field :duration, class: "form-control", placeholder: "e.g., 60 mins, 3–5 days" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :price_label, "Custom Price Label (Optional)", class: "form-label fw-bold small" %>
+      <%= f.text_field :price_label, class: "form-control", placeholder: "e.g., Starting from ₹999" %>
+    </div>
+
+    <div class="col-md-4">
+      <%= f.label :price_rupees, "Numeric Price (₹ INR, Optional)", class: "form-label fw-bold small" %>
+      <%= f.number_field :price_rupees, class: "form-control", step: "0.01", min: "0", placeholder: "999" %>
+      <div class="form-text">If a custom price label is filled, it takes precedence.</div>
+    </div>
+
+    <div class="col-md-8">
+      <%= f.label :short_description, "Short Description", class: "form-label fw-bold small" %>
+      <%= f.text_area :short_description, class: "form-control", rows: 2, placeholder: "Brief overview shown on the service card..." %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :detailed_description, "Detailed Service Description", class: "form-label fw-bold small" %>
+      <%= f.text_area :detailed_description, class: "form-control", rows: 4, placeholder: "Explain process, scope, deliverables, and what clients receive..." %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.label :features_text, "Features & Benefits (one per line)", class: "form-label fw-bold small" %>
+      <%= f.text_area :features_text, class: "form-control", rows: 4, placeholder: "Trained professionals\nTransparent pricing\nPost-service support" %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :additional_info, "Additional Information", class: "form-label fw-bold small" %>
+      <%= f.text_area :additional_info, class: "form-control", rows: 4, placeholder: "Booking terms, service area, prerequisites..." %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :images, "Service Images / Gallery (PNG/JPG/WebP, max 2 MB each, up to #{CatalogService::MAX_IMAGES})", class: "form-label fw-bold small" %>
+      <%= f.file_field :images, class: "form-control", multiple: true, accept: "image/png,image/jpeg,image/webp" %>
+      <% if service.persisted? && service.images.attached? %>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <% service.images.each do |img| %>
+            <div class="position-relative" style="width:78px;height:78px;">
+              <%= image_tag img, alt: service.name, class: "w-100 h-100 rounded object-fit-cover border" %>
+              <%= link_to "×", remove_image_catalog_service_path(catalog, service, attachment_id: img.id),
+                          data: { turbo_method: :delete, turbo_confirm: "Remove this service image?" },
+                          class: "position-absolute top-0 end-0 badge bg-danger text-decoration-none",
+                          style: "transform:translate(30%,-30%);" %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="col-md-4">
+      <div class="form-check form-switch mt-2">
+        <%= f.check_box :has_detail_page, class: "form-check-input", id: "service_has_detail_page" %>
+        <%= f.label :has_detail_page, "Dedicated Service Detail Page", class: "form-check-label small fw-bold" %>
+        <div class="form-text">Off = opens inside a quick-view popup on the catalog page.</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="form-check form-switch mt-2">
+        <%= f.check_box :featured, class: "form-check-input", id: "service_featured" %>
+        <%= f.label :featured, "Mark as Popular Service", class: "form-check-label small fw-bold" %>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :status, "Visibility Status", class: "form-label fw-bold small" %>
+      <%= f.select :status, options_for_select([["Active (Public)", "active"], ["Hidden", "hidden"]], service.status), {}, class: "form-select form-select-sm" %>
+    </div>
+
+    <div class="col-12 mt-2">
+      <hr>
+      <div class="small fw-bold text-uppercase text-muted mb-2">Individual Service Field Visibility</div>
+      <div class="row g-2">
+        <% CatalogService::FIELD_VISIBILITY_LABELS.each do |fkey, flabel| %>
+          <div class="col-md-4 col-sm-6">
+            <label class="cat-toggle-row mb-0">
+              <span class="small"><%= flabel %></span>
+              <%= hidden_field_tag "catalog_service[field_visibility][#{fkey}]", "0" %>
+              <%= check_box_tag "catalog_service[field_visibility][#{fkey}]", "1", service.show_field?(fkey), class: "form-check-input m-0" %>
+            </label>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="col-12 pt-3 border-top d-flex justify-content-between flex-wrap gap-2">
+      <%= link_to "Cancel", catalog_path(catalog, anchor: "services-panel"), class: "ds-btn" %>
+      <%= f.submit (service.persisted? ? "Save Service Changes" : "Add Service to Catalog"), class: "ds-btn ds-btn-primary" %>
+    </div>
+  </div>
+<% end %>

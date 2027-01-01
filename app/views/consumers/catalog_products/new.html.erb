@@ -1,0 +1,9 @@
+<% content_for :title, "Add Product — #{@catalog.business_name}" %>
+<div class="cat-page-head">
+  <div>
+    <h1>Add Product to <%= @catalog.business_name %></h1>
+    <p class="cat-page-sub"><%= @catalog.remaining_product_slots %> product slots remaining on your <%= @catalog.plan_config[:name] %> plan.</p>
+  </div>
+  <%= link_to "← Back to Catalog", catalog_path(@catalog, anchor: "products-panel"), class: "ds-btn ds-btn-sm" %>
+</div>
+<%= render "form", catalog: @catalog, product: @product, form_url: catalog_products_path(@catalog), form_method: :post %>

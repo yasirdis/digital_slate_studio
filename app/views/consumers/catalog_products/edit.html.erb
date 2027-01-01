@@ -1,0 +1,21 @@
+<% content_for :title, "Edit #{@product.name} — #{@catalog.business_name}" %>
+<div class="cat-page-head">
+  <div>
+    <h1>Edit Product: <%= @product.name %></h1>
+    <p class="cat-page-sub">
+      <% if @product.has_detail_page? %>
+        Public page: <code>/catalog/<%= @catalog.slug %>/products/<%= @product.slug %></code>
+      <% else %>
+        Displays inline in a quick-view popup on the catalog page.
+      <% end %>
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <% if @product.has_detail_page? %>
+      <%= link_to "Download QR (PNG)", qr_code_catalog_product_path(@catalog, @product, format: :png, download: 1), class: "ds-btn ds-btn-sm" %>
+      <%= link_to "Download QR (SVG)", qr_code_catalog_product_path(@catalog, @product, format: :svg, download: 1), class: "ds-btn ds-btn-sm" %>
+    <% end %>
+    <%= link_to "← Back to Catalog", catalog_path(@catalog, anchor: "products-panel"), class: "ds-btn ds-btn-sm" %>
+  </div>
+</div>
+<%= render "form", catalog: @catalog, product: @product, form_url: catalog_product_path(@catalog, @product), form_method: :patch %>

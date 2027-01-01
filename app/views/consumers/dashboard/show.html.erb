@@ -1,12 +1,13 @@
 <% content_for :title, "Dashboard — DigitalSlate Platform" %>
 
 <%
-  all_upcoming = @coming_soon_products || []
-  featured_keys = %w[product_catalogues restaurant_menus custom_solutions]
+  all_upcoming = (@coming_soon_products || []).reject { |p| p[:key] == "product_catalogues" }
+  featured_keys = %w[restaurant_menus business_pages custom_solutions]
   featured_upcoming = featured_keys.filter_map { |k| all_upcoming.find { |p| p[:key] == k } }
   additional_upcoming = all_upcoming.reject { |p| featured_keys.include?(p[:key]) }
   cards_count = @visiting_cards_count.to_i
-  live_count = @live_products.size
+  catalogs_count = @catalogs_count.to_i
+  live_count = @live_products.size + 1
   active_count = @active_cards_count.to_i
   upcoming_count = all_upcoming.size
 %>
@@ -35,6 +36,16 @@
           </svg>
         </span>
         <strong><%= cards_count %></strong> <%= cards_count == 1 ? "Visiting Card" : "Visiting Cards" %>
+      </span>
+
+      <span class="db-stat-pill">
+        <span class="db-stat-pill-ico blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/>
+          </svg>
+        </span>
+        <strong><%= catalogs_count %></strong> <%= catalogs_count == 1 ? "Catalog" : "Catalogs" %>
       </span>
 
       <span class="db-stat-pill">
@@ -137,6 +148,28 @@
         <%= link_to (count_for_product > 0 ? "Manage →" : "Get Started →"), visiting_cards_path, class: "db-tool-cta primary" %>
       </article>
     <% end %>
+
+    <article class="db-tool-card">
+      <div class="db-tool-badge-row">
+        <span class="db-status-pill live"><span class="dot"></span> New • Available</span>
+      </div>
+
+      <%= render "consumers/dashboard/tool_illustration", kind: "product_catalogues", icon: "catalog" %>
+
+      <h3 class="db-tool-name">Digital Product &amp; Service Catalog</h3>
+      <p class="db-tool-desc">Build a customizable mini-business website with products, services, galleries, 12 themes &amp; QR codes.</p>
+
+      <div class="db-tool-meta">
+        <% if catalogs_count > 0 %>
+          <span><strong><%= catalogs_count %></strong> <%= catalogs_count == 1 ? "catalog created" : "catalogs created" %></span>
+        <% else %>
+          <span>From ₹39 • Free preview</span>
+        <% end %>
+        <span class="db-route-tag">/catalog/:slug</span>
+      </div>
+
+      <%= link_to (catalogs_count > 0 ? "Manage Catalogs →" : "Create Catalog →"), catalogs_path, class: "db-tool-cta primary" %>
+    </article>
 
     <% featured_upcoming.each do |product| %>
       <% is_custom = (product[:status] == :custom) %>

@@ -1,0 +1,345 @@
+/* ==========================================================================
+   DigitalSlate — Shared Independent Split-Panel Scrolling System
+   Used by BOTH:
+   - Visiting Card Editor (app/views/consumers/visiting_cards/_studio_form.html.erb)
+   - Product & Service Catalog Editor (app/views/consumers/catalogs/edit.html.erb)
+   Desktop (>= 1024px): locked viewport height, independent left & right scroll
+   Mobile/Tablet (< 1024px): clean Settings | Preview switcher with scroll memory
+   ========================================================================== */
+
+/* ---------- 1. Mobile & Tablet Switcher Bar (Hidden on Desktop) ---------- */
+.ds-mobile-switch {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: #E2E8F0;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  position: sticky;
+  top: calc(var(--ds-topbar-h, 64px) + 6px);
+  z-index: 30;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+.ds-mobile-switch-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ds-mobile-switch-btn.active {
+  background: #FFFFFF;
+  color: #0F172A;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+
+/* ---------- 2. Subtle Custom Scrollbars for Both Panes ---------- */
+.ds-split-body,
+.ds-split-preview-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+}
+
+.ds-split-body::-webkit-scrollbar,
+.ds-split-preview-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.ds-split-body::-webkit-scrollbar-track,
+.ds-split-preview-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ds-split-body::-webkit-scrollbar-thumb,
+.ds-split-preview-scroll::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.ds-split-body::-webkit-scrollbar-thumb:hover,
+.ds-split-preview-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+  background-clip: content-box;
+}
+
+/* ---------- 3. Desktop Independent Split-Pane Layout (>= 1024px) ---------- */
+@media (min-width: 1024px) {
+  body.ds-has-split-editor {
+    overflow-y: auto;
+  }
+
+  body.ds-has-split-editor .db-content {
+    max-width: 1480px;
+    padding-bottom: 12px;
+  }
+
+  body.ds-has-split-editor .db-trust-footer {
+    display: none;
+  }
+
+  /* Compact editor headers inside desktop split view to maximize scroll area */
+  body.ds-has-split-editor .editor-topbar,
+  body.ds-has-split-editor .cat-page-head {
+    margin-bottom: 12px;
+  }
+
+  /* Both grids share locked viewport-fit height */
+  .ds-split-grid {
+    display: grid;
+    align-items: stretch;
+    height: calc(100vh - var(--ds-editor-top, 152px) - 16px);
+    height: calc(100dvh - var(--ds-editor-top, 152px) - 16px);
+    min-height: 460px;
+    max-height: calc(100dvh - var(--ds-editor-top, 152px) - 16px);
+    overflow: hidden;
+  }
+
+  .studio-grid.ds-split-grid {
+    grid-template-columns: minmax(420px, 1fr) 410px;
+    gap: 20px;
+  }
+
+  /* Keep split layout even when Visiting Card Preview switches to Desktop View */
+  .studio-grid.ds-split-grid.desktop-mode {
+    grid-template-columns: minmax(380px, 470px) minmax(0, 1fr);
+  }
+
+  .cat-studio-grid.ds-split-grid {
+    grid-template-columns: minmax(370px, 460px) minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  /* Left Settings Panel: pinned tabs/header, scrolling body, pinned save footer */
+  .ds-split-left {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .ds-split-left > form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ds-split-left .tab-bar,
+  .ds-split-left .cat-studio-tabs {
+    flex-shrink: 0;
+    position: relative;
+    z-index: 4;
+  }
+
+  .ds-split-left .ds-split-body,
+  .ds-split-left .cat-studio-body.ds-split-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ds-split-left .ds-split-footer,
+  .ds-split-left .cat-studio-footer,
+  .ds-split-left .ds-split-left-extra {
+    flex-shrink: 0;
+    position: relative;
+    z-index: 4;
+  }
+
+  .ds-split-left .ds-split-footer {
+    background: var(--ds-bg, #F8FAFC);
+  }
+
+  /* Right Preview Panel: pinned toolbar, scrolling preview area, pinned actions */
+  .ds-split-right {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    position: static;
+    top: auto;
+  }
+
+  .ds-split-right .preview-toggle-bar,
+  .ds-split-right .cat-preview-toolbar {
+    flex-shrink: 0;
+    margin-bottom: 10px;
+  }
+
+  .ds-split-right .ds-split-preview-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 6px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Visiting Card Desktop View fits neatly inside its scrolling right pane */
+  .studio-grid.ds-split-grid.desktop-mode .ds-split-preview-scroll {
+    overflow-x: auto;
+    align-items: center;
+  }
+
+  .studio-grid.ds-split-grid.desktop-mode .preview-frame {
+    max-width: min(760px, 100%);
+  }
+
+  .studio-grid.ds-split-grid .preview-actions {
+    flex-shrink: 0;
+    margin-top: 10px;
+    padding-top: 2px;
+  }
+
+  /* Catalog Preview Stage becomes the SINGLE clean scroll container (no nested scroll) */
+  .cat-studio-right .cat-preview-stage.ds-split-preview-scroll {
+    display: block;
+    padding: 14px;
+    border-radius: 16px;
+    background: #E2E8F0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .cat-studio-right .cat-preview-stage.is-mobile .cat-preview-shell {
+    max-height: none;
+    overflow-y: visible;
+    overflow-x: hidden;
+  }
+
+  .cat-studio-right .cat-preview-stage.is-desktop .cat-preview-shell {
+    overflow: visible;
+  }
+}
+
+/* On tight laptop widths (1024px–1180px), give Visiting Card left pane a balanced width */
+@media (min-width: 1024px) and (max-width: 1180px) {
+  .studio-grid.ds-split-grid {
+    grid-template-columns: minmax(360px, 1fr) 370px;
+    gap: 16px;
+  }
+  .cat-studio-grid.ds-split-grid {
+    grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+/* ---------- 4. Mobile & Tablet Layout (< 1024px) ---------- */
+@media (max-width: 1023px) {
+  .ds-mobile-switch {
+    display: grid;
+  }
+
+  .studio-grid.ds-split-grid,
+  .studio-grid.ds-split-grid.desktop-mode,
+  .cat-studio-grid.ds-split-grid {
+    display: block;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* Avoid nested inner scrollboxes on touch devices — use page scroll cleanly */
+  .ds-split-left .ds-split-body,
+  .ds-split-left .cat-studio-body.ds-split-body,
+  .ds-split-right .ds-split-preview-scroll,
+  .cat-studio-right .cat-preview-stage.ds-split-preview-scroll,
+  .cat-studio-right .cat-preview-stage.is-mobile .cat-preview-shell {
+    max-height: none;
+    overflow-y: visible;
+    overflow-x: hidden;
+  }
+
+  .ds-split-grid[data-mobile-pane="settings"] .ds-split-right {
+    display: none !important;
+  }
+
+  .ds-split-grid[data-mobile-pane="preview"] .ds-split-left {
+    display: none !important;
+  }
+
+  /* Keep Settings Tabs sticky when scrolling down long forms on mobile */
+  .ds-split-left .tab-bar,
+  .ds-split-left .cat-studio-tabs {
+    position: sticky;
+    top: calc(var(--ds-topbar-h, 64px) + 56px);
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  /* Keep Save bar easy to reach at bottom of mobile screen */
+  .ds-split-left .ds-split-footer,
+  .ds-split-left .cat-studio-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.06);
+  }
+
+  .ds-split-right {
+    position: static;
+    width: 100%;
+    align-items: center;
+  }
+
+  .studio-grid.ds-split-grid.desktop-mode .preview-frame {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .ds-split-preview-scroll {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .cat-studio-right .cat-preview-stage.ds-split-preview-scroll {
+    display: block;
+    width: 100%;
+    padding: 10px;
+  }
+}
+
+/* Narrow mobile polish */
+@media (max-width: 480px) {
+  .ds-split-left .tab-btn,
+  .ds-split-left .cat-studio-tab {
+    font-size: 11px;
+    padding: 10px 4px;
+  }
+
+  .ds-split-left .ds-split-footer,
+  .ds-split-left .cat-studio-footer {
+    padding: 10px 12px;
+  }
+}

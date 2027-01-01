@@ -1,0 +1,93 @@
+<% content_for :title, "My Catalogs — DigitalSlate" %>
+
+<div class="cat-page-head">
+  <div>
+    <h1>Digital Product &amp; Service Catalogs</h1>
+    <p class="cat-page-sub">Create customizable mini-business websites with products, services, galleries, themes, and scannable QR codes.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <%= link_to "Browse #{CatalogThemes.count} Themes", themes_catalogs_path, class: "ds-btn" %>
+    <%= link_to "+ Create New Catalog", new_catalog_path, class: "ds-btn ds-btn-primary" %>
+  </div>
+</div>
+
+<% if @catalogs.any? %>
+  <div class="cat-list-grid">
+    <% @catalogs.each do |catalog| %>
+      <%
+        theme = catalog.theme_config
+        plan = catalog.plan_config
+        prod_count = catalog.catalog_products.reject { |p| p.archived? || p.archived_at.present? }.size
+        serv_count = catalog.catalog_services.reject { |s| s.archived? || s.archived_at.present? }.size
+        pct = catalog.product_limit > 0 ? [(prod_count.to_f / catalog.product_limit * 100).round, 100].min : 0
+      %>
+      <article class="cat-index-card">
+        <div class="cat-index-cover" style="--cat-p: <%= theme[:primary] %>; --cat-a: <%= theme[:accent] %>;">
+          <% if catalog.banner.attached? %>
+            <%= image_tag catalog.banner, alt: catalog.business_name, class: "cat-cover-img" %>
+          <% end %>
+          <div class="cat-index-logo">
+            <% if catalog.logo.attached? %>
+              <%= image_tag catalog.logo, alt: catalog.business_name %>
+            <% else %>
+              <%= catalog.initials %>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="cat-index-body">
+          <div class="cat-index-title">
+            <div>
+              <h3><%= catalog.business_name %></h3>
+              <div class="small text-muted">/catalog/<%= catalog.slug %></div>
+            </div>
+            <% if catalog.live? %>
+              <span class="ds-badge ds-badge-active">Live</span>
+            <% elsif catalog.expired? %>
+              <span class="ds-badge ds-badge-expired">Expired</span>
+            <% else %>
+              <span class="ds-badge ds-badge-draft">Draft</span>
+            <% end %>
+          </div>
+
+          <div class="cat-meta-chips">
+            <span class="cat-chip blue"><%= theme[:name] %></span>
+            <span class="cat-chip teal"><%= plan[:name] %> Plan (<%= CatalogPlans.formatted_price(plan[:price_paise]) %>)</span>
+            <span class="cat-chip"><%= prod_count %>/<%= catalog.product_limit %> Products</span>
+            <span class="cat-chip"><%= serv_count %>/<%= catalog.service_limit %> Services</span>
+          </div>
+
+          <div>
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <span>Product capacity</span>
+              <span><%= catalog.remaining_product_slots %> left</span>
+            </div>
+            <div class="cat-capacity-bar">
+              <div class="cat-capacity-fill <%= 'is-full' if pct >= 100 %>" style="width: <%= pct %>%"></div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 flex-wrap mt-auto pt-2">
+            <%= link_to "Manage", catalog_path(catalog), class: "ds-btn ds-btn-primary ds-btn-sm" %>
+            <%= link_to "Customize", edit_catalog_path(catalog), class: "ds-btn ds-btn-sm" %>
+            <%= link_to "Preview", preview_catalog_path(catalog), class: "ds-btn ds-btn-sm" %>
+            <% if catalog.live? %>
+              <%= link_to "Open Live ↗", public_catalog_path(catalog.slug), class: "ds-btn ds-btn-teal ds-btn-sm", target: "_blank", rel: "noopener noreferrer" %>
+            <% end %>
+          </div>
+        </div>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <div class="cat-card-panel text-center py-5">
+    <h2 class="h4 fw-bold mb-2">Launch your first Digital Business Catalog</h2>
+    <p class="text-muted mx-auto mb-4" style="max-width:520px;">
+      Present your business profile, products, services, galleries, and contact details like a custom mini-website. Choose from <%= CatalogThemes.count %> distinct themes (3D, 17 festivals, generative art, cinematic horizons, illustrated stories &amp; more) and preview free before publishing.
+    </p>
+    <div class="d-flex gap-2 justify-content-center flex-wrap">
+      <%= link_to "Explore #{CatalogThemes.count} Themes", themes_catalogs_path, class: "ds-btn" %>
+      <%= link_to "Create Your Catalog →", new_catalog_path, class: "ds-btn ds-btn-primary" %>
+    </div>
+  </div>
+<% end %>

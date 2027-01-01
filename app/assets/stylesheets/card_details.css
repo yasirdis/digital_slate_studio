@@ -319,8 +319,12 @@
   background: var(--vc-surface-alt);
   border: 1px solid var(--vc-border);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 12px 14px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   text-align: left;
+  overflow: hidden;
 }
 
 .ds-info-card-title {
@@ -329,31 +333,61 @@
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--card-accent);
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .ds-info-card-text {
   margin: 0;
   font-size: 12px;
-  line-height: 1.48;
+  line-height: 1.5;
   color: var(--vc-text);
   white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ds-tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
 }
 
 .ds-tag-chip {
   font-size: 11px;
   font-weight: 600;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
   background: var(--vc-btn-bg);
   border: 1px solid var(--vc-border);
   color: var(--vc-text);
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Center info/product blocks on centered visiting card layouts */
+.vc-layout-classic .ds-info-card,
+.vc-layout-arch_portrait .ds-info-card,
+.vc-layout-spotlight_hero .ds-info-card,
+.vc-layout-ribbon_banner .ds-info-card,
+.vc-layout-polaroid .ds-info-card,
+.vc-layout-receipt_ledger .ds-info-card,
+.vc-layout-split_diagonal .ds-info-card,
+.vc-layout-floating_glass .ds-info-card {
+  text-align: center;
+}
+.vc-layout-classic .ds-tag-list,
+.vc-layout-arch_portrait .ds-tag-list,
+.vc-layout-spotlight_hero .ds-tag-list,
+.vc-layout-ribbon_banner .ds-tag-list,
+.vc-layout-polaroid .ds-tag-list,
+.vc-layout-receipt_ledger .ds-tag-list,
+.vc-layout-split_diagonal .ds-tag-list,
+.vc-layout-floating_glass .ds-tag-list {
+  justify-content: center;
 }
 
 .ds-tag-chip.accent {

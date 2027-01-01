@@ -1,0 +1,78 @@
+<% content_for :title, "Create New Catalog — DigitalSlate" %>
+
+<div class="cat-page-head">
+  <div>
+    <h1>Create a Digital Catalog</h1>
+    <p class="cat-page-sub">Only the business name is required to start. Every other field, product, and service is optional and customizable later.</p>
+  </div>
+  <%= link_to "← Back to Catalogs", catalogs_path, class: "ds-btn ds-btn-sm" %>
+</div>
+
+<%= form_with model: @catalog, url: catalogs_path, class: "cat-card-panel", local: true do |f| %>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <%= f.label :business_name, "Business Name *", class: "form-label fw-bold small" %>
+      <%= f.text_field :business_name, class: "form-control", required: true, placeholder: "e.g., Sunrise Electronics" %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.label :business_category, "Business Category (Optional)", class: "form-label fw-bold small" %>
+      <%= f.text_field :business_category, class: "form-control", placeholder: "e.g., Retail, Bakery, Clinic, IT Studio" %>
+    </div>
+
+    <div class="col-md-8">
+      <%= f.label :tagline, "Tagline (Optional)", class: "form-label fw-bold small" %>
+      <%= f.text_field :tagline, class: "form-control", placeholder: "A crisp one-line summary of what you offer" %>
+    </div>
+
+    <div class="col-md-4">
+      <%= f.label :slug, "Custom URL Slug (Optional)", class: "form-label fw-bold small" %>
+      <%= f.text_field :slug, class: "form-control", placeholder: "auto-generated" %>
+      <div class="form-text">Public URL: <code>/catalog/your-slug</code></div>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :short_intro, "Short Business Introduction (Optional)", class: "form-label fw-bold small" %>
+      <%= f.text_area :short_intro, class: "form-control", rows: 3, placeholder: "Introduce your business to visitors..." %>
+    </div>
+
+    <div class="col-md-4">
+      <%= f.label :phone, "Phone (Optional)", class: "form-label fw-bold small" %>
+      <%= f.text_field :phone, class: "form-control", placeholder: "+91 98765 43210" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :whatsapp, "WhatsApp Number (Optional)", class: "form-label fw-bold small" %>
+      <%= f.text_field :whatsapp, class: "form-control", placeholder: "919876543210" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :email, "Email (Optional)", class: "form-label fw-bold small" %>
+      <%= f.email_field :email, class: "form-control", placeholder: "hello@yourbusiness.com" %>
+    </div>
+
+    <div class="col-12 mt-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <label class="form-label fw-bold small mb-0">Select Starting Theme (<%= CatalogThemes.count %> Designs Across <%= CatalogThemes.collections.size %> Collections)</label>
+        <%= link_to "Preview Full Theme Gallery →", themes_catalogs_path, class: "small fw-semibold text-decoration-none" %>
+      </div>
+      <div class="cat-themes-grid" style="grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;">
+        <% CatalogThemes.all.each do |t| %>
+          <label class="cat-mini-theme-btn <%= 'active' if @catalog.theme_preset == t[:id] %>" style="cursor:pointer;">
+            <%= f.radio_button :theme_preset, t[:id], class: "form-check-input mt-0" %>
+            <span class="cat-mini-swatch" style="background: linear-gradient(135deg, <%= t[:primary] %>, <%= t[:accent] %>);"></span>
+            <span>
+              <span class="cat-mini-theme-name d-block"><%= t[:name] %><% if CatalogThemes.motion?(t) %> <span class="badge bg-primary ms-1" style="font-size:9px;"><%= t[:collection] == "festival" ? "Fest" : (t[:collection] == "generative" ? "Art" : "3D") %></span><% end %></span>
+              <span class="cat-mini-theme-tag"><%= t[:badge] %></span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="col-12 pt-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="small text-muted">
+        Starts on <strong>Basic Plan (1 product + 1 service allowance)</strong> in free draft preview mode. Upgrade anytime from your catalog dashboard.
+      </div>
+      <%= f.submit "Create Catalog & Open Manager →", class: "ds-btn ds-btn-primary" %>
+    </div>
+  </div>
+<% end %>

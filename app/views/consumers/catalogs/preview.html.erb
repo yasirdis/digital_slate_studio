@@ -1,0 +1,28 @@
+<% content_for :title, "Preview — #{@catalog.business_name}" %>
+<% content_for :force_public_layout, true %>
+<% content_for :hide_header, true %>
+<% content_for :hide_footer, true %>
+<% content_for :main_class, "ds-main-public-catalog" %>
+
+<div style="background:#0F172A;color:#FFFFFF;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+  <div class="small fw-semibold">
+    Live Preview — <%= @catalog.business_name %>
+    <span class="opacity-75 ms-2"><%= @catalog.live? ? "(Active)" : "(Draft Preview)" %></span>
+  </div>
+  <div class="cat-viewport-group" style="background:rgba(255,255,255,0.14);">
+    <button type="button" class="cat-viewport-btn active" data-cat-viewport="desktop" data-target="cat-standalone-preview" style="color:#E2E8F0;">Desktop View</button>
+    <button type="button" class="cat-viewport-btn" data-cat-viewport="mobile" data-target="cat-standalone-preview" style="color:#E2E8F0;">Mobile View</button>
+  </div>
+</div>
+
+<div class="cat-preview-stage is-desktop" id="cat-standalone-preview" style="border-radius:0;padding:0;min-height:calc(100vh - 50px);">
+  <div class="cat-preview-shell" style="border-radius:0;border:none;max-height:none;">
+    <%= render "consumers/catalogs/catalog_view",
+               catalog: @catalog,
+               products: @products,
+               services: @services,
+               public_url: @public_url,
+               is_preview: true,
+               live_mode: false %>
+  </div>
+</div>

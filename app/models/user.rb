@@ -8,6 +8,7 @@ class User < ApplicationRecord
   enum :role, { customer: 0, support: 1, admin: 2 }, default: :customer
 
   has_many :visiting_cards, dependent: :restrict_with_exception
+  has_many :catalogs, dependent: :restrict_with_exception
   has_many :payments, dependent: :restrict_with_exception
 
   scope :not_archived, -> { where(archived_at: nil) }

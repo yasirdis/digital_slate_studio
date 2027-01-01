@@ -10,33 +10,39 @@
 .ds-main-public-showcase {
   padding: 0 !important;
   align-items: stretch !important;
+  width: 100%;
+  overflow-x: clip;
 }
 
 .ps-public-stage {
   position: relative;
   width: 100%;
   min-height: 100vh;
-  padding: 46px 16px 64px;
+  padding: clamp(56px, 7vh, 72px) 20px clamp(44px, 6vh, 68px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   perspective: 1400px;
+  box-sizing: border-box;
 }
 
 .ps-preview-stage {
   position: relative;
   width: 100%;
   border-radius: 24px;
-  padding: 54px 20px 56px;
+  padding: 58px 24px 56px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   perspective: 1400px;
   margin-top: 4px;
+  box-sizing: border-box;
 }
 
 .ps-stage-showcase_aero {
@@ -157,18 +163,20 @@
   position: relative;
   z-index: 5;
   width: 100%;
-  max-width: 390px;
+  max-width: 410px;
   margin: 0 auto;
   transform-style: preserve-3d;
-  transition: max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  box-sizing: border-box;
 }
 
 .ps-scene.is-editor-embed {
-  padding-top: 34px;
+  padding-top: 40px;
+  max-width: 100%;
 }
 
 .desktop-mode .ps-scene {
-  max-width: 820px;
+  max-width: min(860px, calc(100% - 36px));
 }
 
 .ps-ring {
@@ -220,34 +228,60 @@
 
 .ps-hero-prop-anchor {
   position: absolute;
-  top: -54px;
-  right: -34px;
+  top: -46px;
+  right: -14px;
   z-index: 16;
   pointer-events: none;
   filter: drop-shadow(0 16px 24px rgba(15, 23, 42, 0.28));
+  transform: scale(0.84);
+  transform-origin: top right;
 }
 
 .ps-scene.is-editor-embed .ps-hero-prop-anchor {
-  top: -12px;
-  right: -12px;
-  transform: scale(0.76);
+  top: -6px;
+  right: -8px;
+  transform: scale(0.7);
   transform-origin: top right;
 }
 
 .desktop-mode .ps-hero-prop-anchor {
-  top: -58px;
-  right: -38px;
+  top: -50px;
+  right: -18px;
+  transform: scale(0.96);
+  transform-origin: top right;
+}
+
+.ps-scene-showcase_aero .ps-hero-prop-anchor {
+  top: -52px;
+  right: -10px;
+  transform: scale(0.78);
+}
+.desktop-mode .ps-scene-showcase_aero .ps-hero-prop-anchor {
+  top: -56px;
+  right: -14px;
+  transform: scale(0.9);
+}
+
+.ps-scene-showcase_medical .ps-hero-prop-anchor {
+  top: -36px;
+  right: 8px;
+  transform: scale(0.78);
+}
+.desktop-mode .ps-scene-showcase_medical .ps-hero-prop-anchor {
+  top: -40px;
+  right: 12px;
+  transform: scale(0.92);
 }
 
 .ps-hero-prop {
   display: block;
-  width: 122px;
-  height: 122px;
+  width: 118px;
+  height: 118px;
 }
 
 .ps-prop-turbine {
-  width: 132px;
-  height: 192px;
+  width: 122px;
+  height: 176px;
 }
 
 /* Engineer stream SVG switcher */
@@ -394,11 +428,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-right: 46px; /* room for protruding hero SVG prop */
+  padding-right: 78px; /* safe clearance for protruding hero SVG prop on mobile */
+  min-width: 0;
 }
 
 .desktop-mode .ps-brand {
-  padding-right: 92px;
+  padding-right: 112px;
+  gap: 16px;
 }
 
 .ps-brand .ds-identity-media {
@@ -569,7 +605,53 @@
 .ps-qr-drawer {
   text-align: center;
   border-radius: 14px;
-  padding: 12px;
+  padding: 14px 12px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ps-qr-drawer svg {
+  display: block;
+  width: min(148px, 100%);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+}
+
+.ps-qr-drawer .slug-link {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: center;
+}
+
+.ps-qr-drawer .ds-btn {
+  margin-inline: auto;
+}
+
+/* Keep product & service tag lists clean, full-width, and balanced */
+.ps-pill-list {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ps-panel-products .ps-pill-list {
+  justify-content: center;
+}
+
+.ps-panel-products .ds-info-card-title,
+.ps-panel-products .ps-panel-title {
+  text-align: center;
+}
+
+/* Balance odd button counts cleanly in 2-col action grid */
+.ps-actions-grid > a:not(.hidden):not(.ps-span-full):last-of-type {
+  justify-self: stretch;
 }
 
 .ps-address {
@@ -642,18 +724,22 @@
 .vc-layout-showcase_aero .ps-panel-title { color: #0F1F18; }
 .vc-layout-showcase_aero .ps-panel-text { color: #0F231A; font-weight: 500; }
 
-/* Numbered 01 / 02 / 03 frosted glass service pills */
+/* Numbered 01 / 02 / 03 frosted glass service pills (products use clean bullet dot) */
 .vc-layout-showcase_aero .ps-pill-list {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 6px;
   counter-reset: aero-num;
+  width: 100%;
 }
 .vc-layout-showcase_aero .ps-pill-list .ds-tag-chip {
   counter-increment: aero-num;
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
   border-radius: 12px;
   padding: 8px 12px;
   background: rgba(15, 31, 24, 0.28);
@@ -663,12 +749,23 @@
   font-weight: 600;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
 }
+.vc-layout-showcase_aero .ps-panel-products .ds-tag-chip {
+  justify-content: center;
+  text-align: center;
+}
 .vc-layout-showcase_aero .ps-pill-list .ds-tag-chip::before {
-  content: "0" counter(aero-num);
+  content: counter(aero-num, decimal-leading-zero);
   font-weight: 800;
   font-size: 15px;
   color: #D1FAE5;
   min-width: 24px;
+  flex-shrink: 0;
+}
+.vc-layout-showcase_aero .ps-panel-products .ds-tag-chip::before {
+  content: "•";
+  min-width: auto;
+  font-size: 16px;
+  line-height: 1;
 }
 
 .vc-layout-showcase_aero .ps-lang-list .ds-tag-chip {
@@ -740,8 +837,14 @@
   border: 1px solid #BAE6FD !important;
   border-left: 5px solid var(--card-accent, #0D9488) !important;
   border-radius: 18px;
-  padding: 14px 16px !important;
+  padding: 16px 68px 16px 16px !important;
   box-shadow: 0 8px 20px rgba(3, 105, 161, 0.08) !important;
+}
+.vc-layout-showcase_medical .ps-brand {
+  padding-right: 0;
+}
+.desktop-mode .vc-layout-showcase_medical .ps-header.card-hero {
+  padding: 18px 104px 18px 20px !important;
 }
 
 .vc-layout-showcase_medical .ps-name { color: #0C2340; font-family: 'Outfit', 'Inter', sans-serif; }
@@ -837,7 +940,12 @@
   box-shadow: 0 4px 8px rgba(194, 65, 12, 0.35);
 }
 
-.vc-layout-showcase_teacher .ps-inner { padding-top: 26px; padding-left: 30px; }
+.vc-layout-showcase_teacher .ps-inner {
+  padding: 46px 18px 20px 36px;
+}
+.desktop-mode .vc-layout-showcase_teacher .ps-inner {
+  padding: 46px 30px 24px 44px;
+}
 .vc-layout-showcase_teacher .ps-name { color: #1E3A34; font-family: 'Merriweather', Georgia, serif; font-size: 17.5px !important; }
 .vc-layout-showcase_teacher .ps-prof { color: #B45309; }
 .vc-layout-showcase_teacher .ps-rep,
@@ -918,7 +1026,12 @@
   box-shadow: inset 0 0 0 5px #FAF6EE, inset 0 0 0 6px rgba(176, 141, 87, 0.55);
 }
 
-.vc-layout-showcase_professor .ps-inner { padding: 24px 20px 18px; }
+.vc-layout-showcase_professor .ps-inner { padding: 26px 22px 22px; }
+.desktop-mode .vc-layout-showcase_professor .ps-inner { padding: 30px 32px 24px; }
+.vc-layout-showcase_professor .ps-corner-tl { top: 12px; left: 12px; }
+.vc-layout-showcase_professor .ps-corner-tr { top: 12px; right: 12px; }
+.vc-layout-showcase_professor .ps-corner-bl { bottom: 48px; left: 12px; }
+.vc-layout-showcase_professor .ps-corner-br { bottom: 48px; right: 12px; }
 .vc-layout-showcase_professor .ps-name { color: #4A1525; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px !important; font-weight: 700; letter-spacing: 0.01em; }
 .vc-layout-showcase_professor .ps-prof { color: #8A6A32; text-transform: uppercase; letter-spacing: 0.07em; font-size: 10.5px !important; }
 .vc-layout-showcase_professor .ps-rep,
@@ -1052,7 +1165,14 @@
   color: #FFFFFF;
   border-radius: 6px;
   font-weight: 700;
-  transform: skewX(-6deg);
+  transform: skewX(-4deg);
+  margin: 0 auto;
+  max-width: calc(100% - 8px);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.vc-layout-showcase_sales .ps-panel-products .ps-pill-list {
+  justify-content: center;
 }
 
 .vc-layout-showcase_sales .ps-btn-call {
@@ -1110,7 +1230,9 @@
   z-index: 4;
 }
 
-.vc-layout-showcase_manager .ps-inner { padding-left: 24px; }
+.vc-layout-showcase_manager .ps-inner { padding: 24px 18px 20px 24px; }
+.desktop-mode .vc-layout-showcase_manager .ps-inner { padding: 28px 28px 22px 32px; }
+.vc-layout-showcase_manager .ps-viral-footer { padding-left: 20px; }
 .vc-layout-showcase_manager .ps-name { color: #FFFFFF; font-family: 'Playfair Display', Georgia, serif; letter-spacing: 0.01em; }
 .vc-layout-showcase_manager .ps-prof { color: #C9A96E; letter-spacing: 0.05em; text-transform: uppercase; font-size: 10.5px !important; }
 .vc-layout-showcase_manager .ps-rep,
@@ -1221,17 +1343,24 @@
 .ps-eng-spec-bar {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 5px 6px;
   align-self: flex-start;
+  max-width: calc(100% - 64px);
   padding: 4px 10px;
   border: 1px solid color-mix(in srgb, var(--card-accent, #38BDF8) 55%, transparent);
   background: rgba(2, 6, 23, 0.55);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--card-accent, #38BDF8);
+  overflow-wrap: anywhere;
+}
+.desktop-mode .ps-eng-spec-bar {
+  max-width: calc(100% - 104px);
+  font-size: 10px;
 }
 
 .ps-eng-spec-dot {
@@ -1346,8 +1475,8 @@
 
 .tg-mini-shell.has-ps-prop > .tg-mini-ps-prop {
   position: absolute;
-  top: -10px;
-  right: -8px;
+  top: -12px;
+  right: -6px;
   pointer-events: none;
   z-index: 8;
   display: block;
@@ -1411,6 +1540,11 @@
 #tg-modal-frame.has-ps-prop .card-hero {
   padding-right: 92px;
   text-align: left;
+}
+@media (max-width: 560px) {
+  #tg-modal-frame.has-ps-prop .card-hero {
+    padding-right: 60px;
+  }
 }
 
 #tg-modal-frame.has-ps-prop .ds-avatar {
@@ -1595,14 +1729,14 @@
 #tg-modal-frame.vc-layout-showcase_engineer .card-btn { border-radius: 3px; background: rgba(2,6,23,0.58); border-color: rgba(56,189,248,0.35); color: #E2E8F0; }
 
 /* --------------------------------------------------------------------------
-   6. Responsive Rules & Reduced Motion
+   6. Responsive Rules (Small Mobile -> Mobile -> Tablet -> Laptop -> Large Desktop)
    -------------------------------------------------------------------------- */
 @media (min-width: 820px) {
   .ps-public-stage .ps-scene {
-    max-width: 820px;
+    max-width: min(820px, calc(100% - 48px));
   }
   .ps-public-stage .ps-shell.preview-frame {
-    max-width: 820px;
+    max-width: 100%;
     padding: 12px;
     border-radius: 26px;
   }
@@ -1611,54 +1745,218 @@
     min-height: auto;
   }
   .ps-public-stage .ps-inner {
-    padding: 26px 28px 20px;
-    gap: 16px;
+    padding: 28px 30px 22px;
+    gap: 18px;
+  }
+  .ps-public-stage .vc-layout-showcase_teacher .ps-inner {
+    padding: 46px 32px 24px 44px;
+  }
+  .ps-public-stage .vc-layout-showcase_professor .ps-inner {
+    padding: 30px 32px 24px;
+  }
+  .ps-public-stage .vc-layout-showcase_manager .ps-inner {
+    padding: 28px 30px 22px 34px;
+  }
+  .ps-public-stage .vc-layout-showcase_medical .ps-header.card-hero {
+    padding: 18px 104px 18px 20px !important;
   }
   .ps-public-stage .ps-brand {
-    padding-right: 92px;
+    padding-right: 112px;
+    gap: 16px;
+  }
+  .ps-public-stage .vc-layout-showcase_medical .ps-brand {
+    padding-right: 0;
+  }
+  .ps-public-stage .ps-eng-spec-bar {
+    max-width: calc(100% - 104px);
+    font-size: 10px;
   }
   .ps-public-stage .ps-grid {
     display: grid;
     grid-template-columns: 1.08fr 0.92fr;
-    gap: 16px;
+    gap: 18px;
     align-items: start;
   }
   .ps-public-stage .ps-hero-prop-anchor {
-    top: -58px;
-    right: -38px;
+    top: -48px;
+    right: -18px;
+    transform: scale(0.94);
+    transform-origin: top right;
+  }
+  .ps-public-stage .ps-scene-showcase_aero .ps-hero-prop-anchor {
+    top: -54px;
+    right: -12px;
+    transform: scale(0.9);
+  }
+  .ps-public-stage .ps-scene-showcase_medical .ps-hero-prop-anchor {
+    top: -38px;
+    right: 10px;
+    transform: scale(0.9);
   }
   .ps-public-stage .ps-ring-1 {
-    width: 860px;
-    margin-left: -430px;
+    width: min(860px, 108%);
+    margin-left: calc(min(860px, 108%) / -2);
   }
   .ps-public-stage .ps-ring-2 {
-    width: 900px;
-    margin-left: -450px;
+    width: min(900px, 112%);
+    margin-left: calc(min(900px, 112%) / -2);
   }
 }
 
-@media (max-width: 560px) {
+/* Large Desktop Balanced Expansion (1200px+) */
+@media (min-width: 1200px) {
   .ps-public-stage {
-    padding: 40px 10px 44px;
+    padding: 72px 32px 68px;
+  }
+  .ps-public-stage .ps-scene {
+    max-width: 920px;
+  }
+  .ps-public-stage .ps-inner {
+    padding: 32px 36px 26px;
+    gap: 20px;
+  }
+  .ps-public-stage .ps-grid {
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 24px;
+  }
+  .ps-public-stage .ps-name {
+    font-size: 23px !important;
+  }
+  .ps-public-stage .vc-layout-showcase_professor .ps-name {
+    font-size: 28px !important;
+  }
+  .ps-public-stage .ps-brand .ds-avatar,
+  .ps-public-stage .ps-brand .ds-profile-avatar {
+    width: 66px !important;
+    height: 66px !important;
+  }
+}
+
+/* Tablet Safety (600px - 819px) */
+@media (min-width: 600px) and (max-width: 819px) {
+  .ps-public-stage .ps-scene {
+    max-width: 540px;
+  }
+  .ps-public-stage .ps-inner {
+    padding: 24px 22px 20px;
+  }
+  .ps-public-stage .ps-brand {
+    padding-right: 92px;
+  }
+  .ps-public-stage .ps-ring { display: none; }
+}
+
+/* Mobile & Small Tablet (<= 599px) */
+@media (max-width: 599px) {
+  .ps-public-stage {
+    padding: 50px 12px 44px;
+    justify-content: flex-start;
   }
   .ps-preview-stage {
-    padding: 46px 10px 40px;
+    padding: 48px 10px 36px;
     border-radius: 18px;
   }
+  .ps-scene {
+    max-width: 100%;
+  }
+  .ps-shell.preview-frame {
+    padding: 8px;
+    border-radius: 28px;
+  }
+  .ps-screen {
+    border-radius: 20px;
+    min-height: auto;
+  }
+  .ps-inner {
+    padding: 18px 15px 16px;
+  }
   .ps-hero-prop-anchor {
-    top: -40px;
-    right: -12px;
-    transform: scale(0.76);
+    top: -34px;
+    right: -4px;
+    transform: scale(0.68);
     transform-origin: top right;
   }
+  .ps-scene-showcase_aero .ps-hero-prop-anchor {
+    top: -40px;
+    right: -4px;
+    transform: scale(0.62);
+  }
+  .ps-scene-showcase_medical .ps-hero-prop-anchor {
+    top: -28px;
+    right: 6px;
+    transform: scale(0.66);
+  }
   .ps-ring { display: none; }
-  .ps-brand { padding-right: 40px; }
+  .ps-brand {
+    padding-right: 64px;
+    gap: 10px;
+  }
+  .vc-layout-showcase_medical .ps-header.card-hero {
+    padding: 14px 58px 14px 14px !important;
+  }
+  .vc-layout-showcase_teacher .ps-inner {
+    padding: 44px 15px 18px 34px;
+  }
+  .vc-layout-showcase_manager .ps-inner {
+    padding: 20px 15px 18px 22px;
+  }
+  .vc-layout-showcase_professor .ps-inner {
+    padding: 24px 18px 20px;
+  }
+  .ps-eng-spec-bar {
+    max-width: calc(100% - 54px);
+    font-size: 9px;
+  }
+  .ps-brand .ds-avatar,
+  .ps-brand .ds-profile-avatar {
+    width: 50px !important;
+    height: 50px !important;
+  }
+  .ps-name {
+    font-size: 17.5px !important;
+  }
   .ps-actions-grid { grid-template-columns: 1fr 1fr; }
 }
 
+/* Small Mobile (<= 390px) */
 @media (max-width: 390px) {
+  .ps-public-stage {
+    padding: 46px 8px 36px;
+  }
+  .ps-hero-prop-anchor {
+    top: -28px;
+    right: 0;
+    transform: scale(0.56);
+  }
+  .ps-scene-showcase_aero .ps-hero-prop-anchor {
+    top: -34px;
+    right: 0;
+    transform: scale(0.52);
+  }
+  .ps-brand {
+    padding-right: 52px;
+    align-items: flex-start;
+  }
+  .ps-stats-strip {
+    grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+  }
   .ps-call-row { grid-template-columns: 1fr; }
   .ps-actions-grid { grid-template-columns: 1fr; }
+  .ps-btn.card-btn { width: 100%; }
+}
+
+/* Prevent crushed columns if user toggles "Desktop View" on a phone/small tablet */
+@media (max-width: 720px) {
+  .desktop-mode .ps-scene {
+    max-width: 100%;
+  }
+  .desktop-mode .ps-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .desktop-mode .ps-ring {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -50,12 +50,52 @@ Rails.application.routes.draw do
       end
     end
 
+    # Digital Product & Service Catalog Studio & Management Dashboard
+    resources :catalogs do
+      collection do
+        get :themes
+      end
+      member do
+        get :preview
+        get :qr_code
+        get :plan
+        post :checkout
+        patch :apply_theme
+        delete :remove_logo
+        delete :remove_banner
+        delete :remove_background_image
+        delete "gallery_images/:attachment_id", action: :remove_gallery_image, as: :remove_gallery_image
+      end
+      resources :products, controller: "catalog_products", except: %i[index show] do
+        member do
+          get :qr_code
+          patch :move
+          delete "images/:attachment_id", action: :remove_image, as: :remove_image
+        end
+      end
+      resources :services, controller: "catalog_services", except: %i[index show] do
+        member do
+          get :qr_code
+          patch :move
+          delete "images/:attachment_id", action: :remove_image, as: :remove_image
+        end
+      end
+    end
+
     # Isolated public tool routes
     # Visiting Cards: /c/:slug
+    # Digital Product & Service Catalogs: /catalog/:slug
     # Future QR Menus: /m/:slug
     # Future Event Invites: /e/:slug
     get "c/:slug", to: "public_cards#show", as: :public_card, constraints: { slug: /[a-z0-9-]+/ }
     get "c/:slug/contact.vcf", to: "public_cards#vcard", as: :public_card_vcard, constraints: { slug: /[a-z0-9-]+/ }
+
+    get "catalog/:slug", to: "public_catalogs#show", as: :public_catalog, constraints: { slug: /[a-z0-9-]+/ }
+    get "catalog/:slug/qr", to: "public_catalogs#qr_code", as: :public_catalog_qr, constraints: { slug: /[a-z0-9-]+/ }
+    get "catalog/:slug/products/:item_slug", to: "public_catalogs#product", as: :public_catalog_product, constraints: { slug: /[a-z0-9-]+/, item_slug: /[a-z0-9-]+/ }
+    get "catalog/:slug/products/:item_slug/qr", to: "public_catalogs#product_qr", as: :public_catalog_product_qr, constraints: { slug: /[a-z0-9-]+/, item_slug: /[a-z0-9-]+/ }
+    get "catalog/:slug/services/:item_slug", to: "public_catalogs#service", as: :public_catalog_service, constraints: { slug: /[a-z0-9-]+/, item_slug: /[a-z0-9-]+/ }
+    get "catalog/:slug/services/:item_slug/qr", to: "public_catalogs#service_qr", as: :public_catalog_service_qr, constraints: { slug: /[a-z0-9-]+/, item_slug: /[a-z0-9-]+/ }
   end
 
   # HMAC-verified payment gateway webhook

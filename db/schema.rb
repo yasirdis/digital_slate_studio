@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_000001) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,110 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_000001) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "catalog_products", force: :cascade do |t|
+    t.bigint "catalog_id", null: false
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.text "short_description"
+    t.text "detailed_description"
+    t.integer "price_paise"
+    t.integer "discounted_price_paise"
+    t.string "currency", default: "INR", null: false
+    t.string "category"
+    t.string "sku"
+    t.string "brand"
+    t.string "availability", default: "in_stock", null: false
+    t.jsonb "specifications", default: [], null: false
+    t.jsonb "features", default: [], null: false
+    t.text "additional_info"
+    t.boolean "featured", default: false, null: false
+    t.boolean "has_detail_page", default: true, null: false
+    t.jsonb "field_visibility", default: {}, null: false
+    t.integer "position", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["archived_at"], name: "index_catalog_products_on_archived_at"
+    t.index ["catalog_id", "featured"], name: "index_catalog_products_on_catalog_id_and_featured"
+    t.index ["catalog_id", "slug"], name: "index_catalog_products_on_catalog_id_and_slug", unique: true
+    t.index ["catalog_id", "status", "position"], name: "index_catalog_products_on_catalog_id_and_status_and_position"
+    t.index ["catalog_id"], name: "index_catalog_products_on_catalog_id"
+    t.index ["category"], name: "index_catalog_products_on_category"
+    t.index ["features"], name: "index_catalog_products_on_features", using: :gin
+    t.index ["specifications"], name: "index_catalog_products_on_specifications", using: :gin
+  end
+
+  create_table "catalog_services", force: :cascade do |t|
+    t.bigint "catalog_id", null: false
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.text "short_description"
+    t.text "detailed_description"
+    t.integer "price_paise"
+    t.string "price_label"
+    t.string "currency", default: "INR", null: false
+    t.string "category"
+    t.string "duration"
+    t.jsonb "features", default: [], null: false
+    t.text "additional_info"
+    t.boolean "featured", default: false, null: false
+    t.boolean "has_detail_page", default: true, null: false
+    t.jsonb "field_visibility", default: {}, null: false
+    t.integer "position", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["archived_at"], name: "index_catalog_services_on_archived_at"
+    t.index ["catalog_id", "featured"], name: "index_catalog_services_on_catalog_id_and_featured"
+    t.index ["catalog_id", "slug"], name: "index_catalog_services_on_catalog_id_and_slug", unique: true
+    t.index ["catalog_id", "status", "position"], name: "index_catalog_services_on_catalog_id_and_status_and_position"
+    t.index ["catalog_id"], name: "index_catalog_services_on_catalog_id"
+    t.index ["category"], name: "index_catalog_services_on_category"
+    t.index ["features"], name: "index_catalog_services_on_features", using: :gin
+  end
+
+  create_table "catalogs", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "slug", null: false
+    t.string "business_name", null: false
+    t.string "tagline"
+    t.string "business_category"
+    t.text "short_intro"
+    t.text "detailed_description"
+    t.text "mission_vision"
+    t.text "objectives"
+    t.integer "established_year"
+    t.text "address"
+    t.string "maps_url"
+    t.string "phone"
+    t.string "whatsapp"
+    t.string "email"
+    t.string "website"
+    t.string "business_hours"
+    t.jsonb "social_links", default: {}, null: false
+    t.string "theme_preset", default: "corporate-business", null: false
+    t.string "plan_key", default: "basic", null: false
+    t.jsonb "visibility_flags", default: {}, null: false
+    t.jsonb "customization", default: {}, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "expires_at"
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["archived_at"], name: "index_catalogs_on_archived_at"
+    t.index ["customization"], name: "index_catalogs_on_customization", using: :gin
+    t.index ["expires_at"], name: "index_catalogs_on_expires_at"
+    t.index ["plan_key"], name: "index_catalogs_on_plan_key"
+    t.index ["slug"], name: "index_catalogs_on_slug", unique: true
+    t.index ["social_links"], name: "index_catalogs_on_social_links", using: :gin
+    t.index ["status"], name: "index_catalogs_on_status"
+    t.index ["theme_preset"], name: "index_catalogs_on_theme_preset"
+    t.index ["user_id"], name: "index_catalogs_on_user_id"
+    t.index ["visibility_flags"], name: "index_catalogs_on_visibility_flags", using: :gin
   end
 
   create_table "enquiries", force: :cascade do |t|
@@ -165,6 +269,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_000001) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "catalog_products", "catalogs"
+  add_foreign_key "catalog_services", "catalogs"
+  add_foreign_key "catalogs", "users"
   add_foreign_key "payments", "users"
   add_foreign_key "social_links", "visiting_cards"
   add_foreign_key "visiting_cards", "users"

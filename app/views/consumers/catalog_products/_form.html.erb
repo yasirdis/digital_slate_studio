@@ -1,0 +1,119 @@
+<%= form_with model: product, url: form_url, method: form_method, class: "cat-card-panel", local: true do |f| %>
+  <div class="row g-3">
+    <div class="col-md-7">
+      <%= f.label :name, "Product Name *", class: "form-label fw-bold small" %>
+      <%= f.text_field :name, class: "form-control", required: true, placeholder: "e.g., Wireless Noise-Canceling Headphones" %>
+    </div>
+    <div class="col-md-5">
+      <%= f.label :slug, "URL Slug (Optional)", class: "form-label fw-bold small" %>
+      <%= f.text_field :slug, class: "form-control", placeholder: "auto-generated" %>
+    </div>
+
+    <div class="col-md-4">
+      <%= f.label :category, "Category", class: "form-label fw-bold small" %>
+      <%= f.text_field :category, class: "form-control", placeholder: "e.g., Audio, Apparel, Bakery" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :brand, "Brand", class: "form-label fw-bold small" %>
+      <%= f.text_field :brand, class: "form-control", placeholder: "Optional brand name" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :sku, "Product Code / SKU", class: "form-label fw-bold small" %>
+      <%= f.text_field :sku, class: "form-control", placeholder: "e.g., WH-1000" %>
+    </div>
+
+    <div class="col-md-4">
+      <%= f.label :price_rupees, "Price (₹ INR, Optional)", class: "form-label fw-bold small" %>
+      <%= f.number_field :price_rupees, class: "form-control", step: "0.01", min: "0", placeholder: "1499" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :discounted_price_rupees, "Discounted Price (₹, Optional)", class: "form-label fw-bold small" %>
+      <%= f.number_field :discounted_price_rupees, class: "form-control", step: "0.01", min: "0", placeholder: "1199" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :availability, "Availability Status", class: "form-label fw-bold small" %>
+      <%= f.select :availability, options_for_select(CatalogProduct::AVAILABILITY_OPTIONS.map { |k, v| [v, k] }, product.availability), {}, class: "form-select" %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :short_description, "Short Description", class: "form-label fw-bold small" %>
+      <%= f.text_area :short_description, class: "form-control", rows: 2, placeholder: "Brief summary shown on the product card..." %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :detailed_description, "Detailed Description", class: "form-label fw-bold small" %>
+      <%= f.text_area :detailed_description, class: "form-control", rows: 4, placeholder: "Full product overview shown on the detail page or quick view..." %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.label :specifications_text, "Specifications (one per line as Key: Value)", class: "form-label fw-bold small" %>
+      <%= f.text_area :specifications_text, class: "form-control", rows: 4, placeholder: "Material: Stainless Steel\nWeight: 450g\nWarranty: 2 Years" %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :features_text, "Features & Benefits (one per line)", class: "form-label fw-bold small" %>
+      <%= f.text_area :features_text, class: "form-control", rows: 4, placeholder: "Fast USB-C charging\nWater-resistant design\nIncludes carry pouch" %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :additional_info, "Additional Information", class: "form-label fw-bold small" %>
+      <%= f.text_area :additional_info, class: "form-control", rows: 2, placeholder: "Shipping notes, care instructions, MOQ, warranty terms..." %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :images, "Product Images / Gallery (PNG/JPG/WebP, max 2 MB each, up to #{CatalogProduct::MAX_IMAGES})", class: "form-label fw-bold small" %>
+      <%= f.file_field :images, class: "form-control", multiple: true, accept: "image/png,image/jpeg,image/webp" %>
+      <% if product.persisted? && product.images.attached? %>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <% product.images.each do |img| %>
+            <div class="position-relative" style="width:78px;height:78px;">
+              <%= image_tag img, alt: product.name, class: "w-100 h-100 rounded object-fit-cover border" %>
+              <%= link_to "×", remove_image_catalog_product_path(catalog, product, attachment_id: img.id),
+                          data: { turbo_method: :delete, turbo_confirm: "Remove this product image?" },
+                          class: "position-absolute top-0 end-0 badge bg-danger text-decoration-none",
+                          style: "transform:translate(30%,-30%);" %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="col-md-4">
+      <div class="form-check form-switch mt-2">
+        <%= f.check_box :has_detail_page, class: "form-check-input", id: "product_has_detail_page" %>
+        <%= f.label :has_detail_page, "Dedicated Product Detail Page", class: "form-check-label small fw-bold" %>
+        <div class="form-text">Off = opens inside a quick-view popup on the main catalog page.</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="form-check form-switch mt-2">
+        <%= f.check_box :featured, class: "form-check-input", id: "product_featured" %>
+        <%= f.label :featured, "Mark as Featured Product", class: "form-check-label small fw-bold" %>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :status, "Visibility Status", class: "form-label fw-bold small" %>
+      <%= f.select :status, options_for_select([["Active (Public)", "active"], ["Hidden", "hidden"]], product.status), {}, class: "form-select form-select-sm" %>
+    </div>
+
+    <div class="col-12 mt-2">
+      <hr>
+      <div class="small fw-bold text-uppercase text-muted mb-2">Individual Product Field Visibility</div>
+      <div class="row g-2">
+        <% CatalogProduct::FIELD_VISIBILITY_LABELS.each do |fkey, flabel| %>
+          <div class="col-md-4 col-sm-6">
+            <label class="cat-toggle-row mb-0">
+              <span class="small"><%= flabel %></span>
+              <%= hidden_field_tag "catalog_product[field_visibility][#{fkey}]", "0" %>
+              <%= check_box_tag "catalog_product[field_visibility][#{fkey}]", "1", product.show_field?(fkey), class: "form-check-input m-0" %>
+            </label>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="col-12 pt-3 border-top d-flex justify-content-between flex-wrap gap-2">
+      <%= link_to "Cancel", catalog_path(catalog, anchor: "products-panel"), class: "ds-btn" %>
+      <%= f.submit (product.persisted? ? "Save Product Changes" : "Add Product to Catalog"), class: "ds-btn ds-btn-primary" %>
+    </div>
+  </div>
+<% end %>

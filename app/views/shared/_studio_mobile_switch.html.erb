@@ -1,0 +1,31 @@
+<%# Shared Mobile & Tablet Settings / Live Preview Switcher (shown below 1024px) %>
+<% target_id = local_assigns.fetch(:target_id) %>
+<% settings_label = local_assigns.fetch(:settings_label, "Settings") %>
+<% preview_label = local_assigns.fetch(:preview_label, "Live Preview") %>
+
+<div class="ds-mobile-switch" role="tablist" aria-label="Editor view switch" data-split-switch="<%= target_id %>">
+  <button type="button"
+          class="ds-mobile-switch-btn active"
+          role="tab"
+          aria-selected="true"
+          data-split-pane-btn="settings">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+      <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+      <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+      <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+    </svg>
+    <span><%= settings_label %></span>
+  </button>
+  <button type="button"
+          class="ds-mobile-switch-btn"
+          role="tab"
+          aria-selected="false"
+          data-split-pane-btn="preview">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+    <span><%= preview_label %></span>
+  </button>
+</div>

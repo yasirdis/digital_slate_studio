@@ -1,0 +1,78 @@
+<%
+  primary_img = service.primary_image
+  show_price = catalog.show_flag?("service_prices") && service.show_field?("price") && service.formatted_price.present?
+  show_duration = catalog.show_flag?("service_duration") && service.show_field?("duration") && service.duration.present?
+  show_desc = service.show_field?("short_description") && service.short_description.present?
+  show_feats = catalog.show_flag?("service_features") && service.show_field?("features") && service.features_list.any?
+  show_enquiry = service.show_field?("enquiry")
+  wa_url = service.whatsapp_enquiry_url(catalog_url: public_url)
+  detail_href = if service.has_detail_page? && !live_mode && !is_preview
+                  public_catalog_service_path(catalog.slug, service.slug)
+                end
+  qv_payload = {
+    name: service.name,
+    image: primary_img ? url_for(primary_img) : nil,
+    category: (service.show_field?("category") ? service.category : nil),
+    duration: (show_duration ? service.duration : nil),
+    price: (show_price ? service.formatted_price : nil),
+    description: (service.show_field?("detailed_description") ? (service.detailed_description.presence || service.short_description) : service.short_description),
+    features: (show_feats ? service.features_list : []),
+    additional_info: (service.show_field?("additional_info") ? service.additional_info : nil),
+    whatsapp_url: wa_url
+  }.to_json
+%>
+
+<article class="cat-item-card" data-cat-item-group="services" data-cat-category="<%= service.category.to_s %>">
+  <div class="cat-item-media">
+    <% if primary_img %>
+      <%= image_tag primary_img, alt: service.name, loading: "lazy" %>
+    <% else %>
+      <span><%= VisitingCard.extract_initials(service.name, fallback: "SV", max_length: 2) %></span>
+    <% end %>
+    <% if service.featured? %>
+      <span class="cat-badge-float">Popular</span>
+    <% elsif show_duration %>
+      <span class="cat-badge-float" data-vis="service_duration"><%= service.duration %></span>
+    <% end %>
+  </div>
+
+  <div class="cat-item-body">
+    <% meta_parts = [] %>
+    <% meta_parts << service.category if service.show_field?("category") && service.category.present? %>
+    <% meta_parts << service.duration if show_duration %>
+    <% if meta_parts.any? %>
+      <div class="cat-item-meta"><%= meta_parts.join(" • ") %></div>
+    <% end %>
+
+    <h3 class="cat-item-title"><%= service.name %></h3>
+
+    <% if show_desc %>
+      <p class="cat-item-desc"><%= service.short_description %></p>
+    <% end %>
+
+    <% if show_feats %>
+      <ul class="cat-features-list" data-vis="service_features">
+        <% service.features_list.first(3).each do |feat| %>
+          <li><%= feat %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if show_price %>
+      <div class="cat-price-row" data-vis="service_prices">
+        <span class="cat-price-now"><%= service.formatted_price %></span>
+      </div>
+    <% end %>
+
+    <div class="cat-item-foot">
+      <% if detail_href %>
+        <%= link_to "View Details →", detail_href, class: "cat-btn cat-btn-primary", style: "padding:7px 14px;font-size:12.5px;" %>
+      <% else %>
+        <button type="button" class="cat-btn cat-btn-primary" style="padding:7px 14px;font-size:12.5px;" data-cat-quickview="<%= qv_payload %>">Quick View</button>
+      <% end %>
+      <% if show_enquiry && wa_url.present? %>
+        <a href="<%= wa_url %>" target="_blank" rel="noopener noreferrer" class="cat-btn cat-btn-wa" style="padding:7px 12px;font-size:12.5px;">Enquire</a>
+      <% end %>
+    </div>
+  </div>
+</article>

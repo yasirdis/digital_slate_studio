@@ -1,0 +1,95 @@
+<% content_for :title, "Plans & Upgrades — #{@catalog.business_name}" %>
+
+<div class="cat-page-head">
+  <div>
+    <h1>Catalog Plans &amp; Upgrades</h1>
+    <p class="cat-page-sub">
+      Current plan for <strong><%= @catalog.business_name %></strong>:
+      <strong><%= @current_plan[:name] %></strong>
+      (<%= @catalog.active_products_count %>/<%= @catalog.product_limit %> products used,
+       <%= @catalog.active_services_count %>/<%= @catalog.service_limit %> services used).
+    </p>
+  </div>
+  <%= link_to "← Back to Catalog", catalog_path(@catalog), class: "ds-btn ds-btn-sm" %>
+</div>
+
+<div class="alert alert-info border-0 shadow-sm small mb-4">
+  <strong>Billing &amp; Service Allowance Rules:</strong>
+  <%= CatalogPlans.counting_mode_label %>
+  • <%= CatalogPlans.billing_note %>.
+</div>
+
+<% if @pending_payment %>
+  <div class="cat-card-panel border-warning mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <div class="fw-bold">Pending Payment Order: <code><%= @pending_payment.gateway_order_id %></code></div>
+        <div class="small text-muted">
+          <%= @pending_payment.plan_label %> • <strong><%= @pending_payment.formatted_amount %></strong> • Awaiting verified payment confirmation.
+        </div>
+      </div>
+      <span class="cat-chip amber">Pending Verification</span>
+    </div>
+  </div>
+<% end %>
+
+<div class="cat-plans-grid mb-4">
+  <% @plans.each do |plan| %>
+    <% is_current = (plan[:key] == @catalog.plan_key) %>
+    <% is_popular = (plan[:key] == "growth") %>
+    <article class="cat-plan-card <%= 'is-current' if is_current %> <%= 'is-popular' if is_popular && !is_current %>">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="fw-bold"><%= plan[:name] %></span>
+        <% if is_current %>
+          <span class="cat-chip teal">Current Plan</span>
+        <% elsif is_popular %>
+          <span class="cat-chip blue">Popular</span>
+        <% end %>
+      </div>
+      <div class="cat-plan-price"><%= CatalogPlans.formatted_price(plan[:price_paise]) %></div>
+      <div class="small fw-semibold text-primary">Up to <%= plan[:product_limit] %> <%= plan[:product_limit] == 1 ? "product" : "products" %></div>
+      <div class="small text-muted"><%= CatalogPlans.service_rule_summary(plan) %></div>
+      <p class="small text-muted mb-2 flex-grow-1"><%= plan[:description] %></p>
+
+      <% if is_current && @catalog.live? %>
+        <button type="button" class="ds-btn ds-btn-sm w-100" disabled>Active Plan</button>
+      <% else %>
+        <%= form_with url: checkout_catalog_path(@catalog), method: :post, local: true do %>
+          <%= hidden_field_tag :plan_key, plan[:key] %>
+          <%= select_tag :payment_method, options_for_select([["UPI", "upi"], ["Card / Netbanking", "card_netbanking"]]), class: "form-select form-select-sm mb-2" %>
+          <%= submit_tag (is_current ? "Activate #{plan[:name]}" : "Choose #{plan[:name]}"), class: "ds-btn #{is_popular ? 'ds-btn-primary' : 'ds-btn-teal'} ds-btn-sm w-100" %>
+        <% end %>
+      <% end %>
+    </article>
+  <% end %>
+</div>
+
+<% if @paid_payments.any? %>
+  <div class="cat-card-panel">
+    <h2 class="h6 fw-bold mb-3">Payment History</h2>
+    <div class="table-responsive">
+      <table class="table table-sm mb-0 small">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Plan</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @paid_payments.each do |pmt| %>
+            <tr>
+              <td><code><%= pmt.gateway_order_id %></code></td>
+              <td><%= pmt.plan_label %></td>
+              <td><%= pmt.formatted_amount %></td>
+              <td><%= pmt.paid_at&.strftime("%d %b %Y") %></td>
+              <td><span class="ds-badge ds-badge-active">Paid</span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% end %>

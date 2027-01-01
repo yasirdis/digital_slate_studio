@@ -14,9 +14,14 @@
   <% end %>
 </div>
 
-<div class="studio-grid" id="editor-studio-grid" data-preview-container>
+<%= render "shared/studio_mobile_switch",
+           target_id: "editor-studio-grid",
+           settings_label: "Card Settings",
+           preview_label: "Live Preview" %>
+
+<div class="studio-grid ds-split-grid" id="editor-studio-grid" data-preview-container data-split-editor data-mobile-pane="settings">
   <!-- Left Locked 4-Tab Panel -->
-  <div class="ds-surface">
+  <div class="ds-surface ds-split-left" data-split-left>
     <%= form_with model: card, local: true, multipart: true, id: "card-studio-form" do |f| %>
       <div class="tab-bar" role="tablist">
         <button type="button" class="tab-btn active" data-tab="tab-details">1. Details</button>
@@ -25,6 +30,7 @@
         <button type="button" class="tab-btn" data-tab="tab-spec">4. Spec</button>
       </div>
 
+      <div class="ds-split-body" data-split-scroll="settings">
       <!-- Tab 1: Details -->
       <div class="tab-content active" id="tab-details">
         <h2>Card Type &amp; Identity</h2>
@@ -343,16 +349,17 @@
         <textarea class="spec-box" id="spec-output" readonly><%= card.spec_summary %></textarea>
         <button type="button" class="ds-btn ds-btn-primary" data-copy-spec>Copy Selected Spec</button>
       </div>
+      </div>
 
-      <!-- Save Footer -->
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 px-4 py-3 border-top" style="background: var(--ds-bg);">
+      <!-- Save Footer (Pinned) -->
+      <div class="ds-split-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-4 py-3 border-top">
         <span class="ds-hint">Changes are saved securely to your DigitalSlate account.</span>
         <%= f.submit(card.persisted? ? "Save Card Changes" : "Create Card & Preview", class: "ds-btn ds-btn-primary") %>
       </div>
     <% end %>
 
     <% if card.persisted? && (card.logo.attached? || card.profile_picture.attached?) %>
-      <div class="px-4 py-2 border-top d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: var(--ds-surface);">
+      <div class="ds-split-left-extra px-4 py-2 border-top d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: var(--ds-surface);">
         <% if card.logo.attached? %>
           <div class="d-flex align-items-center gap-2">
             <span class="ds-hint">Logo (<%= number_to_human_size(card.logo.byte_size) %>)</span>
@@ -370,7 +377,7 @@
   </div>
 
   <!-- Right Live Card Preview -->
-  <div class="preview-column">
+  <div class="preview-column ds-split-right" data-split-right>
     <div class="preview-toggle-bar" role="group" aria-label="Editor preview layout toggle">
       <button type="button" class="preview-toggle-btn active" data-mode="mobile" data-target="editor-studio-grid">
         Mobile View
@@ -380,11 +387,13 @@
       </button>
     </div>
 
-    <%= render "consumers/visiting_cards/card_preview",
-               card: card,
-               prefix: "ed",
-               vcf_url: (card.persisted? ? vcard_visiting_card_path(card) : nil),
-               card_url: (card.slug.present? ? public_card_url(card.slug) : "#{request.base_url}/c/your-slug") %>
+    <div class="ds-split-preview-scroll" data-split-scroll="preview">
+      <%= render "consumers/visiting_cards/card_preview",
+                 card: card,
+                 prefix: "ed",
+                 vcf_url: (card.persisted? ? vcard_visiting_card_path(card) : nil),
+                 card_url: (card.slug.present? ? public_card_url(card.slug) : "#{request.base_url}/c/your-slug") %>
+    </div>
 
     <div class="preview-actions">
       <% if card.persisted? %>

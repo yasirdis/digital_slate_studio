@@ -7,6 +7,10 @@ import "image_adjuster"
 import "landing_motion"
 import "vc_cinema"
 import "royal_king_reveal"
+import "catalog_studio"
+import "catalog_3d_motion"
+import "catalog_art_fx"
+import "studio_split"
 
 // DigitalSlate minimal vanilla JS — no inline onclick handlers.
 function initDigitalSlate() {

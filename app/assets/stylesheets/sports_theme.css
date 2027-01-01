@@ -157,6 +157,10 @@
   padding: 6px 14px;
   border-radius: 999px;
   box-shadow: 0 0 18px rgba(198, 255, 0, 0.35);
+  max-width: calc(100% - 48px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sp-pulse-dot {
@@ -251,10 +255,10 @@
 
 .sp-sport-emblem {
   position: absolute;
-  right: -6px;
+  right: -4px;
   bottom: -4px;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   pointer-events: none;
   z-index: 6;
   filter: drop-shadow(0 0 10px rgba(198, 255, 0, 0.55));
@@ -366,6 +370,8 @@
   padding: 6px 16px 12px;
   overflow-x: auto;
   scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
 }
 
 .sp-tab-bar::-webkit-scrollbar { display: none; }
@@ -376,7 +382,8 @@
 }
 
 .sp-tab-pill {
-  flex: 1;
+  flex: 1 0 auto;
+  scroll-snap-align: start;
   white-space: nowrap;
   border: 1px solid var(--sp-border);
   background: var(--sp-surface);
@@ -384,10 +391,11 @@
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   font-size: 12px;
   font-weight: 700;
-  padding: 8px 12px;
+  padding: 8px 13px;
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.2s ease;
+  text-align: center;
 }
 
 .sp-tab-pill:hover {
@@ -590,6 +598,13 @@
   overflow-wrap: anywhere;
 }
 
+.sp-highlights-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
 .sp-highlight-badge {
   font-family: var(--sp-display);
   font-size: 13.5px;
@@ -597,6 +612,7 @@
   color: var(--sp-lime);
   white-space: nowrap;
   letter-spacing: 0.5px;
+  flex-shrink: 0;
 }
 
 /* Handle dynamically added chips from social_and_details.js inside Highlights tab */
@@ -658,30 +674,63 @@
   background: var(--sp-surface);
   border: 1px solid var(--sp-border);
   border-radius: 22px;
-  padding: 18px 16px;
+  padding: 20px 16px;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .sp-qr-white-box {
   background: #FFFFFF;
-  display: inline-flex;
-  padding: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(172px, 100%);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 12px;
   border-radius: 18px;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-  margin-bottom: 10px;
+  margin: 0 auto 8px;
+  box-sizing: border-box;
+}
+
+.sp-qr-white-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 148px;
+  max-height: 148px;
+  aspect-ratio: 1 / 1;
+}
+
+.sp-qr-card .sp-action-pill {
+  max-width: 220px;
+  margin-inline: auto;
 }
 
 .sp-qr-caption {
   font-size: 12.5px;
   font-weight: 700;
   color: #FFFFFF;
+  text-align: center;
 }
 
 .sp-qr-sub {
   font-size: 11px;
   color: var(--sp-muted);
-  margin-top: 3px;
+  margin-top: 2px;
+  max-width: 100%;
   overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: center;
 }
 
 /* 7. Floating Bottom 5-Slot Dock Pill Bar */
@@ -716,18 +765,26 @@
   background: transparent;
   color: var(--sp-muted);
   border-radius: 999px;
-  padding: 8px 4px;
+  padding: 8px 3px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
+  min-width: 0;
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   font-size: 9.5px;
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
   transition: all 0.2s ease;
+}
+
+.sp-dock-btn span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sp-dock-btn:hover {
@@ -886,55 +943,119 @@
   color: #9BA3AE;
 }
 
-/* 10. Desktop Public Card Responsive Expansion */
-@media (min-width: 820px) {
-  .ps-public-stage .sp-scene {
-    max-width: 760px;
-  }
-  .ps-public-stage .sp-card-frame.preview-frame {
-    max-width: 760px;
-    border-radius: 26px;
-  }
-  .ps-public-stage .sp-screen.card-screen {
-    min-height: auto;
-  }
+/* 10. Responsive Breakpoints (Tablet -> Laptop -> Large Desktop -> Small Mobile) */
+@media (min-width: 600px) and (max-width: 819px) {
+  .ps-public-stage .sp-scene { max-width: 540px; }
   .ps-public-stage .sp-hero-main {
     flex-direction: row;
     text-align: left;
     justify-content: space-between;
-    padding: 6px 12px 4px;
   }
   .ps-public-stage .sp-hero-identity {
     flex-direction: row;
     text-align: left;
     gap: 16px;
   }
+}
+
+@media (min-width: 820px) {
+  .ps-public-stage .sp-scene {
+    max-width: min(820px, calc(100% - 40px));
+  }
+  .ps-public-stage .sp-card-frame.preview-frame {
+    max-width: 100%;
+    border-radius: 26px;
+  }
+  .ps-public-stage .sp-screen.card-screen {
+    min-height: auto;
+  }
+  .ps-public-stage .sp-hero.card-hero {
+    padding: 22px 28px 24px !important;
+  }
+  .ps-public-stage .sp-hero-main {
+    flex-direction: row;
+    text-align: left;
+    justify-content: space-between;
+    padding: 4px 0 2px;
+  }
+  .ps-public-stage .sp-hero-identity {
+    flex-direction: row;
+    text-align: left;
+    gap: 18px;
+  }
   .ps-public-stage .sp-stat-grid {
-    padding: 18px 26px 12px;
+    padding: 18px 28px 12px;
     gap: 12px;
   }
+  .ps-public-stage .sp-stat-grid.sp-cols-1 {
+    max-width: 320px;
+  }
+  .ps-public-stage .sp-stat-grid.sp-cols-2 {
+    max-width: 540px;
+  }
   .ps-public-stage .sp-tab-bar {
-    padding: 6px 26px 14px;
+    padding: 6px 28px 14px;
     gap: 8px;
   }
   .ps-public-stage .sp-tab-content-wrap {
-    padding: 4px 26px 20px;
+    padding: 4px 28px 22px;
   }
   .ps-public-stage .sp-secondary-grid {
     grid-template-columns: repeat(3, 1fr);
   }
   .ps-public-stage .sp-dock-wrap {
-    padding: 4px 26px 16px;
+    padding: 4px 28px 18px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .ps-public-stage .sp-scene {
+    max-width: 880px;
+  }
+  .ps-public-stage .sp-biz-name.shop-name {
+    font-size: 34px !important;
+  }
+  .ps-public-stage .sp-hero.card-hero {
+    padding: 26px 34px 28px !important;
+  }
+  .ps-public-stage .sp-stat-grid,
+  .ps-public-stage .sp-tab-bar,
+  .ps-public-stage .sp-tab-content-wrap,
+  .ps-public-stage .sp-dock-wrap {
+    padding-inline: 34px;
   }
 }
 
 /* Mobile Narrow Tweaks */
 @media (max-width: 420px) {
-  .sp-card-frame.preview-frame { border-radius: 28px; }
-  .sp-biz-name.shop-name { font-size: 24px !important; }
-  .sp-stat-value { font-size: 21px; }
+  .sp-card-frame.preview-frame { border-radius: 26px; }
+  .sp-hero.card-hero { padding: 14px 14px 16px !important; }
+  .sp-biz-name.shop-name { font-size: 22px !important; }
+  .sp-stat-grid { padding: 12px 12px 8px; gap: 6px; }
+  .sp-stat-box { padding: 10px 6px; border-radius: 15px; }
+  .sp-stat-value { font-size: 20px; }
+  .sp-stat-label { font-size: 8.5px; letter-spacing: 0.5px; }
+  .sp-tab-bar { padding: 6px 12px 10px; gap: 5px; }
+  .sp-tab-pill { font-size: 11px; padding: 7px 11px; }
+  .sp-tab-content-wrap { padding: 4px 12px 14px; }
+  .sp-dock-wrap { padding: 4px 12px 12px; }
+  .sp-dock-btn { font-size: 8.5px; padding: 7px 2px; }
   .sp-cta-grid-2 { grid-template-columns: 1fr; }
   .sp-secondary-grid { grid-template-columns: 1fr; }
+  .sp-highlight-row { padding: 10px 11px; gap: 8px; }
+}
+
+/* Prevent crushed columns if user toggles "Desktop View" on a phone/small tablet */
+@media (max-width: 720px) {
+  .desktop-mode .sp-scene { max-width: 100%; }
+  .desktop-mode .sp-hero-main,
+  .desktop-mode .sp-hero-identity {
+    flex-direction: column;
+    text-align: center;
+  }
+  .desktop-mode .sp-secondary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

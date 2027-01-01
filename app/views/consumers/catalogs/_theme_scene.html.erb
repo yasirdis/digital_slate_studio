@@ -1,0 +1,247 @@
+<%# Handcrafted static decorative SVG artwork per theme (zero user input, aria-hidden). %>
+<% scene = local_assigns[:scene].to_s %>
+<% return if scene.blank? %>
+
+<div class="cat-scene-layer" aria-hidden="true">
+  <% case scene %>
+  <% when "holi_splashes" %>
+    <svg class="cat-holi-splash-a" viewBox="0 0 240 240" fill="currentColor">
+      <path d="M122 22c28 2 44 26 66 44s48 22 46 52-34 40-48 64-18 46-46 46-44-24-70-36-50-24-50-54 22-48 40-72 34-46 62-44z"/>
+      <circle cx="34" cy="48" r="10"/><circle cx="204" cy="196" r="12"/><circle cx="192" cy="36" r="7"/>
+    </svg>
+    <svg class="cat-holi-splash-b" viewBox="0 0 240 240" fill="currentColor">
+      <path d="M110 18c34-6 58 22 82 42s42 48 28 76-48 24-66 48-34 42-64 34-36-40-54-64-32-52-18-78 58-52 92-58z"/>
+      <circle cx="48" cy="194" r="11"/><circle cx="210" cy="44" r="8"/>
+    </svg>
+
+  <% when "diwali_rangoli" %>
+    <svg class="cat-diwali-rangoli" viewBox="0 0 400 400" fill="none" stroke="#F59E0B" stroke-width="1.6">
+      <circle cx="200" cy="200" r="180" stroke-dasharray="6 8"/>
+      <circle cx="200" cy="200" r="145" stroke="#FDE68A"/>
+      <circle cx="200" cy="200" r="102" stroke="#FB7185"/>
+      <circle cx="200" cy="200" r="56"/>
+      <% 12.times do |i| %>
+        <g transform="rotate(<%= i * 30 %> 200 200)">
+          <path d="M200 20 C222 68 222 104 200 144 C178 104 178 68 200 20 Z" fill="rgba(245,158,11,0.12)"/>
+          <circle cx="200" cy="38" r="4" fill="#FDE68A"/>
+        </g>
+      <% end %>
+    </svg>
+    <div class="cat-diya-row">
+      <% 5.times do %>
+        <svg width="46" height="34" viewBox="0 0 46 34" fill="none">
+          <path class="cat-diya-flame" d="M23 2 C27 9 29 13 23 18 C17 13 19 9 23 2 Z" fill="#FDE047"/>
+          <path class="cat-diya-flame" d="M23 6 C25 10 26 13 23 16 C20 13 21 10 23 6 Z" fill="#FB923C"/>
+          <path d="M5 19 Q23 33 41 19 Q34 22 23 22 Q12 22 5 19 Z" fill="#B45309" stroke="#FDE68A" stroke-width="1"/>
+        </svg>
+      <% end %>
+    </div>
+
+  <% when "eid_lanterns" %>
+    <div class="cat-eid-pattern"></div>
+    <svg class="cat-eid-moon" viewBox="0 0 100 100" fill="none">
+      <path d="M68 18 A34 34 0 1 0 82 72 A26 26 0 1 1 68 18 Z" fill="#FDE68A"/>
+      <polygon points="74,30 77,37 85,38 79,43 81,50 74,46 67,50 69,43 63,38 71,37" fill="#F59E0B"/>
+    </svg>
+    <div class="cat-eid-lanterns">
+      <% 2.times do |idx| %>
+        <div class="cat-lantern-unit">
+          <svg width="44" height="<%= idx.zero? ? 120 : 96 %>" viewBox="0 0 44 120" fill="none">
+            <line x1="22" y1="0" x2="22" y2="<%= idx.zero? ? 42 : 24 %>" stroke="#D4AF37" stroke-width="1.5"/>
+            <path d="M12 52 L22 40 L32 52 L30 88 L22 98 L14 88 Z" fill="rgba(253,230,138,0.22)" stroke="#D4AF37" stroke-width="1.8"/>
+            <circle cx="22" cy="70" r="6" fill="#FDE68A" opacity="0.85"/>
+            <line x1="22" y1="98" x2="22" y2="114" stroke="#D4AF37" stroke-width="1.5"/>
+          </svg>
+        </div>
+      <% end %>
+    </div>
+
+  <% when "christmas_lights" %>
+    <svg class="cat-xmas-garland" viewBox="0 0 1200 64" preserveAspectRatio="none" fill="none">
+      <path d="M0 12 Q150 48 300 14 T600 14 T900 14 T1200 14" stroke="#D1FAE5" stroke-width="2" opacity="0.55"/>
+      <% [60, 140, 220, 340, 420, 500, 620, 700, 780, 900, 980, 1060, 1140].each_with_index do |cx, i| %>
+        <% col = %w[#EF4444 #FACC15 #34D399 #FDE68A][i % 4] %>
+        <circle class="cat-xmas-bulb" cx="<%= cx %>" cy="<%= i.even? ? 28 : 20 %>" r="5.5" fill="<%= col %>" style="color:<%= col %>;"/>
+      <% end %>
+    </svg>
+    <svg class="cat-xmas-trees" viewBox="0 0 220 200" fill="#10B981">
+      <polygon points="70,18 28,108 112,108"/><polygon points="70,62 18,158 122,158"/>
+      <rect x="62" y="158" width="16" height="28" fill="#78350F"/>
+      <polygon points="158,52 126,126 190,126"/><polygon points="158,88 118,168 198,168"/>
+      <rect x="152" y="168" width="12" height="22" fill="#78350F"/>
+    </svg>
+
+  <% when "new_year_spark" %>
+    <div class="cat-ny-halo"></div>
+
+  <% when "navratri_mandala" %>
+    <svg class="cat-navratri-mandala" viewBox="0 0 400 400" fill="none" stroke="#FDE047" stroke-width="1.6">
+      <circle cx="200" cy="200" r="184" stroke-dasharray="4 10"/>
+      <circle cx="200" cy="200" r="142" stroke="#EC4899"/>
+      <circle cx="200" cy="200" r="96"/>
+      <% 16.times do |i| %>
+        <g transform="rotate(<%= i * 22.5 %> 200 200)">
+          <polygon points="200,24 214,64 200,96 186,64" fill="rgba(236,72,153,0.16)" stroke="#F59E0B"/>
+        </g>
+      <% end %>
+    </svg>
+
+  <% when "durga_alpona" %>
+    <svg class="cat-durga-alpona" viewBox="0 0 400 400" fill="none" stroke="#BE123C" stroke-width="1.8">
+      <circle cx="200" cy="200" r="176" stroke-dasharray="5 9"/>
+      <circle cx="200" cy="200" r="130" stroke="#D97706"/>
+      <% 12.times do |i| %>
+        <g transform="rotate(<%= i * 30 %> 200 200)">
+          <path d="M200 32 C220 74 216 112 200 132 C184 112 180 74 200 32 Z" fill="rgba(190,18,60,0.08)"/>
+          <circle cx="200" cy="18" r="5" fill="#D97706" stroke="none"/>
+        </g>
+      <% end %>
+    </svg>
+
+  <% when "ganesh_toran" %>
+    <svg class="cat-toran-bar" viewBox="0 0 1200 68" preserveAspectRatio="none" fill="none">
+      <% 10.times do |i| %>
+        <% sx = i * 120 %>
+        <path d="M<%= sx %> 0 Q<%= sx + 60 %> 58 <%= sx + 120 %> 0" stroke="#15803D" stroke-width="4"/>
+        <circle cx="<%= sx + 28 %>" cy="22" r="8" fill="#F97316"/>
+        <circle cx="<%= sx + 60 %>" cy="36" r="10" fill="#FACC15"/>
+        <circle cx="<%= sx + 92 %>" cy="22" r="8" fill="#EA580C"/>
+      <% end %>
+    </svg>
+
+  <% when "rakhi_thread" %>
+    <svg class="cat-rakhi-wave" viewBox="0 0 1200 72" preserveAspectRatio="none" fill="none">
+      <path d="M0 36 Q150 6 300 36 T600 36 T900 36 T1200 36" stroke="#E11D48" stroke-width="3"/>
+      <path d="M0 44 Q150 14 300 44 T600 44 T900 44 T1200 44" stroke="#D97706" stroke-width="2" stroke-dasharray="8 6"/>
+      <% [300, 600, 900].each do |cx| %>
+        <circle cx="<%= cx %>" cy="40" r="12" fill="#FFF1F2" stroke="#D97706" stroke-width="2.5"/>
+        <circle cx="<%= cx %>" cy="40" r="5" fill="#E11D48"/>
+      <% end %>
+    </svg>
+
+  <% when "onam_pookalam" %>
+    <svg class="cat-onam-pookalam" viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="180" fill="rgba(250,204,21,0.16)" stroke="#CA8A04" stroke-width="3"/>
+      <circle cx="200" cy="200" r="142" fill="rgba(21,128,61,0.12)" stroke="#15803D" stroke-width="2"/>
+      <circle cx="200" cy="200" r="100" fill="rgba(234,88,12,0.12)" stroke="#EA580C" stroke-width="2"/>
+      <% 12.times do |i| %>
+        <ellipse cx="200" cy="60" rx="18" ry="42" fill="#FACC15" opacity="0.5" transform="rotate(<%= i * 30 %> 200 200)"/>
+        <ellipse cx="200" cy="112" rx="12" ry="26" fill="#E11D48" opacity="0.45" transform="rotate(<%= i * 30 + 15 %> 200 200)"/>
+      <% end %>
+      <circle cx="200" cy="200" r="32" fill="#FEF08A" stroke="#CA8A04" stroke-width="2"/>
+    </svg>
+
+  <% when "pongal_kolam" %>
+    <svg class="cat-pongal-kolam" viewBox="0 0 220 220" fill="none" stroke="#EA580C" stroke-width="2">
+      <path d="M110 18 Q202 18 202 110 Q202 202 110 202 Q18 202 18 110 Q18 18 110 18 Z" stroke-dasharray="6 6"/>
+      <rect x="46" y="46" width="128" height="128" rx="18" transform="rotate(45 110 110)"/>
+      <circle cx="110" cy="110" r="36" stroke="#15803D" stroke-width="2.5"/>
+      <circle cx="110" cy="110" r="8" fill="#F97316"/>
+    </svg>
+
+  <% when "sankranti_kites" %>
+    <svg class="cat-sankranti-clouds" viewBox="0 0 1200 120" preserveAspectRatio="none" fill="#FFFFFF">
+      <path d="M80 90 a32 24 0 0 1 56 -12 a36 28 0 0 1 68 8 a28 20 0 0 1 42 16 H68 Z"/>
+      <path d="M520 74 a28 20 0 0 1 48 -10 a34 26 0 0 1 64 8 a26 18 0 0 1 38 14 H508 Z"/>
+      <path d="M900 94 a32 22 0 0 1 52 -12 a38 28 0 0 1 70 10 a26 18 0 0 1 40 14 H888 Z"/>
+    </svg>
+
+  <% when "baisakhi_wheat" %>
+    <svg class="cat-baisakhi-wheat" viewBox="0 0 1200 110" preserveAspectRatio="none" fill="none" stroke="#CA8A04" stroke-width="3">
+      <% 18.times do |i| %>
+        <% bx = i * 68 + 18 %>
+        <path d="M<%= bx %> 110 Q<%= bx + (i.even? ? -12 : 12) %> 58 <%= bx + (i.even? ? -22 : 22) %> 14"/>
+        <ellipse cx="<%= bx + (i.even? ? -16 : 16) %>" cy="36" rx="5" ry="11" fill="#FACC15" opacity="0.65"/>
+        <ellipse cx="<%= bx + (i.even? ? -20 : 20) %>" cy="22" rx="4" ry="9" fill="#EAB308" opacity="0.65"/>
+      <% end %>
+    </svg>
+
+  <% when "independence_chakra" %>
+    <svg class="cat-ind-chakra" viewBox="0 0 300 300" fill="none" stroke="#1E3A8A">
+      <circle cx="150" cy="150" r="126" stroke-width="8"/>
+      <circle cx="150" cy="150" r="20" fill="#1E3A8A"/>
+      <% 24.times do |i| %>
+        <line x1="150" y1="150" x2="150" y2="26" stroke-width="2.2" transform="rotate(<%= i * 15 %> 150 150)"/>
+      <% end %>
+    </svg>
+
+  <% when "republic_arch" %>
+    <svg class="cat-rep-arch" viewBox="0 0 560 220" fill="none" stroke="#F8FAFC" stroke-width="2">
+      <rect x="70" y="26" width="420" height="24" fill="rgba(249,115,22,0.22)"/>
+      <rect x="110" y="50" width="340" height="170" fill="rgba(255,255,255,0.05)"/>
+      <path d="M210 220 V126 A70 70 0 0 1 350 126 V220 Z" fill="rgba(15,23,42,0.8)" stroke="#22C55E"/>
+    </svg>
+
+  <% when "valentine_arcs" %>
+    <svg class="cat-val-arc" viewBox="0 0 420 260" fill="none" stroke="#E11D48" stroke-width="1.6">
+      <path d="M210 230 C80 150 40 70 120 34 C168 12 200 48 210 74 C220 48 252 12 300 34 C380 70 340 150 210 230 Z" fill="rgba(244,114,182,0.12)"/>
+      <circle cx="210" cy="118" r="96" stroke-dasharray="4 8"/>
+    </svg>
+
+  <% when "wedding_wreath" %>
+    <svg class="cat-wedding-wreath" viewBox="0 0 400 400" fill="none" stroke="#A16207" stroke-width="1.5">
+      <circle cx="200" cy="200" r="158"/>
+      <circle cx="200" cy="200" r="146" stroke="#4D7C0F" stroke-dasharray="4 7"/>
+      <% 12.times do |i| %>
+        <path d="M200 36 C214 52 214 68 200 76 C186 68 186 52 200 36 Z" fill="rgba(77,124,15,0.16)" stroke="#4D7C0F" transform="rotate(<%= i * 30 %> 200 200)"/>
+      <% end %>
+    </svg>
+
+  <% when "cinema_monolith" %>
+    <svg class="cat-cinema-ridges" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path d="M0 240 L180 120 L340 190 L560 72 L760 176 L980 96 L1220 184 L1440 112 L1440 320 L0 320 Z" fill="rgba(15,23,42,0.42)"/>
+      <rect x="650" y="64" width="38" height="210" fill="rgba(56,189,248,0.14)" stroke="rgba(148,163,184,0.35)"/>
+      <path d="M0 270 L280 190 L520 250 L820 170 L1140 240 L1440 188 L1440 320 L0 320 Z" fill="rgba(2,6,23,0.52)"/>
+    </svg>
+
+  <% when "cinema_ridges" %>
+    <svg class="cat-cinema-ridges" viewBox="0 0 1440 300" preserveAspectRatio="none">
+      <path d="M0 210 Q240 110 480 185 T960 155 T1440 195 L1440 300 L0 300 Z" fill="rgba(16,185,129,0.14)"/>
+      <path d="M0 248 Q320 170 680 230 T1440 210 L1440 300 L0 300 Z" fill="rgba(6,28,23,0.62)"/>
+    </svg>
+
+  <% when "cinema_eclipse" %>
+    <svg class="cat-cinema-eclipse-orb" viewBox="0 0 360 360">
+      <defs>
+        <radialGradient id="dsEclipseGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="52%" stop-color="#F59E0B" stop-opacity="0.72"/>
+          <stop offset="72%" stop-color="#EA580C" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="180" cy="180" r="172" fill="url(#dsEclipseGlow)"/>
+      <circle cx="180" cy="180" r="96" fill="#050608" stroke="#FDE68A" stroke-width="1.4" opacity="0.96"/>
+    </svg>
+
+  <% when "sketch_journal" %>
+    <svg class="cat-sketch-doodles" viewBox="0 0 240 240" fill="none" stroke="#92400E" stroke-width="1.8" stroke-linecap="round">
+      <path d="M120 210 C120 130 96 76 42 42"/>
+      <path d="M98 118 C64 114 48 94 52 74 C76 74 96 92 98 118 Z" fill="rgba(63,98,18,0.12)" stroke="#3F6212"/>
+      <path d="M114 152 C148 142 170 120 166 96 C140 98 118 122 114 152 Z" fill="rgba(180,83,9,0.1)"/>
+      <circle cx="184" cy="48" r="16" stroke-dasharray="4 4"/>
+    </svg>
+
+  <% when "pop_storybook" %>
+    <svg class="cat-pop-wave" viewBox="0 0 1200 54" preserveAspectRatio="none" fill="none">
+      <path d="M0 28 Q100 4 200 28 T400 28 T600 28 T800 28 T1000 28 T1200 28" stroke="#F43F5E" stroke-width="5"/>
+      <circle cx="180" cy="18" r="8" fill="#FACC15" stroke="#1E1B4B" stroke-width="2"/>
+      <circle cx="960" cy="36" r="10" fill="#38BDF8" stroke="#1E1B4B" stroke-width="2"/>
+    </svg>
+
+  <% when "retro_cause" %>
+    <svg class="cat-cause-seal" viewBox="0 0 120 120" fill="none" stroke="#14532D" stroke-width="1.8">
+      <circle cx="60" cy="60" r="52" stroke-dasharray="4 4"/>
+      <circle cx="60" cy="60" r="38"/>
+      <polygon points="60,34 66,52 84,52 69,62 75,80 60,70 45,80 51,62 36,52 54,52" fill="rgba(194,65,12,0.22)" stroke="#C2410C"/>
+    </svg>
+
+  <% when "blueprint_grid" %>
+    <div class="cat-blueprint-grid"></div>
+
+  <% when "kinetic_drop" %>
+    <div class="cat-kinetic-watermark">LIMITED</div>
+
+  <% when "turntable_halo" %>
+    <div class="cat-turntable-dome"></div>
+  <% end %>
+</div>

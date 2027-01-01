@@ -1,0 +1,140 @@
+<% content_for :title, @service.seo_title %>
+<% content_for :meta_description, @service.seo_description %>
+<% content_for :hide_header, true %>
+<% content_for :hide_footer, true %>
+<% content_for :main_class, "ds-main-public-catalog" %>
+<%= render "shared/theme_fonts" unless content_for?(:theme_fonts) %>
+
+<%
+  cust = @catalog.effective_customization
+  show_price = @catalog.show_flag?("service_prices") && @service.show_field?("price") && @service.formatted_price.present?
+  show_duration = @catalog.show_flag?("service_duration") && @service.show_field?("duration") && @service.duration.present?
+  wa_url = @service.whatsapp_enquiry_url(catalog_url: @item_url)
+  imgs = @service.images.attached? ? @service.images.to_a : []
+%>
+
+<div class="cat-site cat-theme-<%= @catalog.theme_preset %>" data-card-style="<%= cust['card_style'] %>" style="<%= @catalog.inline_style_vars %>">
+  <div class="cat-site-overlay">
+    <nav class="cat-nav">
+      <div class="cat-container cat-nav-inner">
+        <%= link_to "← Back to #{@catalog.business_name}", public_catalog_path(@catalog.slug), class: "cat-nav-brand" %>
+        <div class="cat-nav-links">
+          <button type="button" class="cat-filter-btn" data-copy-text="<%= @item_url %>">Copy Service Link</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="cat-container cat-detail-wrap">
+      <div class="cat-detail-grid">
+        <div>
+          <% if imgs.any? %>
+            <%= image_tag imgs.first, alt: @service.name, class: "cat-detail-main-img", id: "cat-detail-main-img" %>
+            <% if imgs.size > 1 %>
+              <div class="cat-thumb-strip">
+                <% imgs.each_with_index do |img, i| %>
+                  <button type="button" class="cat-thumb-btn <%= 'active' if i == 0 %>" data-cat-thumb="<%= url_for(img) %>" data-target="cat-detail-main-img" aria-label="View image <%= i + 1 %>">
+                    <%= image_tag img, alt: "#{@service.name} image #{i + 1}" %>
+                  </button>
+                <% end %>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="cat-detail-main-img d-flex align-items-center justify-content-center" style="font-size:3rem;font-weight:800;color:var(--cat-accent);">
+              <%= VisitingCard.extract_initials(@service.name, fallback: "SV", max_length: 2) %>
+            </div>
+          <% end %>
+        </div>
+
+        <div>
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            <% if @service.show_field?("category") && @service.category.present? %>
+              <span class="cat-chip blue"><%= @service.category %></span>
+            <% end %>
+            <% if show_duration %>
+              <span class="cat-chip teal">Duration: <%= @service.duration %></span>
+            <% end %>
+            <% if @service.featured? %>
+              <span class="cat-chip amber">Popular</span>
+            <% end %>
+          </div>
+
+          <h1 class="h2 mb-2"><%= @service.name %></h1>
+
+          <% if show_price %>
+            <div class="cat-price-row mb-3">
+              <span class="cat-price-now" style="font-size:1.85rem;"><%= @service.formatted_price %></span>
+            </div>
+          <% end %>
+
+          <% if @service.show_field?("short_description") && @service.short_description.present? %>
+            <p class="mb-3" style="font-size:1.02rem;"><%= @service.short_description %></p>
+          <% end %>
+
+          <% if @service.show_field?("enquiry") %>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <% if wa_url.present? %>
+                <a href="<%= wa_url %>" target="_blank" rel="noopener noreferrer" class="cat-btn cat-btn-wa">Enquire on WhatsApp</a>
+              <% end %>
+              <% if @catalog.phone.present? %>
+                <a href="tel:<%= @catalog.phone.gsub(/\s+/, '') %>" class="cat-btn cat-btn-primary">Call to Book</a>
+              <% end %>
+              <% if @catalog.email.present? %>
+                <a href="mailto:<%= @catalog.email %>?subject=<%= ERB::Util.url_encode("Service Enquiry: #{@service.name}") %>" class="cat-btn cat-btn-outline">Email Enquiry</a>
+              <% end %>
+            </div>
+          <% end %>
+
+          <% if @service.show_field?("detailed_description") && @service.detailed_description.present? %>
+            <div class="cat-info-card mb-3">
+              <h2 class="h6 mb-2">Service Overview</h2>
+              <p class="mb-0" style="white-space:pre-line;"><%= @service.detailed_description %></p>
+            </div>
+          <% end %>
+
+          <% if @catalog.show_flag?("service_features") && @service.show_field?("features") && @service.features_list.any? %>
+            <div class="cat-info-card mb-3">
+              <h2 class="h6 mb-2">Features &amp; Benefits</h2>
+              <ul class="cat-features-list">
+                <% @service.features_list.each do |feat| %>
+                  <li><%= feat %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <% if @service.show_field?("additional_info") && @service.additional_info.present? %>
+            <div class="cat-info-card mb-3">
+              <h2 class="h6 mb-2">Additional Information</h2>
+              <p class="mb-0" style="white-space:pre-line;"><%= @service.additional_info %></p>
+            </div>
+          <% end %>
+
+          <% if @catalog.show_flag?("qr_section") %>
+            <div class="cat-qr-box cat-qr-inline mt-3">
+              <img src="<%= public_catalog_service_qr_path(@catalog.slug, @service.slug, format: :svg) %>" alt="Service QR Code" class="cat-qr-inline-img">
+              <div class="cat-qr-inline-copy">
+                <div class="fw-bold small" style="color:#0F172A;">Service QR Code</div>
+                <div class="small text-muted mb-2">Scan to open this service page directly.</div>
+                <div class="cat-qr-inline-actions">
+                  <%= link_to "PNG", public_catalog_service_qr_path(@catalog.slug, @service.slug, format: :png, download: 1), class: "cat-btn cat-btn-outline", style: "padding:5px 12px;font-size:11.5px;" %>
+                  <%= link_to "SVG", public_catalog_service_qr_path(@catalog.slug, @service.slug, format: :svg, download: 1), class: "cat-btn cat-btn-outline", style: "padding:5px 12px;font-size:11.5px;" %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <% if @related_services.any? %>
+        <div class="mt-5 pt-4" style="border-top:1px solid var(--cat-border);">
+          <h2 class="h4 mb-3">More Services from <%= @catalog.business_name %></h2>
+          <div class="cat-items-grid" data-view-mode="grid">
+            <% @related_services.each do |rel| %>
+              <%= render "consumers/catalogs/service_card", catalog: @catalog, service: rel, public_url: @public_url, live_mode: false, is_preview: false %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

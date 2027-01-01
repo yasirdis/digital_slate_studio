@@ -37,6 +37,10 @@ class Payment < ApplicationRecord
     case payable_type
     when "VisitingCard"
       "#01 Visiting Card (Manual)"
+    when "Catalog"
+      target = metadata.is_a?(Hash) ? metadata["target_plan_key"] : nil
+      plan = CatalogPlans.find(target || payable&.plan_key)
+      "Digital Catalog — #{plan[:name]} Plan"
     else
       "DigitalSlate Tool"
     end
@@ -61,7 +65,12 @@ class Payment < ApplicationRecord
         paid_at: Time.current,
         gateway_payment_id: gateway_payment_id.presence || self.gateway_payment_id
       )
-      payable.extend_validity!(days: period_days) if payable.respond_to?(:extend_validity!)
+      if payable.is_a?(Catalog) && metadata.is_a?(Hash) && metadata["target_plan_key"].present?
+        catalog_days = metadata["flexible_billing"] ? nil : period_days
+        payable.apply_paid_plan!(metadata["target_plan_key"], period_days: catalog_days)
+      elsif payable.respond_to?(:extend_validity!)
+        payable.extend_validity!(days: period_days)
+      end
     end
     true
   end

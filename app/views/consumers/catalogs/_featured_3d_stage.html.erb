@@ -1,0 +1,175 @@
+<%
+  catalog = local_assigns.fetch(:catalog)
+  product = local_assigns.fetch(:product)
+  public_url = local_assigns.fetch(:public_url)
+  theme = local_assigns.fetch(:theme) { catalog.theme_config }
+  live_mode = local_assigns.fetch(:live_mode, false)
+  is_preview = local_assigns.fetch(:is_preview, false)
+
+  imgs = product.images.attached? ? product.images.to_a : []
+  primary_img = imgs.first
+  is_gallery_theme = theme[:id] == "interactive-product-gallery"
+  is_turntable_theme = theme[:id] == "showcase-studio-turntable"
+  tilt_max = theme[:id] == "minimal-luxury" ? "4" : (is_gallery_theme ? "5" : "8")
+
+  show_price = catalog.show_flag?("product_prices") && product.show_field?("price") && product.price_paise.present?
+  show_discount = show_price && product.show_field?("discount") && product.has_discount?
+  show_desc = catalog.show_flag?("product_descriptions") && product.show_field?("short_description") && product.short_description.present?
+  show_sku = catalog.show_flag?("product_sku") && product.show_field?("sku") && product.sku.present?
+  show_brand = catalog.show_flag?("product_brand") && product.show_field?("brand") && product.brand.present?
+  show_avail = catalog.show_flag?("product_availability") && product.show_field?("availability")
+  show_specs = catalog.show_flag?("product_specs") && product.show_field?("specifications") && product.specs_list.any?
+  show_enquiry = product.show_field?("enquiry")
+
+  wa_url = product.whatsapp_enquiry_url(catalog_url: public_url)
+  detail_href = if product.has_detail_page? && !live_mode && !is_preview
+                  public_catalog_product_path(catalog.slug, product.slug)
+                end
+
+  meta_parts = []
+  meta_parts << product.category if product.show_field?("category") && product.category.present?
+  meta_parts << product.brand if show_brand
+  meta_parts << "SKU: #{product.sku}" if show_sku
+  meta_parts << product.availability_label if show_avail
+
+  kicker_text = case theme[:id]
+                when "3d-premium-showcase" then "Flagship 3D Spotlight"
+                when "futuristic-3d-store" then "Featured Holo-Drop"
+                when "minimal-luxury" then "Signature Edition"
+                when "interactive-product-gallery" then "Interactive Studio View"
+                when "immersive-creative-catalog" then "Hero Showcase"
+                when "cinema-monolith-drift" then "Cinematic Horizon Feature"
+                when "cinema-botanical-reclaim" then "Living Atmosphere Showcase"
+                when "cinema-obsidian-eclipse" then "Eclipse Hero Reveal"
+                when "showcase-blueprint-studio" then "Technical Spec Inspection"
+                when "showcase-kinetic-custom" then "Limited Drop Feature"
+                when "showcase-studio-turntable" then "Interactive 3D Turntable"
+                else "Featured Product"
+                end
+
+  qv_payload = {
+    name: product.name,
+    image: primary_img ? url_for(primary_img) : nil,
+    category: (product.show_field?("category") ? product.category : nil),
+    brand: (show_brand ? product.brand : nil),
+    sku: (show_sku ? product.sku : nil),
+    price: (show_discount ? "#{product.formatted_discounted_price} (MRP #{product.formatted_price})" : (show_price ? product.formatted_price : nil)),
+    description: (product.show_field?("detailed_description") ? (product.detailed_description.presence || product.short_description) : product.short_description),
+    specs: (show_specs ? product.specs_list : []),
+    features: (catalog.show_flag?("product_features") && product.show_field?("features") ? product.features_list : []),
+    additional_info: (catalog.show_flag?("product_additional_info") && product.show_field?("additional_info") ? product.additional_info : nil),
+    whatsapp_url: wa_url
+  }.to_json
+%>
+
+<section class="cat-f3d-section" data-cat-reveal data-vis="products" aria-label="Featured product showcase">
+  <div class="cat-container">
+    <div class="<%= is_gallery_theme ? 'cat-ig-grid' : 'cat-f3d-stage-wrap' %>" <%= 'data-cat-ig-gallery' if imgs.size > 1 %>>
+      <div class="cat-f3d-stage-wrap" <% if is_turntable_theme %>data-cat-turntable<% end %>>
+        <div class="cat-f3d-pedestal">
+          <div class="cat-f3d-pedestal-ring" aria-hidden="true"></div>
+          <div class="cat-f3d-media-card" data-cat-3d-tilt data-cat-tilt-max="<%= tilt_max %>">
+            <span class="cat-3d-glare" aria-hidden="true"></span>
+            <% if primary_img %>
+              <%= image_tag primary_img,
+                            alt: product.name,
+                            loading: "eager",
+                            data: (imgs.size > 1 ? { ig_main: true } : {}) %>
+            <% else %>
+              <span class="cat-f3d-placeholder"><%= VisitingCard.extract_initials(product.name, fallback: "PR", max_length: 2) %></span>
+            <% end %>
+            <% if show_discount %>
+              <span class="cat-badge-discount" data-vis="product_prices">-<%= product.discount_percent %>%</span>
+            <% elsif product.featured? %>
+              <span class="cat-badge-float">Featured</span>
+            <% end %>
+            <% if is_turntable_theme %>
+          <div class="cat-turntable-hud" aria-label="Drag to rotate product view">
+            <span>&#8634; Drag to rotate</span>
+            <span data-turntable-angle>0°</span>
+          </div>
+        <% end %>
+
+        <% if imgs.size > 1 %>
+              <div class="cat-ig-controls">
+                <button type="button" class="cat-ig-arrow" data-ig-prev aria-label="Previous product image">&#8249;</button>
+                <button type="button" class="cat-ig-arrow" data-ig-next aria-label="Next product image">&#8250;</button>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <% if is_turntable_theme %>
+          <div class="cat-turntable-hud" aria-label="Drag to rotate product view">
+            <span>&#8634; Drag to rotate</span>
+            <span data-turntable-angle>0°</span>
+          </div>
+        <% end %>
+
+        <% if imgs.size > 1 %>
+          <div class="cat-ig-thumbs" role="group" aria-label="Product gallery thumbnails">
+            <% imgs.each_with_index do |img, idx| %>
+              <button type="button"
+                      class="cat-ig-thumb <%= 'active' if idx.zero? %>"
+                      data-ig-thumb="<%= url_for(img) %>"
+                      aria-label="View image <%= idx + 1 %> of <%= imgs.size %>"
+                      aria-pressed="<%= idx.zero? ? 'true' : 'false' %>">
+                <%= image_tag img, alt: "#{product.name} view #{idx + 1}", loading: "lazy" %>
+              </button>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="cat-f3d-copy">
+        <div class="cat-f3d-kicker">
+          <span class="cat-f3d-dot" aria-hidden="true"></span>
+          <span><%= kicker_text %></span>
+        </div>
+
+        <h2 class="cat-f3d-title"><%= product.name %></h2>
+
+        <% if meta_parts.any? %>
+          <div class="cat-item-meta mb-2"><%= meta_parts.join(" • ") %></div>
+        <% end %>
+
+        <% if show_desc %>
+          <p class="mb-2" data-vis="product_descriptions" style="opacity:0.86;"><%= product.short_description %></p>
+        <% end %>
+
+        <% if is_gallery_theme && show_specs %>
+          <div class="cat-spec-mini my-3" data-vis="product_specs">
+            <% product.specs_list.first(3).each do |spec| %>
+              <div class="cat-spec-mini-row">
+                <span><%= spec["key"] %></span>
+                <span><%= spec["value"] %></span>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+
+        <% if show_price %>
+          <div class="cat-f3d-price" data-vis="product_prices">
+            <% if show_discount %>
+              <span class="cat-f3d-price-now"><%= product.formatted_discounted_price %></span>
+              <span class="cat-f3d-price-old"><%= product.formatted_price %></span>
+            <% else %>
+              <span class="cat-f3d-price-now"><%= product.formatted_price %></span>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="cat-f3d-actions">
+          <% if detail_href %>
+            <%= link_to "Explore Details →", detail_href, class: "cat-btn cat-btn-primary" %>
+          <% else %>
+            <button type="button" class="cat-btn cat-btn-primary" data-cat-quickview="<%= qv_payload %>">Quick View</button>
+          <% end %>
+          <% if show_enquiry && wa_url.present? %>
+            <a href="<%= wa_url %>" target="_blank" rel="noopener noreferrer" class="cat-btn cat-btn-wa">Enquire on WhatsApp</a>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

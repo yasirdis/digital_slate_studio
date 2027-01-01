@@ -1,0 +1,215 @@
+<% content_for :title, "#{@catalog.business_name} — Catalog Manager" %>
+
+<%
+  plan = @catalog.plan_config
+  theme = @catalog.theme_config
+  prod_used = @products.size
+  serv_used = @services.size
+  prod_pct = @catalog.product_limit > 0 ? [(prod_used.to_f / @catalog.product_limit * 100).round, 100].min : 0
+  serv_pct = @catalog.service_limit > 0 ? [(serv_used.to_f / @catalog.service_limit * 100).round, 100].min : 0
+  wa_share = "https://wa.me/?text=#{ERB::Util.url_encode("Check out #{@catalog.business_name}'s digital catalog: #{@public_url}")}"
+%>
+
+<div class="cat-page-head">
+  <div>
+    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+      <h1 class="mb-0"><%= @catalog.business_name %></h1>
+      <% if @catalog.live? %>
+        <span class="ds-badge ds-badge-active">Live</span>
+      <% elsif @catalog.expired? %>
+        <span class="ds-badge ds-badge-expired">Expired</span>
+      <% else %>
+        <span class="ds-badge ds-badge-draft">Draft Preview</span>
+      <% end %>
+    </div>
+    <p class="cat-page-sub">
+      Theme: <strong><%= theme[:name] %></strong> •
+      Plan: <strong><%= plan[:name] %> (<%= CatalogPlans.formatted_price(plan[:price_paise]) %>)</strong> •
+      <code>/catalog/<%= @catalog.slug %></code>
+    </p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <%= link_to "Customize Design & Profile", edit_catalog_path(@catalog), class: "ds-btn ds-btn-primary ds-btn-sm" %>
+    <%= link_to "Change Theme", themes_catalogs_path(catalog_id: @catalog.id), class: "ds-btn ds-btn-sm" %>
+    <%= link_to "Full Preview", preview_catalog_path(@catalog), class: "ds-btn ds-btn-sm" %>
+    <% if @catalog.live? %>
+      <%= link_to "View Public ↗", public_catalog_path(@catalog.slug), class: "ds-btn ds-btn-teal ds-btn-sm", target: "_blank", rel: "noopener noreferrer" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="cat-mgr-grid">
+  <div>
+    <%# --- Plan Capacity Summary --- %>
+    <div class="cat-card-panel">
+      <div class="cat-card-panel-head">
+        <h2>Plan Capacity — <%= plan[:name] %> Plan</h2>
+        <%= link_to (@next_plan ? "Upgrade to #{@next_plan[:name]} (#{CatalogPlans.formatted_price(@next_plan[:price_paise])}) →" : "Manage Plan"), plan_catalog_path(@catalog), class: "ds-btn ds-btn-teal ds-btn-sm" %>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="d-flex justify-content-between small fw-semibold mb-1">
+            <span>Products: <%= prod_used %> / <%= @catalog.product_limit %></span>
+            <span class="text-muted"><%= @catalog.remaining_product_slots %> remaining</span>
+          </div>
+          <div class="cat-capacity-bar">
+            <div class="cat-capacity-fill <%= 'is-full' if prod_pct >= 100 %>" style="width:<%= prod_pct %>%"></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex justify-content-between small fw-semibold mb-1">
+            <span>Services: <%= serv_used %> / <%= @catalog.service_limit %></span>
+            <span class="text-muted"><%= @catalog.remaining_service_slots %> remaining</span>
+          </div>
+          <div class="cat-capacity-bar">
+            <div class="cat-capacity-fill <%= 'is-full' if serv_pct >= 100 %>" style="width:<%= serv_pct %>%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="small text-muted mt-2"><%= CatalogPlans.counting_mode_label %></div>
+    </div>
+
+    <%# --- Products Panel --- %>
+    <section class="cat-card-panel" id="products-panel">
+      <div class="cat-card-panel-head">
+        <div>
+          <h2>Products (<%= prod_used %>)</h2>
+          <div class="small text-muted">
+            <%= @catalog.show_flag?("products_section") ? "Visible on public catalog" : "Hidden on public catalog" %>
+          </div>
+        </div>
+        <% if @catalog.can_add_product? %>
+          <%= link_to "+ Add Product", new_catalog_product_path(@catalog), class: "ds-btn ds-btn-primary ds-btn-sm" %>
+        <% else %>
+          <%= link_to "Limit Reached — Upgrade Plan", plan_catalog_path(@catalog), class: "ds-btn ds-btn-teal ds-btn-sm" %>
+        <% end %>
+      </div>
+
+      <% if @products.any? %>
+        <% @products.each_with_index do |product, idx| %>
+          <div class="cat-item-row">
+            <div class="cat-item-thumb">
+              <% if product.primary_image %>
+                <%= image_tag product.primary_image, alt: product.name %>
+              <% else %>
+                <%= VisitingCard.extract_initials(product.name, fallback: "PR", max_length: 2) %>
+              <% end %>
+            </div>
+            <div class="cat-item-info">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h4 class="mb-0"><%= product.name %></h4>
+                <% if product.featured? %><span class="cat-chip amber">Featured</span><% end %>
+                <% if product.hidden? %><span class="cat-chip red">Hidden</span><% end %>
+                <span class="cat-chip <%= product.has_detail_page? ? 'blue' : '' %>"><%= product.has_detail_page? ? "Detail Page" : "Quick View" %></span>
+              </div>
+              <p>
+                <%= [product.category, product.formatted_discounted_price.presence || product.formatted_price, product.sku.present? ? "SKU: #{product.sku}" : nil].compact_blank.join(" • ").presence || product.short_description %>
+              </p>
+            </div>
+            <div class="cat-item-actions">
+              <% if idx > 0 %>
+                <%= button_to "↑", move_catalog_product_path(@catalog, product, direction: "up"), method: :patch, class: "ds-btn ds-btn-sm", title: "Move up" %>
+              <% end %>
+              <% if idx < @products.size - 1 %>
+                <%= button_to "↓", move_catalog_product_path(@catalog, product, direction: "down"), method: :patch, class: "ds-btn ds-btn-sm", title: "Move down" %>
+              <% end %>
+              <%= link_to "Edit", edit_catalog_product_path(@catalog, product), class: "ds-btn ds-btn-sm" %>
+              <% if product.has_detail_page? %>
+                <%= link_to "QR", qr_code_catalog_product_path(@catalog, product, format: :png, download: 1), class: "ds-btn ds-btn-sm", title: "Download product QR PNG" %>
+              <% end %>
+              <%= button_to "Archive", catalog_product_path(@catalog, product), method: :delete, class: "ds-btn ds-btn-sm text-danger", form: { data: { turbo_confirm: "Archive product '#{product.name}'?" } } %>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="text-center py-4 text-muted small">
+          No products added yet. You can add products or keep this catalog services-only / profile-only.
+        </div>
+      <% end %>
+    </section>
+
+    <%# --- Services Panel --- %>
+    <section class="cat-card-panel" id="services-panel">
+      <div class="cat-card-panel-head">
+        <div>
+          <h2>Services (<%= serv_used %>)</h2>
+          <div class="small text-muted">
+            <%= @catalog.show_flag?("services_section") ? "Visible on public catalog" : "Hidden on public catalog" %>
+          </div>
+        </div>
+        <% if @catalog.can_add_service? %>
+          <%= link_to "+ Add Service", new_catalog_service_path(@catalog), class: "ds-btn ds-btn-primary ds-btn-sm" %>
+        <% else %>
+          <%= link_to "Limit Reached — Upgrade Plan", plan_catalog_path(@catalog), class: "ds-btn ds-btn-teal ds-btn-sm" %>
+        <% end %>
+      </div>
+
+      <% if @services.any? %>
+        <% @services.each_with_index do |service, idx| %>
+          <div class="cat-item-row">
+            <div class="cat-item-thumb">
+              <% if service.primary_image %>
+                <%= image_tag service.primary_image, alt: service.name %>
+              <% else %>
+                <%= VisitingCard.extract_initials(service.name, fallback: "SV", max_length: 2) %>
+              <% end %>
+            </div>
+            <div class="cat-item-info">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h4 class="mb-0"><%= service.name %></h4>
+                <% if service.featured? %><span class="cat-chip amber">Popular</span><% end %>
+                <% if service.hidden? %><span class="cat-chip red">Hidden</span><% end %>
+                <span class="cat-chip <%= service.has_detail_page? ? 'teal' : '' %>"><%= service.has_detail_page? ? "Detail Page" : "Quick View" %></span>
+              </div>
+              <p>
+                <%= [service.category, service.formatted_price, service.duration].compact_blank.join(" • ").presence || service.short_description %>
+              </p>
+            </div>
+            <div class="cat-item-actions">
+              <% if idx > 0 %>
+                <%= button_to "↑", move_catalog_service_path(@catalog, service, direction: "up"), method: :patch, class: "ds-btn ds-btn-sm", title: "Move up" %>
+              <% end %>
+              <% if idx < @services.size - 1 %>
+                <%= button_to "↓", move_catalog_service_path(@catalog, service, direction: "down"), method: :patch, class: "ds-btn ds-btn-sm", title: "Move down" %>
+              <% end %>
+              <%= link_to "Edit", edit_catalog_service_path(@catalog, service), class: "ds-btn ds-btn-sm" %>
+              <% if service.has_detail_page? %>
+                <%= link_to "QR", qr_code_catalog_service_path(@catalog, service, format: :png, download: 1), class: "ds-btn ds-btn-sm", title: "Download service QR PNG" %>
+              <% end %>
+              <%= button_to "Archive", catalog_service_path(@catalog, service), method: :delete, class: "ds-btn ds-btn-sm text-danger", form: { data: { turbo_confirm: "Archive service '#{service.name}'?" } } %>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="text-center py-4 text-muted small">
+          No services added yet. Services are optional and independent from products.
+        </div>
+      <% end %>
+    </section>
+  </div>
+
+  <%# --- Right Sidebar: QR Code & Sharing --- %>
+  <aside>
+    <div class="cat-qr-box mb-3">
+      <h3 class="h6 fw-bold mb-2">Catalog QR Code</h3>
+      <img src="<%= qr_code_catalog_path(@catalog, format: :svg) %>" alt="QR Code for <%= @catalog.business_name %>">
+      <div class="small text-muted mb-2 text-break"><%= @public_url %></div>
+      <div class="d-grid gap-2">
+        <%= link_to "Download QR (PNG)", qr_code_catalog_path(@catalog, format: :png, download: 1), class: "ds-btn ds-btn-primary ds-btn-sm" %>
+        <%= link_to "Download QR (SVG)", qr_code_catalog_path(@catalog, format: :svg, download: 1), class: "ds-btn ds-btn-sm" %>
+        <button type="button" class="ds-btn ds-btn-sm" data-copy-text="<%= @public_url %>">Copy Public URL</button>
+        <a href="<%= wa_share %>" target="_blank" rel="noopener noreferrer" class="ds-btn ds-btn-teal ds-btn-sm">Share on WhatsApp</a>
+        <button type="button" class="ds-btn ds-btn-sm" data-cat-share-url="<%= @public_url %>" data-cat-share-title="<%= @catalog.business_name %>">More Share Options</button>
+      </div>
+    </div>
+
+    <div class="cat-card-panel">
+      <h3 class="h6 fw-bold mb-2">Catalog Actions</h3>
+      <div class="d-grid gap-2">
+        <%= link_to "Edit Profile & Website Design", edit_catalog_path(@catalog), class: "ds-btn ds-btn-sm" %>
+        <%= link_to "Plans & Upgrades", plan_catalog_path(@catalog), class: "ds-btn ds-btn-sm" %>
+        <%= button_to "Archive Catalog", catalog_path(@catalog), method: :delete, class: "ds-btn ds-btn-sm text-danger w-100", form: { data: { turbo_confirm: "Archive this catalog? It will no longer appear publicly." } } %>
+      </div>
+    </div>
+  </aside>
+</div>

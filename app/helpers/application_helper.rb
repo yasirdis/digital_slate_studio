@@ -27,7 +27,7 @@ module ApplicationHelper
     )
   end
 
-  AUTHENTICATED_SHELL_CONTROLLERS = %w[dashboard visiting_cards settings].freeze
+  AUTHENTICATED_SHELL_CONTROLLERS = %w[dashboard visiting_cards catalogs catalog_products catalog_services settings].freeze
 
   # Determines whether the current view should render inside the shared
   # authenticated dashboard shell (left sidebar + top bar).
@@ -49,6 +49,8 @@ module ApplicationHelper
       :settings
     when "visiting_cards"
       action_name == "themes" ? :themes : :visiting_cards
+    when "catalogs", "catalog_products", "catalog_services"
+      :catalogs
     else
       nil
     end
@@ -73,6 +75,21 @@ module ApplicationHelper
       when "themes" then "Themes"
       else "My Visiting Cards"
       end
+    when "catalogs"
+      case action_name
+      when "index" then "My Catalogs"
+      when "new", "create" then "New Digital Catalog"
+      when "show" then "Catalog Manager"
+      when "edit", "update" then "Catalog Studio"
+      when "preview" then "Catalog Preview"
+      when "plan" then "Catalog Plans & Billing"
+      when "themes" then "Catalog Themes"
+      else "My Catalogs"
+      end
+    when "catalog_products"
+      action_name.in?(%w[new create]) ? "Add Product" : "Edit Product"
+    when "catalog_services"
+      action_name.in?(%w[new create]) ? "Add Service" : "Edit Service"
     else
       "DigitalSlate Workspace"
     end
@@ -85,6 +102,14 @@ module ApplicationHelper
     return 0 unless logged_in?
 
     @db_sidebar_cards_count ||= current_user.visiting_cards.not_archived.count
+  end
+
+  def db_catalogs_count
+    return @catalogs_count.to_i if defined?(@catalogs_count) && !@catalogs_count.nil?
+    return @catalogs.size if defined?(@catalogs) && @catalogs.respond_to?(:size)
+    return 0 unless logged_in?
+
+    @db_sidebar_catalogs_count ||= current_user.catalogs.not_archived.count
   end
 
   # Renders a crisp vector icon for a DigitalSlate platform product card safely.

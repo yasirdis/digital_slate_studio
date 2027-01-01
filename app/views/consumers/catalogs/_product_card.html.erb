@@ -1,0 +1,103 @@
+<%
+  primary_img = product.primary_image
+  show_price = catalog.show_flag?("product_prices") && product.show_field?("price") && product.price_paise.present?
+  show_discount = show_price && product.show_field?("discount") && product.has_discount?
+  show_desc = catalog.show_flag?("product_descriptions") && product.show_field?("short_description") && product.short_description.present?
+  show_sku = catalog.show_flag?("product_sku") && product.show_field?("sku") && product.sku.present?
+  show_brand = catalog.show_flag?("product_brand") && product.show_field?("brand") && product.brand.present?
+  show_avail = catalog.show_flag?("product_availability") && product.show_field?("availability")
+  show_specs = catalog.show_flag?("product_specs") && product.show_field?("specifications") && product.specs_list.any?
+  show_enquiry = product.show_field?("enquiry")
+  wa_url = product.whatsapp_enquiry_url(catalog_url: public_url)
+  detail_href = if product.has_detail_page? && !live_mode && !is_preview
+                  public_catalog_product_path(catalog.slug, product.slug)
+                end
+  is_3d_theme = local_assigns.fetch(:is_3d_theme) { CatalogThemes.animated_3d?(catalog.theme_preset) }
+  tilt_max = catalog.theme_preset == "minimal-luxury" ? "4" : "7"
+  qv_payload = {
+    name: product.name,
+    image: primary_img ? url_for(primary_img) : nil,
+    category: (product.show_field?("category") ? product.category : nil),
+    brand: (show_brand ? product.brand : nil),
+    sku: (show_sku ? product.sku : nil),
+    price: (show_discount ? "#{product.formatted_discounted_price} (MRP #{product.formatted_price})" : (show_price ? product.formatted_price : nil)),
+    description: (product.show_field?("detailed_description") ? (product.detailed_description.presence || product.short_description) : product.short_description),
+    specs: (show_specs ? product.specs_list : []),
+    features: (catalog.show_flag?("product_features") && product.show_field?("features") ? product.features_list : []),
+    additional_info: (catalog.show_flag?("product_additional_info") && product.show_field?("additional_info") ? product.additional_info : nil),
+    whatsapp_url: wa_url
+  }.to_json
+%>
+
+<article class="cat-item-card"
+         data-cat-item-group="products"
+         data-cat-category="<%= product.category.to_s %>"
+         <% if is_3d_theme %>data-cat-3d-tilt data-cat-tilt-max="<%= tilt_max %>" data-cat-reveal<% end %>>
+  <% if is_3d_theme %>
+    <span class="cat-3d-glare" aria-hidden="true"></span>
+  <% end %>
+  <div class="cat-item-media">
+    <% if primary_img %>
+      <%= image_tag primary_img, alt: product.name, loading: "lazy" %>
+    <% else %>
+      <span><%= VisitingCard.extract_initials(product.name, fallback: "PR", max_length: 2) %></span>
+    <% end %>
+    <% if product.featured? %>
+      <span class="cat-badge-float">Featured</span>
+    <% elsif show_avail %>
+      <span class="cat-badge-float" data-vis="product_availability"><%= product.availability_label %></span>
+    <% end %>
+    <% if show_discount %>
+      <span class="cat-badge-discount" data-vis="product_prices">-<%= product.discount_percent %>%</span>
+    <% end %>
+  </div>
+
+  <div class="cat-item-body">
+    <% meta_parts = [] %>
+    <% meta_parts << product.category if product.show_field?("category") && product.category.present? %>
+    <% meta_parts << product.brand if show_brand %>
+    <% meta_parts << "SKU: #{product.sku}" if show_sku %>
+    <% if meta_parts.any? %>
+      <div class="cat-item-meta"><%= meta_parts.join(" • ") %></div>
+    <% end %>
+
+    <h3 class="cat-item-title"><%= product.name %></h3>
+
+    <% if show_desc %>
+      <p class="cat-item-desc" data-vis="product_descriptions"><%= product.short_description %></p>
+    <% end %>
+
+    <% if show_specs %>
+      <div class="cat-spec-mini" data-vis="product_specs">
+        <% product.specs_list.first(3).each do |spec| %>
+          <div class="cat-spec-mini-row">
+            <span><%= spec["key"] %></span>
+            <span><%= spec["value"] %></span>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if show_price %>
+      <div class="cat-price-row" data-vis="product_prices">
+        <% if show_discount %>
+          <span class="cat-price-now"><%= product.formatted_discounted_price %></span>
+          <span class="cat-price-old"><%= product.formatted_price %></span>
+        <% else %>
+          <span class="cat-price-now"><%= product.formatted_price %></span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="cat-item-foot">
+      <% if detail_href %>
+        <%= link_to "View Details →", detail_href, class: "cat-btn cat-btn-primary", style: "padding:7px 14px;font-size:12.5px;" %>
+      <% else %>
+        <button type="button" class="cat-btn cat-btn-primary" style="padding:7px 14px;font-size:12.5px;" data-cat-quickview="<%= qv_payload %>">Quick View</button>
+      <% end %>
+      <% if show_enquiry && wa_url.present? %>
+        <a href="<%= wa_url %>" target="_blank" rel="noopener noreferrer" class="cat-btn cat-btn-wa" style="padding:7px 12px;font-size:12.5px;">Enquire</a>
+      <% end %>
+    </div>
+  </div>
+</article>

@@ -206,6 +206,18 @@
     gap: 12px;
   }
 }
+@media (max-width: 479px) {
+  .tg-grid {
+    grid-template-columns: 1fr;
+  }
+  .tg-hero {
+    padding: 20px 16px;
+  }
+  .tg-controls {
+    top: 52px;
+    padding: 10px;
+  }
+}
 
 .tg-card {
   background: #FFFFFF;
@@ -234,13 +246,17 @@
 /* Live Miniature Card Stage */
 .tg-stage {
   background: #E2E8F0;
-  padding: 12px;
+  padding: 18px 14px 14px;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 224px;
+  min-height: 232px;
   cursor: pointer;
+}
+.tg-stage:has(.tg-mini-shell.has-ps-prop) {
+  padding-top: 24px;
+  padding-right: 18px;
 }
 
 .tg-selected-ribbon {
@@ -603,13 +619,26 @@
 
 .tg-modal-stage {
   background: radial-gradient(circle at top, #1E293B 0%, #0F172A 100%);
-  padding: 28px 20px;
+  padding: 36px 24px 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 14px;
   min-height: 440px;
+  overflow-x: clip;
+}
+@media (max-width: 560px) {
+  .tg-modal {
+    padding: 10px;
+  }
+  .tg-modal-stage {
+    padding: 34px 14px 20px;
+    min-height: auto;
+  }
+  .tg-modal-info {
+    padding: 18px 16px;
+  }
 }
 
 .tg-modal-stage .card-screen,

@@ -1,0 +1,104 @@
+<% content_for :title, "#{CatalogThemes.count} Catalog Themes — DigitalSlate" %>
+
+<div class="cat-page-head">
+  <div>
+    <h1>Explore <%= CatalogThemes.count %> Catalog Themes</h1>
+    <p class="cat-page-sub">
+      <% if @edit_catalog %>
+        Switch layout &amp; visual identity for <strong><%= @edit_catalog.business_name %></strong>. All business info, products, and services are preserved.
+      <% else %>
+        From interactive 3D showcases and generative Canvas art to 17 distinct festival editions, illustrated stories, and classic business websites.
+      <% end %>
+    </p>
+  </div>
+  <% if @edit_catalog %>
+    <%= link_to "← Back to Catalog", catalog_path(@edit_catalog), class: "ds-btn ds-btn-sm" %>
+  <% elsif logged_in? %>
+    <%= link_to "← Back to My Catalogs", catalogs_path, class: "ds-btn ds-btn-sm" %>
+  <% end %>
+</div>
+
+<div class="cat-collection-tabs" role="tablist" aria-label="Filter themes by collection">
+  <button type="button" class="cat-collection-pill active" data-cat-collection-filter="__all__">
+    All Themes (<%= CatalogThemes.count %>)
+  </button>
+  <% CatalogThemes.collections.each do |col_key, meta| %>
+    <% col_count = CatalogThemes.by_collection(col_key).size %>
+    <button type="button" class="cat-collection-pill" data-cat-collection-filter="<%= col_key %>">
+      <%= meta[:label] %> (<%= col_count %>)
+    </button>
+  <% end %>
+</div>
+
+<% CatalogThemes.collections.each do |col_key, meta| %>
+  <% themes = CatalogThemes.by_collection(col_key) %>
+  <% next if themes.empty? %>
+  <section class="cat-collection-block" data-cat-collection-block="<%= col_key %>">
+    <div class="cat-collection-head">
+      <h2>
+        <span class="<%= col_key == 'classic' ? 'cat-chip' : 'cat-3d-pill-badge' %>"><%= meta[:badge] %></span>
+        <span><%= meta[:label] %> (<%= themes.size %>)</span>
+      </h2>
+      <p><%= meta[:subtitle] %></p>
+    </div>
+
+    <div class="cat-themes-grid mb-3">
+      <% themes.each do |theme| %>
+        <% is_motion = CatalogThemes.motion?(theme) %>
+        <% bg_css = CatalogThemes.gradient_css(theme[:gradient]) != "none" ? CatalogThemes.gradient_css(theme[:gradient]) : theme[:bg_color] %>
+        <article class="cat-theme-card <%= 'is-3d-card' if is_motion %>">
+          <div class="cat-theme-mockup" style="background: <%= bg_css %>; border-bottom: 1px solid <%= theme[:border_color] %>; position: relative; overflow: hidden;">
+            <div class="d-flex justify-content-between align-items-center" style="position:relative;z-index:1;">
+              <span class="<%= is_motion ? 'cat-3d-pill-badge' : 'badge' %>" <% unless is_motion %>style="background:<%= theme[:accent] %>;color:#FFFFFF;"<% end %>><%= theme[:badge] %></span>
+              <span class="small fw-bold" style="color:<%= theme[:heading_color] %>;opacity:0.84;"><%= theme[:product_view].titleize %></span>
+            </div>
+            <div class="d-flex align-items-center justify-content-between gap-2 my-2" style="position:relative;z-index:1;">
+              <div style="flex:1;">
+                <div style="height:10px;width:76%;border-radius:99px;background:<%= theme[:heading_color] %>;margin-bottom:5px;"></div>
+                <div style="height:6px;width:54%;border-radius:99px;background:<%= theme[:text_color] %>;opacity:0.46;"></div>
+              </div>
+              <% if is_motion %>
+                <div class="cat-mockup-3d-orb" style="width:36px;height:36px;border-radius:<%= theme[:collection] == 'festival' ? '50%' : '10px' %>;background:linear-gradient(135deg, <%= theme[:accent] %>, <%= theme[:secondary] %>);border:1px solid rgba(255,255,255,0.4);"></div>
+              <% end %>
+            </div>
+            <div class="cat-mockup-cards" style="position:relative;z-index:1;">
+              <% 3.times do %>
+                <div class="cat-mockup-card" style="background:<%= theme[:surface_color] %>;border:1px solid <%= theme[:border_color] %>;border-radius:<%= [theme[:border_radius], 10].min %>px;padding:6px;">
+                  <div style="height:14px;border-radius:4px;background:<%= theme[:accent] %>;opacity:0.25;margin-bottom:5px;"></div>
+                  <div style="height:4px;width:72%;border-radius:99px;background:<%= theme[:accent] %>;"></div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="cat-theme-card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <h3><%= theme[:name] %></h3>
+              <span class="d-flex gap-1">
+                <span style="width:12px;height:12px;border-radius:50%;background:<%= theme[:primary] %>;display:inline-block;border:1px solid rgba(15,23,42,0.18);"></span>
+                <span style="width:12px;height:12px;border-radius:50%;background:<%= theme[:accent] %>;display:inline-block;"></span>
+              </span>
+            </div>
+            <p><%= theme[:tagline] %></p>
+            <div class="cat-meta-chips">
+              <% if theme[:fx_canvas].present? %>
+                <span class="cat-chip blue">Live Canvas FX</span>
+              <% elsif is_motion %>
+                <span class="cat-chip blue">Motion &amp; SVG</span>
+              <% end %>
+              <span class="cat-chip"><%= CatalogThemes::HEADER_STYLES[theme[:header_style]] %></span>
+              <span class="cat-chip"><%= CatalogThemes::CARD_STYLES[theme[:card_style]] %></span>
+            </div>
+            <div class="d-flex gap-2 mt-2">
+              <% if @edit_catalog %>
+                <%= button_to "Apply Theme", apply_theme_catalog_path(@edit_catalog, theme: theme[:id]), method: :patch, class: "ds-btn ds-btn-primary ds-btn-sm w-100" %>
+              <% else %>
+                <%= link_to "Use This Theme →", new_catalog_path(theme: theme[:id]), class: "ds-btn ds-btn-primary ds-btn-sm w-100" %>
+              <% end %>
+            </div>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  </section>
+<% end %>

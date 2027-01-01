@@ -1,0 +1,472 @@
+<%# Single-source-of-truth renderer shared by:
+    1. Public Catalog (/catalog/:slug)
+    2. Standalone Preview (/catalogs/:id/preview)
+    3. Embedded Live Preview inside Catalog Studio (/catalogs/:id/edit) %>
+<%= render "shared/theme_fonts" unless content_for?(:theme_fonts) %>
+<%
+  catalog = local_assigns.fetch(:catalog)
+  products = local_assigns.fetch(:products) { catalog.public_products }
+  services = local_assigns.fetch(:services) { catalog.public_services }
+  public_url = local_assigns.fetch(:public_url) { public_catalog_url(catalog.slug) }
+  live_mode = local_assigns.fetch(:live_mode, false)
+  is_preview = local_assigns.fetch(:is_preview, false)
+  cust = catalog.effective_customization
+  theme = catalog.theme_config
+  is_3d_theme = CatalogThemes.animated_3d?(theme)
+  is_motion_theme = CatalogThemes.motion?(theme)
+  is_dark_theme = CatalogThemes.dark?(theme)
+  has_parallax = theme[:id] == "immersive-creative-catalog" || theme[:collection] == "cinematic_3d"
+  featured_product = (products.find(&:featured?) || products.first) if is_3d_theme && products.any?
+  bg_img_style = if catalog.background_image.attached?
+                   "--cat-bg-image: url('#{url_for(catalog.background_image)}');"
+                 else
+                   ""
+                 end
+  root_classes = ["cat-site", "cat-theme-#{catalog.theme_preset}"]
+  root_classes << "cat-is-dark" if is_dark_theme
+  root_classes << "has-gradient" if cust["gradient"].to_s != "none" && !catalog.background_image.attached?
+  root_classes << "has-bg-image" if catalog.background_image.attached?
+
+  show_products_section = catalog.show_flag?("products_section") && (live_mode || products.any?)
+  show_services_section = catalog.show_flag?("services_section") && (live_mode || services.any?)
+  show_about_section = catalog.show_flag?("about_section") && (live_mode || catalog.has_about_content?)
+  show_gallery_section = catalog.show_flag?("gallery_section") && (live_mode || catalog.gallery_images.attached?)
+  show_contact_section = catalog.show_flag?("contact_section") && (live_mode || catalog.has_contact_content?)
+  show_intro_section = live_mode || catalog.has_intro_content?
+
+  product_categories = products.map(&:category).compact_blank.uniq
+  service_categories = services.map(&:category).compact_blank.uniq
+  qr_src = if is_preview || live_mode
+             qr_code_catalog_path(catalog, format: :svg)
+           else
+             public_catalog_qr_path(catalog.slug, format: :svg)
+           end
+  wa_href = catalog.whatsapp.present? ? "https://wa.me/#{catalog.whatsapp}?text=#{ERB::Util.url_encode("Hello #{catalog.business_name}, I saw your digital catalog: #{public_url}")}" : nil
+%>
+
+<div class="<%= root_classes.join(' ') %>"
+     data-cat-root
+     data-cat-3d="<%= is_3d_theme %>"
+     data-cat-motion="<%= is_motion_theme %>"
+     data-cat-parallax-root="<%= has_parallax %>"
+     <%= "data-cat-live-preview" if live_mode %>
+     data-cat-layout="<%= theme[:layout] %>"
+     data-card-style="<%= cust['card_style'] %>"
+     data-header-style="<%= cust['header_style'] %>"
+     data-footer-style="<%= cust['footer_style'] %>"
+     style="<%= catalog.inline_style_vars %>; <%= bg_img_style %>">
+  <div class="cat-site-overlay">
+    <% if theme[:fx_canvas].present? || live_mode %>
+      <canvas class="cat-fx-canvas" data-cat-fx="<%= theme[:fx_canvas].to_s %>" aria-hidden="true"></canvas>
+    <% end %>
+    <% if theme[:svg_scene].present? %>
+      <%= render "consumers/catalogs/theme_scene", scene: theme[:svg_scene] %>
+    <% end %>
+    <% if is_3d_theme %>
+      <div class="cat-3d-ambience" aria-hidden="true">
+        <% case theme[:id] %>
+        <% when "3d-premium-showcase" %>
+          <div class="cat-spotlight-orb"></div>
+        <% when "futuristic-3d-store" %>
+          <div class="cat-cyber-floor"></div>
+          <div class="cat-neon-orb-a"></div>
+          <div class="cat-neon-orb-b"></div>
+        <% when "immersive-creative-catalog" %>
+          <div class="cat-creative-orb a"></div>
+          <div class="cat-creative-orb b"></div>
+          <div class="cat-creative-ring"></div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# --- Top Navigation Menu --- %>
+    <% if live_mode || catalog.show_flag?("navigation") %>
+      <nav class="cat-nav <%= 'hidden' unless catalog.show_flag?('navigation') %>" data-vis="navigation" aria-label="Catalog navigation">
+        <div class="cat-container cat-nav-inner">
+          <a href="#cat-top" class="cat-nav-brand">
+            <% if live_mode || (catalog.show_flag?("logo") && catalog.logo.attached?) %>
+              <span class="cat-nav-logo <%= 'hidden' unless catalog.show_flag?('logo') %>" data-vis="logo" data-live-logo-slot>
+                <% if catalog.logo.attached? %>
+                  <%= image_tag catalog.logo, alt: catalog.business_name %>
+                <% else %>
+                  <%= catalog.initials %>
+                <% end %>
+              </span>
+            <% end %>
+            <span data-live-business-name><%= catalog.business_name %></span>
+          </a>
+          <div class="cat-nav-links">
+            <% if show_products_section %>
+              <a href="#cat-products">Products</a>
+            <% end %>
+            <% if show_services_section %>
+              <a href="#cat-services">Services</a>
+            <% end %>
+            <% if show_about_section %>
+              <a href="#cat-about">About</a>
+            <% end %>
+            <% if show_gallery_section %>
+              <a href="#cat-gallery">Gallery</a>
+            <% end %>
+            <% if show_contact_section %>
+              <a href="#cat-contact">Contact</a>
+            <% end %>
+          </div>
+        </div>
+      </nav>
+    <% end %>
+
+    <%# --- Hero / Business Header --- %>
+    <header class="cat-hero" id="cat-top">
+      <% if cust["header_style"] == "full_bleed" && catalog.show_flag?("banner") && catalog.banner.attached? %>
+        <div class="cat-hero-bg" data-vis="banner">
+          <%= image_tag catalog.banner, alt: "#{catalog.business_name} banner" %>
+          <div class="cat-hero-scrim"></div>
+        </div>
+      <% end %>
+
+      <div class="cat-container cat-hero-inner">
+        <div class="cat-hero-grid">
+          <div>
+            <% if live_mode || catalog.show_flag?("logo") %>
+              <div class="cat-hero-logo <%= 'hidden' unless catalog.show_flag?('logo') %>" data-vis="logo" data-live-logo-slot>
+                <% if catalog.logo.attached? %>
+                  <%= image_tag catalog.logo, alt: catalog.business_name %>
+                <% else %>
+                  <%= catalog.initials %>
+                <% end %>
+              </div>
+            <% end %>
+
+            <% if live_mode || (catalog.show_flag?("business_category") && catalog.business_category.present?) %>
+              <div class="cat-hero-kicker <%= 'hidden' if !catalog.show_flag?('business_category') || catalog.business_category.blank? %>" data-live-category>
+                <%= catalog.business_category %>
+              </div>
+            <% end %>
+
+            <h1 class="cat-hero-title" data-live-business-name><%= catalog.business_name %></h1>
+
+            <% if live_mode || (catalog.show_flag?("tagline") && catalog.tagline.present?) %>
+              <p class="cat-hero-tagline <%= 'hidden' if !catalog.show_flag?('tagline') || catalog.tagline.blank? %>" data-live-tagline><%= catalog.tagline %></p>
+            <% end %>
+
+            <div class="cat-hero-actions">
+              <% if show_products_section %>
+                <a href="#cat-products" class="cat-btn cat-btn-primary">Browse Products</a>
+              <% elsif show_services_section %>
+                <a href="#cat-services" class="cat-btn cat-btn-primary">Explore Services</a>
+              <% end %>
+              <% if wa_href && (live_mode || catalog.show_flag?("whatsapp")) %>
+                <a href="<%= wa_href %>" target="_blank" rel="noopener noreferrer" class="cat-btn cat-btn-wa <%= 'hidden' unless catalog.show_flag?('whatsapp') %>" data-vis="whatsapp">WhatsApp Us</a>
+              <% end %>
+              <% if show_contact_section %>
+                <a href="#cat-contact" class="cat-btn cat-btn-outline">Contact Info</a>
+              <% end %>
+            </div>
+          </div>
+
+          <% if cust["header_style"] != "full_bleed" && (live_mode || (catalog.show_flag?("banner") && catalog.banner.attached?)) %>
+            <div class="cat-hero-banner-card <%= 'hidden' if !catalog.show_flag?('banner') || !catalog.banner.attached? %>" data-vis="banner" data-live-banner-slot>
+              <% if catalog.banner.attached? %>
+                <%= image_tag catalog.banner, alt: "#{catalog.business_name} cover banner" %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </header>
+
+    <% if is_3d_theme && show_products_section && featured_product %>
+      <%= render "consumers/catalogs/featured_3d_stage",
+                 catalog: catalog,
+                 product: featured_product,
+                 theme: theme,
+                 public_url: public_url,
+                 live_mode: live_mode,
+                 is_preview: is_preview %>
+    <% end %>
+
+    <%# --- Ordered Flexible Sections --- %>
+    <div data-cat-sections>
+      <% catalog.section_order.each_with_index do |sec_key, sec_idx| %>
+        <% alt_cls = sec_idx.odd? ? "is-alt" : "" %>
+
+        <% case sec_key %>
+        <% when "intro" %>
+          <% if show_intro_section %>
+            <section class="cat-section <%= alt_cls %> <%= 'hidden' unless catalog.has_intro_content? || live_mode %>" id="cat-intro" data-cat-section="intro" data-vis="intro" <% if is_motion_theme %>data-cat-reveal<% end %>>
+              <div class="cat-container">
+                <div class="cat-section-head">
+                  <div>
+                    <div class="cat-section-kicker">Welcome</div>
+                    <h2>Introduction</h2>
+                  </div>
+                  <% if live_mode || (catalog.show_flag?("established_year") && catalog.established_year.present?) %>
+                    <span class="cat-chip blue <%= 'hidden' if !catalog.show_flag?('established_year') || catalog.established_year.blank? %>" data-live-established>
+                      <%= "Est. #{catalog.established_year}" if catalog.established_year.present? %>
+                    </span>
+                  <% end %>
+                </div>
+                <% if live_mode || (catalog.show_flag?("short_intro") && catalog.short_intro.present?) %>
+                  <p class="mb-0 <%= 'hidden' if !catalog.show_flag?('short_intro') || catalog.short_intro.blank? %>" style="max-width:780px;font-size:1.03rem;" data-live-short-intro><%= catalog.short_intro %></p>
+                <% end %>
+              </div>
+            </section>
+          <% end %>
+
+        <% when "products" %>
+          <% if show_products_section %>
+            <section class="cat-section <%= alt_cls %> <%= 'hidden' unless catalog.show_flag?('products_section') %>" id="cat-products" data-cat-section="products" data-vis="products" <% if is_motion_theme %>data-cat-reveal<% end %>>
+              <div class="cat-container">
+                <div class="cat-section-head">
+                  <div>
+                    <div class="cat-section-kicker">Catalog</div>
+                    <h2>Products</h2>
+                  </div>
+                  <span class="cat-chip"><%= products.size %> <%= products.size == 1 ? "item" : "items" %></span>
+                </div>
+
+                <% if product_categories.size > 1 %>
+                  <div class="cat-filter-bar" role="tablist" aria-label="Filter products by category">
+                    <button type="button" class="cat-filter-btn active" data-cat-filter-group="products" data-cat-filter-btn="__all__">All</button>
+                    <% product_categories.each do |cat_name| %>
+                      <button type="button" class="cat-filter-btn" data-cat-filter-group="products" data-cat-filter-btn="<%= cat_name %>"><%= cat_name %></button>
+                    <% end %>
+                  </div>
+                <% end %>
+
+                <% if products.any? %>
+                  <div class="cat-items-grid" data-cat-grid="products" data-view-mode="<%= cust['product_view'] %>" data-item-count="<%= products.size %>">
+                    <% products.each do |product| %>
+                      <%= render "consumers/catalogs/product_card",
+                                 catalog: catalog,
+                                 product: product,
+                                 public_url: public_url,
+                                 live_mode: live_mode,
+                                 is_preview: is_preview,
+                                 is_3d_theme: is_3d_theme %>
+                    <% end %>
+                  </div>
+                <% elsif live_mode %>
+                  <div class="cat-info-card text-center">
+                    <p class="mb-0" style="opacity:0.75;">No products added yet. Add products from the Catalog Manager to preview them here.</p>
+                  </div>
+                <% end %>
+              </div>
+            </section>
+          <% end %>
+
+        <% when "services" %>
+          <% if show_services_section %>
+            <section class="cat-section <%= alt_cls %> <%= 'hidden' unless catalog.show_flag?('services_section') %>" id="cat-services" data-cat-section="services" data-vis="services" <% if is_motion_theme %>data-cat-reveal<% end %>>
+              <div class="cat-container">
+                <div class="cat-section-head">
+                  <div>
+                    <div class="cat-section-kicker">What We Offer</div>
+                    <h2>Services</h2>
+                  </div>
+                  <span class="cat-chip teal"><%= services.size %> <%= services.size == 1 ? "service" : "services" %></span>
+                </div>
+
+                <% if service_categories.size > 1 %>
+                  <div class="cat-filter-bar" role="tablist" aria-label="Filter services by category">
+                    <button type="button" class="cat-filter-btn active" data-cat-filter-group="services" data-cat-filter-btn="__all__">All</button>
+                    <% service_categories.each do |cat_name| %>
+                      <button type="button" class="cat-filter-btn" data-cat-filter-group="services" data-cat-filter-btn="<%= cat_name %>"><%= cat_name %></button>
+                    <% end %>
+                  </div>
+                <% end %>
+
+                <% if services.any? %>
+                  <div class="cat-items-grid" data-cat-grid="services" data-view-mode="<%= cust['service_view'] %>" data-item-count="<%= services.size %>">
+                    <% services.each do |service| %>
+                      <%= render "consumers/catalogs/service_card",
+                                 catalog: catalog,
+                                 service: service,
+                                 public_url: public_url,
+                                 live_mode: live_mode,
+                                 is_preview: is_preview %>
+                    <% end %>
+                  </div>
+                <% elsif live_mode %>
+                  <div class="cat-info-card text-center">
+                    <p class="mb-0" style="opacity:0.75;">No services added yet. Add services from the Catalog Manager to preview them here.</p>
+                  </div>
+                <% end %>
+              </div>
+            </section>
+          <% end %>
+
+        <% when "about" %>
+          <% if show_about_section %>
+            <section class="cat-section <%= alt_cls %> <%= 'hidden' unless catalog.show_flag?('about_section') %>" id="cat-about" data-cat-section="about" data-vis="about" <% if is_motion_theme %>data-cat-reveal<% end %>>
+              <div class="cat-container">
+                <div class="cat-section-head">
+                  <div>
+                    <div class="cat-section-kicker">Our Story</div>
+                    <h2>About <%= catalog.business_name %></h2>
+                  </div>
+                </div>
+                <div class="cat-about-grid">
+                  <% if live_mode || (catalog.show_flag?("detailed_description") && catalog.detailed_description.present?) %>
+                    <div class="cat-info-card <%= 'hidden' if !catalog.show_flag?('detailed_description') || catalog.detailed_description.blank? %>">
+                      <h3 class="h6 mb-2">About the Business</h3>
+                      <p class="mb-0" style="white-space:pre-line;" data-live-description><%= catalog.detailed_description %></p>
+                    </div>
+                  <% end %>
+                  <% if live_mode || (catalog.show_flag?("mission_vision") && catalog.mission_vision.present?) %>
+                    <div class="cat-info-card <%= 'hidden' if !catalog.show_flag?('mission_vision') || catalog.mission_vision.blank? %>">
+                      <h3 class="h6 mb-2">Mission &amp; Vision</h3>
+                      <p class="mb-0" style="white-space:pre-line;" data-live-mission><%= catalog.mission_vision %></p>
+                    </div>
+                  <% end %>
+                  <% if live_mode || (catalog.show_flag?("objectives") && catalog.objectives.present?) %>
+                    <div class="cat-info-card <%= 'hidden' if !catalog.show_flag?('objectives') || catalog.objectives.blank? %>">
+                      <h3 class="h6 mb-2">Objectives &amp; Aim</h3>
+                      <p class="mb-0" style="white-space:pre-line;" data-live-objectives><%= catalog.objectives %></p>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            </section>
+          <% end %>
+
+        <% when "gallery" %>
+          <% if show_gallery_section %>
+            <section class="cat-section <%= alt_cls %> <%= 'hidden' unless catalog.show_flag?('gallery_section') %>" id="cat-gallery" data-cat-section="gallery" data-vis="gallery" <% if is_motion_theme %>data-cat-reveal<% end %>>
+              <div class="cat-container">
+                <div class="cat-section-head">
+                  <div>
+                    <div class="cat-section-kicker">Showcase</div>
+                    <h2>Photo Gallery</h2>
+                  </div>
+                </div>
+                <% if catalog.gallery_images.attached? %>
+                  <div class="cat-gallery-grid">
+                    <% catalog.gallery_images.each do |img| %>
+                      <div class="cat-gallery-tile">
+                        <%= image_tag img, alt: "#{catalog.business_name} gallery photo", loading: "lazy" %>
+                      </div>
+                    <% end %>
+                  </div>
+                <% elsif live_mode %>
+                  <div class="cat-info-card text-center">
+                    <p class="mb-0" style="opacity:0.75;">Upload gallery photos in Tab 1 (Profile) to showcase your workspace or products.</p>
+                  </div>
+                <% end %>
+              </div>
+            </section>
+          <% end %>
+
+        <% when "contact" %>
+          <% if show_contact_section %>
+            <section class="cat-section <%= alt_cls %> <%= 'hidden' unless catalog.show_flag?('contact_section') %>" id="cat-contact" data-cat-section="contact" data-vis="contact" <% if is_motion_theme %>data-cat-reveal<% end %>>
+              <div class="cat-container">
+                <div class="cat-section-head">
+                  <div>
+                    <div class="cat-section-kicker">Get in Touch</div>
+                    <h2>Contact &amp; Location</h2>
+                  </div>
+                </div>
+                <div class="cat-contact-grid">
+                  <div class="cat-info-card">
+                    <% if live_mode || (catalog.show_flag?("address") && catalog.address.present?) %>
+                      <div class="mb-3 <%= 'hidden' if !catalog.show_flag?('address') || catalog.address.blank? %>">
+                        <div class="cat-section-kicker">Address</div>
+                        <div data-live-address><%= catalog.address %></div>
+                      </div>
+                    <% end %>
+                    <% if live_mode || (catalog.show_flag?("business_hours") && catalog.business_hours.present?) %>
+                      <div class="mb-3 <%= 'hidden' if !catalog.show_flag?('business_hours') || catalog.business_hours.blank? %>">
+                        <div class="cat-section-kicker">Operating Hours</div>
+                        <div data-live-hours><%= catalog.business_hours %></div>
+                      </div>
+                    <% end %>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                      <% if catalog.show_flag?("phone") && catalog.phone.present? %>
+                        <a href="tel:<%= catalog.phone.gsub(/\s+/, '') %>" class="cat-btn cat-btn-primary" data-vis="phone">Call <%= catalog.phone %></a>
+                      <% end %>
+                      <% if wa_href && catalog.show_flag?("whatsapp") %>
+                        <a href="<%= wa_href %>" target="_blank" rel="noopener noreferrer" class="cat-btn cat-btn-wa" data-vis="whatsapp">WhatsApp</a>
+                      <% end %>
+                      <% if catalog.show_flag?("email") && catalog.email.present? %>
+                        <a href="mailto:<%= catalog.email %>" class="cat-btn cat-btn-outline" data-vis="email">Email</a>
+                      <% end %>
+                      <% if catalog.show_flag?("maps_url") && catalog.safe_maps_url.present? %>
+                        <a href="<%= catalog.safe_maps_url %>" target="_blank" rel="noopener noreferrer" class="cat-btn cat-btn-outline" data-vis="maps_url">Open in Maps</a>
+                      <% end %>
+                      <% if catalog.show_flag?("website") && catalog.safe_website.present? %>
+                        <a href="<%= catalog.safe_website %>" target="_blank" rel="noopener noreferrer" class="cat-btn cat-btn-outline" data-vis="website">Website</a>
+                      <% end %>
+                    </div>
+                    <% if catalog.show_flag?("social_links") && catalog.active_social_links.any? %>
+                      <div class="cat-social-row" data-vis="social_links">
+                        <% catalog.active_social_links.each do |platform, url| %>
+                          <a href="<%= url %>" target="_blank" rel="noopener noreferrer" class="cat-social-pill">
+                            <%= social_platform_icon(platform: platform, size: 15) %>
+                            <span><%= SocialPlatforms.find(platform)&.dig(:label) || platform.titleize %></span>
+                          </a>
+                        <% end %>
+                      </div>
+                    <% end %>
+                  </div>
+
+                  <% if live_mode || catalog.show_flag?("qr_section") %>
+                    <div class="cat-qr-box <%= 'hidden' unless catalog.show_flag?('qr_section') %>" data-vis="qr">
+                      <img src="<%= qr_src %>" alt="Scan QR code to open <%= catalog.business_name %> catalog" loading="lazy">
+                      <div class="fw-bold mb-1" style="font-size:13px;color:#0F172A;">Scan &amp; Share Catalog</div>
+                      <div class="d-flex justify-content-center gap-2 flex-wrap mt-2">
+                        <button type="button" class="cat-btn cat-btn-outline" style="padding:6px 12px;font-size:12px;" data-copy-text="<%= public_url %>">Copy Link</button>
+                        <button type="button" class="cat-btn cat-btn-primary" style="padding:6px 12px;font-size:12px;" data-cat-share-url="<%= public_url %>" data-cat-share-title="<%= catalog.business_name %>">Share</button>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            </section>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%# --- Footer --- %>
+    <% if live_mode || catalog.show_flag?("footer") %>
+      <footer class="cat-footer <%= 'hidden' unless catalog.show_flag?('footer') %>" data-vis="footer">
+        <div class="cat-container cat-footer-inner">
+          <div>
+            <h4 class="h6 mb-1" data-live-business-name><%= catalog.business_name %></h4>
+            <% if catalog.show_flag?("tagline") && catalog.tagline.present? %>
+              <div style="font-size:12.5px;opacity:0.8;" data-live-tagline><%= catalog.tagline %></div>
+            <% end %>
+          </div>
+          <div class="cat-viral-badge">
+            <%= render "shared/logo", variant: :icon, size: 16 %>
+            <span>Made with <strong>DigitalSlate</strong></span>
+          </div>
+        </div>
+      </footer>
+    <% end %>
+  </div>
+</div>
+
+<% unless live_mode %>
+  <div class="cat-modal-backdrop" id="cat-quickview-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Item details">
+    <div class="cat-modal-card">
+      <button type="button" class="cat-modal-close" data-cat-modal-close aria-label="Close">×</button>
+      <div class="mb-3 hidden" data-qv-img-wrap>
+        <img src="" alt="" data-qv-img class="w-100 rounded-3" style="max-height:280px;object-fit:cover;">
+      </div>
+      <div class="cat-section-kicker hidden" data-qv-category></div>
+      <h3 class="h4 fw-bold mb-2" data-qv-title></h3>
+      <div class="fs-5 fw-bold text-primary mb-3 hidden" data-qv-price></div>
+      <p class="mb-3 hidden" data-qv-desc style="white-space:pre-line;"></p>
+      <div class="mb-3 hidden" data-qv-specs></div>
+      <ul class="cat-features-list mb-3 hidden" data-qv-features></ul>
+      <p class="small text-muted mb-3 hidden" data-qv-additional style="white-space:pre-line;"></p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="cat-btn cat-btn-wa hidden" data-qv-wa>Enquire on WhatsApp</a>
+        <button type="button" class="cat-btn cat-btn-outline" data-cat-modal-close>Close</button>
+      </div>
+    </div>
+  </div>
+<% end %>

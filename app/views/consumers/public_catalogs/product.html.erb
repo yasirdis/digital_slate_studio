@@ -1,0 +1,169 @@
+<% content_for :title, @product.seo_title %>
+<% content_for :meta_description, @product.seo_description %>
+<% content_for :hide_header, true %>
+<% content_for :hide_footer, true %>
+<% content_for :main_class, "ds-main-public-catalog" %>
+<%= render "shared/theme_fonts" unless content_for?(:theme_fonts) %>
+
+<%
+  cust = @catalog.effective_customization
+  show_price = @catalog.show_flag?("product_prices") && @product.show_field?("price") && @product.price_paise.present?
+  show_discount = show_price && @product.show_field?("discount") && @product.has_discount?
+  wa_url = @product.whatsapp_enquiry_url(catalog_url: @item_url)
+  imgs = @product.images.attached? ? @product.images.to_a : []
+%>
+
+<div class="cat-site cat-theme-<%= @catalog.theme_preset %>" data-card-style="<%= cust['card_style'] %>" style="<%= @catalog.inline_style_vars %>">
+  <div class="cat-site-overlay">
+    <nav class="cat-nav">
+      <div class="cat-container cat-nav-inner">
+        <%= link_to "← Back to #{@catalog.business_name}", public_catalog_path(@catalog.slug), class: "cat-nav-brand" %>
+        <div class="cat-nav-links">
+          <button type="button" class="cat-filter-btn" data-copy-text="<%= @item_url %>">Copy Product Link</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="cat-container cat-detail-wrap">
+      <div class="cat-detail-grid">
+        <div>
+          <% if imgs.any? %>
+            <%= image_tag imgs.first, alt: @product.name, class: "cat-detail-main-img", id: "cat-detail-main-img" %>
+            <% if imgs.size > 1 %>
+              <div class="cat-thumb-strip">
+                <% imgs.each_with_index do |img, i| %>
+                  <button type="button" class="cat-thumb-btn <%= 'active' if i == 0 %>" data-cat-thumb="<%= url_for(img) %>" data-target="cat-detail-main-img" aria-label="View image <%= i + 1 %>">
+                    <%= image_tag img, alt: "#{@product.name} image #{i + 1}" %>
+                  </button>
+                <% end %>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="cat-detail-main-img d-flex align-items-center justify-content-center" style="font-size:3rem;font-weight:800;color:var(--cat-accent);">
+              <%= VisitingCard.extract_initials(@product.name, fallback: "PR", max_length: 2) %>
+            </div>
+          <% end %>
+        </div>
+
+        <div>
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            <% if @product.show_field?("category") && @product.category.present? %>
+              <span class="cat-chip blue"><%= @product.category %></span>
+            <% end %>
+            <% if @catalog.show_flag?("product_availability") && @product.show_field?("availability") %>
+              <span class="cat-chip teal"><%= @product.availability_label %></span>
+            <% end %>
+            <% if @product.featured? %>
+              <span class="cat-chip amber">Featured</span>
+            <% end %>
+          </div>
+
+          <h1 class="h2 mb-2"><%= @product.name %></h1>
+
+          <% meta_bits = [] %>
+          <% meta_bits << "Brand: #{@product.brand}" if @catalog.show_flag?("product_brand") && @product.show_field?("brand") && @product.brand.present? %>
+          <% meta_bits << "SKU: #{@product.sku}" if @catalog.show_flag?("product_sku") && @product.show_field?("sku") && @product.sku.present? %>
+          <% if meta_bits.any? %>
+            <div class="small mb-3" style="opacity:0.78;"><%= meta_bits.join(" • ") %></div>
+          <% end %>
+
+          <% if show_price %>
+            <div class="cat-price-row mb-3">
+              <% if show_discount %>
+                <span class="cat-price-now" style="font-size:1.85rem;"><%= @product.formatted_discounted_price %></span>
+                <span class="cat-price-old" style="font-size:1.1rem;"><%= @product.formatted_price %></span>
+                <span class="cat-chip red">Save <%= @product.discount_percent %>%</span>
+              <% else %>
+                <span class="cat-price-now" style="font-size:1.85rem;"><%= @product.formatted_price %></span>
+              <% end %>
+            </div>
+          <% end %>
+
+          <% if @catalog.show_flag?("product_descriptions") && @product.show_field?("short_description") && @product.short_description.present? %>
+            <p class="mb-3" style="font-size:1.02rem;"><%= @product.short_description %></p>
+          <% end %>
+
+          <% if @product.show_field?("enquiry") %>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <% if wa_url.present? %>
+                <a href="<%= wa_url %>" target="_blank" rel="noopener noreferrer" class="cat-btn cat-btn-wa">Enquire on WhatsApp</a>
+              <% end %>
+              <% if @catalog.phone.present? %>
+                <a href="tel:<%= @catalog.phone.gsub(/\s+/, '') %>" class="cat-btn cat-btn-primary">Call Now</a>
+              <% end %>
+              <% if @catalog.email.present? %>
+                <a href="mailto:<%= @catalog.email %>?subject=<%= ERB::Util.url_encode("Enquiry: #{@product.name}") %>" class="cat-btn cat-btn-outline">Email Enquiry</a>
+              <% end %>
+            </div>
+          <% end %>
+
+          <% if @catalog.show_flag?("product_descriptions") && @product.show_field?("detailed_description") && @product.detailed_description.present? %>
+            <div class="cat-info-card mb-3">
+              <h2 class="h6 mb-2">Description</h2>
+              <p class="mb-0" style="white-space:pre-line;"><%= @product.detailed_description %></p>
+            </div>
+          <% end %>
+
+          <% if @catalog.show_flag?("product_specs") && @product.show_field?("specifications") && @product.specs_list.any? %>
+            <div class="cat-info-card mb-3">
+              <h2 class="h6 mb-1">Specifications</h2>
+              <table class="cat-spec-table">
+                <tbody>
+                  <% @product.specs_list.each do |spec| %>
+                    <tr>
+                      <th><%= spec["key"] %></th>
+                      <td><%= spec["value"] %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% end %>
+
+          <% if @catalog.show_flag?("product_features") && @product.show_field?("features") && @product.features_list.any? %>
+            <div class="cat-info-card mb-3">
+              <h2 class="h6 mb-2">Features &amp; Benefits</h2>
+              <ul class="cat-features-list">
+                <% @product.features_list.each do |feat| %>
+                  <li><%= feat %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <% if @catalog.show_flag?("product_additional_info") && @product.show_field?("additional_info") && @product.additional_info.present? %>
+            <div class="cat-info-card mb-3">
+              <h2 class="h6 mb-2">Additional Information</h2>
+              <p class="mb-0" style="white-space:pre-line;"><%= @product.additional_info %></p>
+            </div>
+          <% end %>
+
+          <% if @catalog.show_flag?("qr_section") %>
+            <div class="cat-qr-box cat-qr-inline mt-3">
+              <img src="<%= public_catalog_product_qr_path(@catalog.slug, @product.slug, format: :svg) %>" alt="Product QR Code" class="cat-qr-inline-img">
+              <div class="cat-qr-inline-copy">
+                <div class="fw-bold small" style="color:#0F172A;">Product QR Code</div>
+                <div class="small text-muted mb-2">Scan to open this product page directly.</div>
+                <div class="cat-qr-inline-actions">
+                  <%= link_to "PNG", public_catalog_product_qr_path(@catalog.slug, @product.slug, format: :png, download: 1), class: "cat-btn cat-btn-outline", style: "padding:5px 12px;font-size:11.5px;" %>
+                  <%= link_to "SVG", public_catalog_product_qr_path(@catalog.slug, @product.slug, format: :svg, download: 1), class: "cat-btn cat-btn-outline", style: "padding:5px 12px;font-size:11.5px;" %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <% if @related_products.any? %>
+        <div class="mt-5 pt-4" style="border-top:1px solid var(--cat-border);">
+          <h2 class="h4 mb-3">More from <%= @catalog.business_name %></h2>
+          <div class="cat-items-grid" data-view-mode="grid">
+            <% @related_products.each do |rel| %>
+              <%= render "consumers/catalogs/product_card", catalog: @catalog, product: rel, public_url: @public_url, live_mode: false, is_preview: false %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
