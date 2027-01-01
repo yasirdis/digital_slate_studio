@@ -82,21 +82,35 @@
           <div class="small fw-bold text-uppercase text-muted mb-2">Logo, Banner &amp; Gallery</div>
           <div class="mb-2">
             <%= f.label :logo, "Company Logo (PNG/JPG/WebP, max 2 MB)", class: "form-label small fw-bold mb-1" %>
-            <%= f.file_field :logo, class: "form-control form-control-sm", id: "catalog_logo", accept: "image/png,image/jpeg,image/webp" %>
+            <%= f.file_field :logo, class: "form-control form-control-sm", id: "catalog_logo", accept: "image/png,image/jpeg,image/webp", data: { cat_adjuster: "logo" } %>
             <% if @catalog.logo.attached? %>
-              <%= link_to "Remove current logo", remove_logo_catalog_path(@catalog), data: { turbo_method: :delete }, class: "small text-danger" %>
+              <div class="d-flex gap-3 align-items-center mt-1 flex-wrap">
+                <button type="button" class="btn btn-link btn-sm p-0 text-primary fw-semibold"
+                        data-cat-readjust-url="<%= url_for(@catalog.logo) %>"
+                        data-cat-readjust-slot="logo"
+                        data-cat-readjust-target="catalog_logo">Adjust current logo</button>
+                <%= link_to "Remove current logo", remove_logo_catalog_path(@catalog), data: { turbo_method: :delete }, class: "small text-danger" %>
+              </div>
             <% end %>
+            <%= render "shared/catalog_image_controls", catalog: @catalog, slot: "logo", label: "Logo Display Settings", show_width: true %>
           </div>
           <div class="mb-2">
             <%= f.label :banner, "Cover / Banner Image", class: "form-label small fw-bold mb-1" %>
-            <%= f.file_field :banner, class: "form-control form-control-sm", id: "catalog_banner", accept: "image/png,image/jpeg,image/webp" %>
+            <%= f.file_field :banner, class: "form-control form-control-sm", id: "catalog_banner", accept: "image/png,image/jpeg,image/webp", data: { cat_adjuster: "banner" } %>
             <% if @catalog.banner.attached? %>
-              <%= link_to "Remove current banner", remove_banner_catalog_path(@catalog), data: { turbo_method: :delete }, class: "small text-danger" %>
+              <div class="d-flex gap-3 align-items-center mt-1 flex-wrap">
+                <button type="button" class="btn btn-link btn-sm p-0 text-primary fw-semibold"
+                        data-cat-readjust-url="<%= url_for(@catalog.banner) %>"
+                        data-cat-readjust-slot="banner"
+                        data-cat-readjust-target="catalog_banner">Adjust current banner</button>
+                <%= link_to "Remove current banner", remove_banner_catalog_path(@catalog), data: { turbo_method: :delete }, class: "small text-danger" %>
+              </div>
             <% end %>
+            <%= render "shared/catalog_image_controls", catalog: @catalog, slot: "banner", label: "Banner Display Settings", show_width: true %>
           </div>
           <div class="mb-3">
             <%= f.label :gallery_images, "Add Photo Gallery Images (max #{Catalog::MAX_GALLERY_IMAGES})", class: "form-label small fw-bold mb-1" %>
-            <%= f.file_field :gallery_images, class: "form-control form-control-sm", multiple: true, accept: "image/png,image/jpeg,image/webp" %>
+            <%= f.file_field :gallery_images, class: "form-control form-control-sm", id: "catalog_gallery_images", multiple: true, accept: "image/png,image/jpeg,image/webp", data: { cat_adjuster: "gallery" } %>
             <% if @catalog.gallery_images.attached? %>
               <div class="d-flex flex-wrap gap-2 mt-2">
                 <% @catalog.gallery_images.each do |img| %>
@@ -110,6 +124,7 @@
                 <% end %>
               </div>
             <% end %>
+            <%= render "shared/catalog_image_controls", catalog: @catalog, slot: "gallery", label: "Gallery Image Display Settings", show_width: false %>
           </div>
 
           <hr class="my-3">
@@ -244,9 +259,15 @@
           </div>
           <div class="mb-2">
             <%= f.label :background_image, "Upload Custom Background Image", class: "form-label small fw-bold mb-1" %>
-            <%= f.file_field :background_image, class: "form-control form-control-sm", id: "catalog_background_image", accept: "image/png,image/jpeg,image/webp" %>
+            <%= f.file_field :background_image, class: "form-control form-control-sm", id: "catalog_background_image", accept: "image/png,image/jpeg,image/webp", data: { cat_adjuster: "background" } %>
             <% if @catalog.background_image.attached? %>
-              <%= link_to "Remove background image", remove_background_image_catalog_path(@catalog), data: { turbo_method: :delete }, class: "small text-danger" %>
+              <div class="d-flex gap-3 align-items-center mt-1 flex-wrap">
+                <button type="button" class="btn btn-link btn-sm p-0 text-primary fw-semibold"
+                        data-cat-readjust-url="<%= url_for(@catalog.background_image) %>"
+                        data-cat-readjust-slot="background"
+                        data-cat-readjust-target="catalog_background_image">Adjust background image</button>
+                <%= link_to "Remove background image", remove_background_image_catalog_path(@catalog), data: { turbo_method: :delete }, class: "small text-danger" %>
+              </div>
             <% end %>
           </div>
           <div class="row g-2 mb-2">
@@ -315,6 +336,11 @@
           </div>
 
           <hr class="my-3">
+          <div class="small fw-bold text-uppercase text-muted mb-2">Product &amp; Service Image Display</div>
+          <%= render "shared/catalog_image_controls", catalog: @catalog, slot: "product", label: "Product Images Display", show_width: false %>
+          <%= render "shared/catalog_image_controls", catalog: @catalog, slot: "service", label: "Service Images Display", show_width: false %>
+
+          <hr class="my-3">
           <div class="small fw-bold text-uppercase text-muted mb-2">Section Arrangement (Reorder Live)</div>
           <input type="hidden" name="catalog[customization][section_order]" id="catalog_section_order" value="<%= @catalog.section_order.join(',') %>">
           <div id="cat-section-order-list">
@@ -376,3 +402,5 @@
     </div>
   </div>
 </div>
+
+<%= render "shared/catalog_image_adjuster_modal" %>

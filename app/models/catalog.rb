@@ -5,6 +5,31 @@ class Catalog < ApplicationRecord
   MAX_IMAGE_SIZE = 2.megabytes
   MAX_GALLERY_IMAGES = 12
 
+  IMAGE_SLOTS = %w[logo banner gallery product service].freeze
+  IMAGE_FITS = {
+    "cover" => "Cover (Fill & Crop)",
+    "contain" => "Contain (Fit Whole)",
+    "fill" => "Fill (Stretch)"
+  }.freeze
+  IMAGE_ASPECTS = {
+    "auto" => "Auto / Original",
+    "1/1" => "1:1 Square",
+    "4/3" => "4:3 Standard",
+    "16/9" => "16:9 Wide",
+    "3/2" => "3:2 Landscape",
+    "3/4" => "3:4 Portrait",
+    "2/1" => "2:1 Banner"
+  }.freeze
+  IMAGE_POS_X = { "left" => "Left", "center" => "Center", "right" => "Right" }.freeze
+  IMAGE_POS_Y = { "top" => "Top", "center" => "Center", "bottom" => "Bottom" }.freeze
+  DEFAULT_IMAGE_SETTINGS = {
+    "logo" => { "fit" => "contain", "pos_x" => "center", "pos_y" => "center", "aspect" => "1/1", "width_pct" => 100, "height_px" => 0, "zoom" => 100 },
+    "banner" => { "fit" => "cover", "pos_x" => "center", "pos_y" => "center", "aspect" => "16/9", "width_pct" => 100, "height_px" => 0, "zoom" => 100 },
+    "gallery" => { "fit" => "cover", "pos_x" => "center", "pos_y" => "center", "aspect" => "4/3", "width_pct" => 100, "height_px" => 0, "zoom" => 100 },
+    "product" => { "fit" => "cover", "pos_x" => "center", "pos_y" => "center", "aspect" => "4/3", "width_pct" => 100, "height_px" => 0, "zoom" => 100 },
+    "service" => { "fit" => "cover", "pos_x" => "center", "pos_y" => "center", "aspect" => "4/3", "width_pct" => 100, "height_px" => 0, "zoom" => 100 }
+  }.freeze
+
   ALLOWED_SOCIAL_KEYS = %w[instagram facebook linkedin youtube x whatsapp telegram pinterest website].freeze
 
   DEFAULT_VISIBILITY_FLAGS = {
@@ -228,6 +253,14 @@ class Catalog < ApplicationRecord
     CatalogThemes.default_customization_for(theme_preset).merge(sanitized_customization_hash)
   end
 
+  def image_setting(slot)
+    key = slot.to_s
+    defaults = DEFAULT_IMAGE_SETTINGS[key] || DEFAULT_IMAGE_SETTINGS["product"]
+    stored = effective_customization["image_settings"]
+    slot_vals = stored.is_a?(Hash) && stored[key].is_a?(Hash) ? stored[key] : {}
+    defaults.merge(slot_vals)
+  end
+
   def section_order
     raw = Array(effective_customization["section_order"]).map(&:to_s)
     ordered = raw.select { |k| CatalogThemes::SECTION_KEYS.include?(k) }.uniq
@@ -237,9 +270,13 @@ class Catalog < ApplicationRecord
   def apply_theme_defaults!(new_theme_id)
     return false unless CatalogThemes.valid?(new_theme_id)
 
+    preserved_images = effective_customization["image_settings"]
+    next_cust = CatalogThemes.default_customization_for(new_theme_id)
+    next_cust["image_settings"] = preserved_images if preserved_images.present?
+
     update!(
       theme_preset: new_theme_id.to_s,
-      customization: CatalogThemes.default_customization_for(new_theme_id)
+      customization: next_cust
     )
   end
 
@@ -368,6 +405,18 @@ class Catalog < ApplicationRecord
       "--cat-bg-attach: #{c['bg_attachment']}",
       "--cat-overlay: #{(c['bg_overlay_opacity'].to_i.clamp(0, 85) / 100.0).round(2)}"
     ]
+
+    IMAGE_SLOTS.each do |slot|
+      s = image_setting(slot)
+      h_val = s["height_px"].to_i
+      vars << "--cat-#{slot}-fit: #{s['fit']}"
+      vars << "--cat-#{slot}-pos: #{s['pos_x']} #{s['pos_y']}"
+      vars << "--cat-#{slot}-aspect: #{s['aspect'] == 'auto' ? 'auto' : s['aspect'].gsub('/', ' / ')}"
+      vars << "--cat-#{slot}-w: #{s['width_pct'].to_i.clamp(30, 100)}%"
+      vars << "--cat-#{slot}-h: #{h_val > 0 ? "#{h_val.clamp(40, 640)}px" : 'auto'}"
+      vars << "--cat-#{slot}-zoom: #{(s['zoom'].to_i.clamp(100, 250) / 100.0).round(2)}"
+    end
+
     vars.join("; ")
   end
 
@@ -437,6 +486,26 @@ class Catalog < ApplicationRecord
       arr = raw["section_order"].is_a?(String) ? raw["section_order"].split(",") : Array(raw["section_order"])
       ordered = arr.map { |s| s.to_s.strip }.select { |s| CatalogThemes::SECTION_KEYS.include?(s) }.uniq
       clean["section_order"] = ordered + (CatalogThemes::SECTION_KEYS - ordered) if ordered.any?
+    end
+
+    if raw["image_settings"].is_a?(Hash)
+      clean_imgs = {}
+      IMAGE_SLOTS.each do |slot|
+        entry = raw["image_settings"][slot]
+        next unless entry.is_a?(Hash)
+
+        defaults = DEFAULT_IMAGE_SETTINGS[slot]
+        slot_clean = defaults.dup
+        slot_clean["fit"] = entry["fit"].to_s if IMAGE_FITS.key?(entry["fit"].to_s)
+        slot_clean["pos_x"] = entry["pos_x"].to_s if IMAGE_POS_X.key?(entry["pos_x"].to_s)
+        slot_clean["pos_y"] = entry["pos_y"].to_s if IMAGE_POS_Y.key?(entry["pos_y"].to_s)
+        slot_clean["aspect"] = entry["aspect"].to_s if IMAGE_ASPECTS.key?(entry["aspect"].to_s)
+        slot_clean["width_pct"] = entry["width_pct"].to_i.clamp(30, 100) if entry["width_pct"].present?
+        slot_clean["height_px"] = entry["height_px"].to_i == 0 ? 0 : entry["height_px"].to_i.clamp(40, 640) if entry.key?("height_px")
+        slot_clean["zoom"] = entry["zoom"].to_i.clamp(100, 250) if entry["zoom"].present?
+        clean_imgs[slot] = slot_clean
+      end
+      clean["image_settings"] = clean_imgs if clean_imgs.any?
     end
 
     clean

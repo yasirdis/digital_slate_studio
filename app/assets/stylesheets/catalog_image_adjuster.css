@@ -1,0 +1,395 @@
+/* ==========================================================================
+   DigitalSlate — Catalog Image Adjuster Modal & Non-Destructive Display Controls
+   Pure CSS • Zero dependencies • Mobile-first • Propshaft auto-loaded
+   ========================================================================== */
+
+/* ---------- 1. Modal Overlay & Dialog ---------- */
+.cia-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.cia-modal.open {
+  display: flex;
+}
+
+.cia-dialog {
+  width: min(920px, 100%);
+  max-height: 92vh;
+  background: #FFFFFF;
+  border-radius: 18px;
+  box-shadow: 0 28px 68px rgba(15, 23, 42, 0.36);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cia-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  flex-shrink: 0;
+}
+
+.cia-close {
+  appearance: none;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0F172A;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cia-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.9fr);
+  gap: 20px;
+  padding: 18px 20px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.cia-stage-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.cia-stage {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background:
+    linear-gradient(45deg, #E2E8F0 25%, transparent 25%),
+    linear-gradient(-45deg, #E2E8F0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #E2E8F0 75%),
+    linear-gradient(-45deg, transparent 75%, #E2E8F0 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  background-color: #F8FAFC;
+  border: 2px solid #2563EB;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cia-stage.dragging {
+  cursor: grabbing;
+}
+
+.cia-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cia-grid-guide {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+  background-size: 33.333% 33.333%;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.14);
+}
+
+.cia-controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cia-group {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.cia-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.cia-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cia-pill {
+  appearance: none;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #334155;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.cia-pill:hover {
+  border-color: #2563EB;
+  color: #2563EB;
+}
+
+.cia-pill.active {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+.cia-zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cia-zoom-row .form-range {
+  flex: 1;
+}
+
+.cia-preview-card {
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.cia-preview-box {
+  width: 100%;
+  max-height: 120px;
+  background: #FFFFFF;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cia-preview-box img {
+  max-width: 100%;
+  max-height: 120px;
+  display: block;
+}
+
+.cia-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  flex-shrink: 0;
+}
+
+/* ---------- 2. Inline Collapsible Display Controls ---------- */
+.cat-img-ctrl-card {
+  margin-top: 8px;
+  margin-bottom: 10px;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  background: #F8FAFC;
+  overflow: hidden;
+}
+
+.cat-img-ctrl-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0F172A;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cat-img-ctrl-summary::-webkit-details-marker { display: none; }
+.cat-img-ctrl-summary::after { content: "▾"; color: #64748B; font-size: 12px; transition: transform 0.16s ease; }
+.cat-img-ctrl-card[open] .cat-img-ctrl-summary::after { transform: rotate(180deg); }
+
+.cat-img-ctrl-body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid #E2E8F0;
+  background: #FFFFFF;
+}
+
+/* ---------- 3. Staged Thumbnail Preview Strip (Before Saving) ---------- */
+.cat-staged-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cat-staged-tile {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid #2563EB;
+  background: #F1F5F9;
+}
+
+.cat-staged-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cat-staged-adj-btn {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+/* ---------- 4. Apply Non-Destructive Display Variables in Live & Public Catalog ---------- */
+.cat-site .cat-hero-logo {
+  max-width: min(var(--cat-logo-w, 100%), 180px);
+  aspect-ratio: var(--cat-logo-aspect, 1 / 1);
+  height: var(--cat-logo-h, auto);
+  overflow: hidden;
+}
+
+.cat-site .cat-hero-logo img,
+.cat-site .cat-nav-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: var(--cat-logo-fit, contain);
+  object-position: var(--cat-logo-pos, center center);
+  transform: scale(var(--cat-logo-zoom, 1));
+  transition: transform 0.25s ease;
+}
+
+.cat-site .cat-hero-banner-card {
+  width: var(--cat-banner-w, 100%);
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  aspect-ratio: var(--cat-banner-aspect, 16 / 9);
+  overflow: hidden;
+}
+
+.cat-site .cat-hero-banner-card img,
+.cat-site .cat-hero-bg img {
+  width: 100%;
+  height: var(--cat-banner-h, 100%);
+  min-height: 100%;
+  object-fit: var(--cat-banner-fit, cover);
+  object-position: var(--cat-banner-pos, center center);
+  transform: scale(var(--cat-banner-zoom, 1));
+}
+
+.cat-site .cat-gallery-tile {
+  aspect-ratio: var(--cat-gallery-aspect, 4 / 3);
+  height: var(--cat-gallery-h, auto);
+  overflow: hidden;
+}
+
+.cat-site .cat-gallery-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: var(--cat-gallery-fit, cover);
+  object-position: var(--cat-gallery-pos, center center);
+  transform: scale(var(--cat-gallery-zoom, 1));
+}
+
+.cat-site [data-cat-item-group="products"] .cat-item-media {
+  aspect-ratio: var(--cat-product-aspect, 4 / 3);
+  height: var(--cat-product-h, auto);
+  overflow: hidden;
+}
+
+.cat-site [data-cat-item-group="products"] .cat-item-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: var(--cat-product-fit, cover);
+  object-position: var(--cat-product-pos, center center);
+  transform: scale(var(--cat-product-zoom, 1));
+}
+
+.cat-site [data-cat-item-group="services"] .cat-item-media {
+  aspect-ratio: var(--cat-service-aspect, 4 / 3);
+  height: var(--cat-service-h, auto);
+  overflow: hidden;
+}
+
+.cat-site [data-cat-item-group="services"] .cat-item-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: var(--cat-service-fit, cover);
+  object-position: var(--cat-service-pos, center center);
+  transform: scale(var(--cat-service-zoom, 1));
+}
+
+.cat-site .cat-f3d-media-card img {
+  object-fit: var(--cat-product-fit, cover);
+  object-position: var(--cat-product-pos, center center);
+}
+
+/* ---------- 5. Responsive Modal ---------- */
+@media (max-width: 760px) {
+  .cia-dialog {
+    max-height: 95vh;
+    border-radius: 14px;
+  }
+  .cia-body {
+    grid-template-columns: 1fr;
+    padding: 14px;
+    gap: 14px;
+  }
+  .cia-footer {
+    padding: 10px 14px;
+    justify-content: center;
+  }
+}

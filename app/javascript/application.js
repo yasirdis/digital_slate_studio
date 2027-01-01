@@ -11,6 +11,7 @@ import "catalog_studio"
 import "catalog_3d_motion"
 import "catalog_art_fx"
 import "studio_split"
+import "catalog_image_adjuster"
 
 // DigitalSlate minimal vanilla JS — no inline onclick handlers.
 function initDigitalSlate() {

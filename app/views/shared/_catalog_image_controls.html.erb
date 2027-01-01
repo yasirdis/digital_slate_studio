@@ -1,0 +1,86 @@
+<%# Compact non-destructive display controls for a catalog image slot (fit, aspect, align, width, height, zoom). %>
+<%
+  catalog = local_assigns.fetch(:catalog)
+  slot = local_assigns.fetch(:slot).to_s
+  label = local_assigns.fetch(:label, "#{slot.titleize} Display Settings")
+  show_width = local_assigns.fetch(:show_width, %w[logo banner].include?(slot))
+  settings = catalog.image_setting(slot)
+  prefix = "catalog[customization][image_settings][#{slot}]"
+  id_base = "img_set_#{slot}"
+%>
+
+<details class="cat-img-ctrl-card">
+  <summary class="cat-img-ctrl-summary">
+    <span><%= label %></span>
+    <span class="small text-muted fw-normal">Fit, Align &amp; Size</span>
+  </summary>
+  <div class="cat-img-ctrl-body">
+    <div class="row g-2">
+      <div class="col-6">
+        <label class="form-label small fw-bold mb-1" for="<%= id_base %>_fit">Image Fit</label>
+        <%= select_tag "#{prefix}[fit]",
+                       options_for_select(Catalog::IMAGE_FITS.map { |k, v| [v, k] }, settings["fit"]),
+                       id: "#{id_base}_fit",
+                       class: "form-select form-select-sm",
+                       data: { cat_img_setting: "#{slot}:fit" } %>
+      </div>
+      <div class="col-6">
+        <label class="form-label small fw-bold mb-1" for="<%= id_base %>_aspect">Aspect Ratio</label>
+        <%= select_tag "#{prefix}[aspect]",
+                       options_for_select(Catalog::IMAGE_ASPECTS.map { |k, v| [v, k] }, settings["aspect"]),
+                       id: "#{id_base}_aspect",
+                       class: "form-select form-select-sm",
+                       data: { cat_img_setting: "#{slot}:aspect" } %>
+      </div>
+      <div class="col-6">
+        <label class="form-label small fw-bold mb-1" for="<%= id_base %>_pos_x">Horizontal Align</label>
+        <%= select_tag "#{prefix}[pos_x]",
+                       options_for_select(Catalog::IMAGE_POS_X.map { |k, v| [v, k] }, settings["pos_x"]),
+                       id: "#{id_base}_pos_x",
+                       class: "form-select form-select-sm",
+                       data: { cat_img_setting: "#{slot}:pos_x" } %>
+      </div>
+      <div class="col-6">
+        <label class="form-label small fw-bold mb-1" for="<%= id_base %>_pos_y">Vertical Align</label>
+        <%= select_tag "#{prefix}[pos_y]",
+                       options_for_select(Catalog::IMAGE_POS_Y.map { |k, v| [v, k] }, settings["pos_y"]),
+                       id: "#{id_base}_pos_y",
+                       class: "form-select form-select-sm",
+                       data: { cat_img_setting: "#{slot}:pos_y" } %>
+      </div>
+      <% if show_width %>
+        <div class="col-6">
+          <div class="d-flex justify-content-between small fw-bold mb-1">
+            <label for="<%= id_base %>_width_pct">Width</label>
+            <span id="<%= id_base %>_width_pct_val"><%= settings["width_pct"].to_i %>%</span>
+          </div>
+          <input type="range" class="form-range" min="30" max="100" step="5"
+                 id="<%= id_base %>_width_pct"
+                 name="<%= prefix %>[width_pct]"
+                 value="<%= settings['width_pct'].to_i %>"
+                 data-cat-img-setting="<%= slot %>:width_pct">
+        </div>
+      <% end %>
+      <div class="<%= show_width ? 'col-6' : 'col-6' %>">
+        <label class="form-label small fw-bold mb-1" for="<%= id_base %>_height_px">Height (px, 0=Auto)</label>
+        <input type="number" class="form-control form-control-sm" min="0" max="640" step="10"
+               id="<%= id_base %>_height_px"
+               name="<%= prefix %>[height_px]"
+               value="<%= settings['height_px'].to_i %>"
+               placeholder="0 (Auto)"
+               data-cat-img-setting="<%= slot %>:height_px">
+      </div>
+      <div class="<%= show_width ? 'col-12' : 'col-6' %>">
+        <div class="d-flex justify-content-between small fw-bold mb-1">
+          <label for="<%= id_base %>_zoom">Display Zoom</label>
+          <span id="<%= id_base %>_zoom_val"><%= settings["zoom"].to_i %>%</span>
+        </div>
+        <input type="range" class="form-range" min="100" max="250" step="5"
+               id="<%= id_base %>_zoom"
+               name="<%= prefix %>[zoom]"
+               value="<%= settings['zoom'].to_i %>"
+               data-cat-img-setting="<%= slot %>:zoom">
+      </div>
+    </div>
+  </div>
+</details>

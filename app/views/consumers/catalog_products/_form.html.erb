@@ -61,12 +61,17 @@
 
     <div class="col-12">
       <%= f.label :images, "Product Images / Gallery (PNG/JPG/WebP, max 2 MB each, up to #{CatalogProduct::MAX_IMAGES})", class: "form-label fw-bold small" %>
-      <%= f.file_field :images, class: "form-control", multiple: true, accept: "image/png,image/jpeg,image/webp" %>
+      <%= f.file_field :images, class: "form-control", id: "catalog_product_images", multiple: true, accept: "image/png,image/jpeg,image/webp", data: { cat_adjuster: "product" } %>
+      <div class="form-text">Selecting photos opens the crop, zoom, alignment &amp; preview adjuster automatically.</div>
       <% if product.persisted? && product.images.attached? %>
         <div class="d-flex flex-wrap gap-2 mt-2">
           <% product.images.each do |img| %>
             <div class="position-relative" style="width:78px;height:78px;">
               <%= image_tag img, alt: product.name, class: "w-100 h-100 rounded object-fit-cover border" %>
+              <button type="button" class="cat-staged-adj-btn"
+                      data-cat-readjust-url="<%= url_for(img) %>"
+                      data-cat-readjust-slot="product"
+                      data-cat-readjust-target="catalog_product_images">Adjust</button>
               <%= link_to "×", remove_image_catalog_product_path(catalog, product, attachment_id: img.id),
                           data: { turbo_method: :delete, turbo_confirm: "Remove this product image?" },
                           class: "position-absolute top-0 end-0 badge bg-danger text-decoration-none",
@@ -117,3 +122,5 @@
     </div>
   </div>
 <% end %>
+
+<%= render "shared/catalog_image_adjuster_modal" %>

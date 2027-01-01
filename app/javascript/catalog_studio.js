@@ -444,6 +444,35 @@ function initCatalogModule() {
     toggleSel("[data-vis='maps_url']", flagOn("maps_url"));
     toggleSel("[data-vis='website']", flagOn("website"));
 
+    // Non-destructive image display settings (logo, banner, gallery, product, service)
+    ["logo", "banner", "gallery", "product", "service"].forEach(function (slot) {
+      const fitEl = document.getElementById("img_set_" + slot + "_fit");
+      const aspectEl = document.getElementById("img_set_" + slot + "_aspect");
+      const pxEl = document.getElementById("img_set_" + slot + "_pos_x");
+      const pyEl = document.getElementById("img_set_" + slot + "_pos_y");
+      const wEl = document.getElementById("img_set_" + slot + "_width_pct");
+      const hEl = document.getElementById("img_set_" + slot + "_height_px");
+      const zEl = document.getElementById("img_set_" + slot + "_zoom");
+
+      if (fitEl) setCssVar("--cat-" + slot + "-fit", fitEl.value);
+      if (aspectEl) setCssVar("--cat-" + slot + "-aspect", aspectEl.value === "auto" ? "auto" : aspectEl.value.replace("/", " / "));
+      if (pxEl && pyEl) setCssVar("--cat-" + slot + "-pos", pxEl.value + " " + pyEl.value);
+      if (wEl) {
+        setCssVar("--cat-" + slot + "-w", wEl.value + "%");
+        const wRead = document.getElementById("img_set_" + slot + "_width_pct_val");
+        if (wRead) wRead.textContent = wEl.value + "%";
+      }
+      if (hEl) {
+        const hv = Number(hEl.value || 0);
+        setCssVar("--cat-" + slot + "-h", hv > 0 ? Math.min(640, Math.max(40, hv)) + "px" : "auto");
+      }
+      if (zEl) {
+        setCssVar("--cat-" + slot + "-zoom", String((Number(zEl.value || 100) / 100).toFixed(2)));
+        const zRead = document.getElementById("img_set_" + slot + "_zoom_val");
+        if (zRead) zRead.textContent = zEl.value + "%";
+      }
+    });
+
     // Update range readout badges
     const radRead = document.getElementById("cust_border_radius_val");
     if (radRead) radRead.textContent = rad + "px";
@@ -453,7 +482,24 @@ function initCatalogModule() {
     syncSectionOrder();
   }
 
-  // Image file previews (logo, banner, background)
+  // Image file previews (logo, banner, background) — updates immediately from raw upload or adjusted image!
+  function applyLiveImageUrl(src, selector, mode) {
+    if (!src) return;
+    if (mode === "bg") {
+      liveRoot.style.setProperty("--cat-bg-image", 'url("' + src + '")');
+      liveRoot.classList.add("has-bg-image");
+    } else {
+      liveRoot.querySelectorAll(selector).forEach(function (el) {
+        el.textContent = "";
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "Preview";
+        el.appendChild(img);
+        el.classList.remove("hidden");
+      });
+    }
+  }
+
   function bindImagePreview(inputId, selector, mode) {
     const input = document.getElementById(inputId);
     if (!input) return;
@@ -464,20 +510,11 @@ function initCatalogModule() {
         input.value = "";
         return;
       }
-      const objectUrl = URL.createObjectURL(file);
-      if (mode === "bg") {
-        liveRoot.style.setProperty("--cat-bg-image", 'url("' + objectUrl + '")');
-        liveRoot.classList.add("has-bg-image");
-      } else {
-        liveRoot.querySelectorAll(selector).forEach(function (el) {
-          el.textContent = "";
-          const img = document.createElement("img");
-          img.src = objectUrl;
-          img.alt = "Preview";
-          el.appendChild(img);
-          el.classList.remove("hidden");
-        });
-      }
+      applyLiveImageUrl(URL.createObjectURL(file), selector, mode);
+    });
+    input.addEventListener("cia:updated", function (ev) {
+      const dataUrl = ev && ev.detail ? ev.detail.dataUrl : "";
+      if (dataUrl) applyLiveImageUrl(dataUrl, selector, mode);
     });
   }
   bindImagePreview("catalog_logo", "[data-live-logo-slot]", "img");

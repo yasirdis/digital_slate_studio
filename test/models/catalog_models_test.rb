@@ -158,4 +158,42 @@ class CatalogModelsTest < ActiveSupport::TestCase
     assert_includes png, "IHDR".b
     assert_includes png, "IEND".b
   end
+
+  test "catalog sanitizes image display settings and preserves them across theme switches" do
+    cat = @user.catalogs.create!(
+      business_name: "Lens Craft",
+      theme_preset: "corporate-business",
+      customization: {
+        "image_settings" => {
+          "logo" => { "fit" => "invalid", "pos_x" => "left", "pos_y" => "top", "aspect" => "1/1", "width_pct" => 10, "height_px" => 120, "zoom" => 999 },
+          "product" => { "fit" => "contain", "pos_x" => "right", "pos_y" => "bottom", "aspect" => "3/4", "height_px" => 0, "zoom" => 135 }
+        }
+      }
+    )
+
+    logo_s = cat.image_setting("logo")
+    assert_equal "contain", logo_s["fit"] # invalid rejected -> default
+    assert_equal "left", logo_s["pos_x"]
+    assert_equal "top", logo_s["pos_y"]
+    assert_equal 30, logo_s["width_pct"] # clamped to min 30
+    assert_equal 120, logo_s["height_px"]
+    assert_equal 250, logo_s["zoom"] # clamped to max 250
+
+    prod_s = cat.image_setting("product")
+    assert_equal "contain", prod_s["fit"]
+    assert_equal "3/4", prod_s["aspect"]
+    assert_equal 135, prod_s["zoom"]
+
+    vars = cat.inline_style_vars
+    assert_includes vars, "--cat-product-fit: contain"
+    assert_includes vars, "--cat-product-pos: right bottom"
+    assert_includes vars, "--cat-product-aspect: 3 / 4"
+    assert_includes vars, "--cat-product-zoom: 1.35"
+
+    # Switching theme must preserve user's image display settings
+    cat.apply_theme_defaults!("festival-diwali")
+    assert_equal "festival-diwali", cat.theme_preset
+    assert_equal "contain", cat.image_setting("product")["fit"]
+    assert_equal "3/4", cat.image_setting("product")["aspect"]
+  end
 end

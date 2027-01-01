@@ -59,8 +59,11 @@ module Consumers
 
     def edit
       if (new_theme_id = valid_theme_param)
+        preserved_images = @catalog.effective_customization["image_settings"]
         @catalog.theme_preset = new_theme_id
-        @catalog.customization = CatalogThemes.default_customization_for(new_theme_id)
+        next_cust = CatalogThemes.default_customization_for(new_theme_id)
+        next_cust["image_settings"] = preserved_images if preserved_images.present?
+        @catalog.customization = next_cust
         flash.now[:notice] = "Theme '#{CatalogThemes.find(new_theme_id)[:name]}' loaded into preview — click Save Changes to apply it."
       end
       @products = @catalog.catalog_products.not_archived
@@ -254,7 +257,8 @@ module Consumers
           :product_view, :service_view, :card_style, :header_style, :footer_style,
           :border_radius, :grid_columns, :spacing, :gradient,
           :bg_position, :bg_size, :bg_attachment, :bg_overlay_opacity,
-          :section_order, { section_order: [] }
+          :section_order, { section_order: [] },
+          { image_settings: Catalog::IMAGE_SLOTS.index_with { %i[fit pos_x pos_y aspect width_pct height_px zoom] } }
         ]
       )
     end
